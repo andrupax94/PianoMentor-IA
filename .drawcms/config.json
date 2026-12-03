@@ -9,17 +9,17 @@
     "arquitectura": {
       "id": "b3732a38-6bee-4f55-8bc8-533d27233f52",
       "type": "architecture",
-      "baseVersion": null
+      "baseVersion": 4
     },
-    "relojes": {
+    "datos": {
       "id": "c8dc1cba-cad0-42a9-a773-8f9a8ce6c575",
-      "type": "flowchart",
-      "baseVersion": null
+      "type": "data-flow",
+      "baseVersion": 2
     },
     "decision": {
       "id": "7a07b3a6-eb57-43ec-a2d7-9dd251d89478",
       "type": "flowchart",
-      "baseVersion": null
+      "baseVersion": 2
     }
   },
   "lastSyncedCommit": null

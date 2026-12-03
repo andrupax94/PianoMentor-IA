@@ -1,0 +1,61 @@
+{
+  "name": "PianoMentor AI — la IA decide sin LLM",
+  "diagramType": "flowchart",
+  "nodes": [
+    { "id": "nota", "label": "Nota del alumno", "type": "manual-input" },
+    { "id": "ws", "label": "WebSocket", "type": "process" },
+    { "id": "rules", "label": "practice_rules", "type": "process" },
+    { "id": "fallos", "label": "¿Fallos en el compás?", "type": "decision" },
+    { "id": "slow", "label": "slow_down", "type": "process" },
+    { "id": "hint", "label": "give_hint", "type": "process" },
+    { "id": "silencio", "label": "¿Silencio en el gate?", "type": "decision" },
+    { "id": "demo", "label": "offer_demo", "type": "process" },
+    { "id": "browser", "label": "El navegador ejecuta", "type": "process" },
+    { "id": "llm", "label": "LLM · chat e interpretación (fuera del bucle)", "type": "predefined" }
+  ],
+  "edges": [
+    { "source": "nota", "target": "ws" },
+    { "source": "ws", "target": "rules" },
+    { "source": "rules", "target": "fallos" },
+    { "source": "fallos", "target": "slow", "label": "2" },
+    { "source": "fallos", "target": "hint", "label": "3" },
+    { "source": "rules", "target": "silencio" },
+    { "source": "silencio", "target": "demo", "label": "sí" },
+    { "source": "slow", "target": "browser" },
+    { "source": "hint", "target": "browser" },
+    { "source": "demo", "target": "browser" },
+    { "source": "browser", "target": "nota", "label": "vuelve el control" }
+  ],
+  "beats": [
+    {
+      "title": "Llega una nota",
+      "description": "El alumno toca y el navegador envía la señal por el WebSocket.",
+      "nodeIds": ["nota", "ws"]
+    },
+    {
+      "title": "Las reglas deciden",
+      "description": "practice_rules evalúa en el servidor, en milisegundos, sin llamar a ningún modelo.",
+      "nodeIds": ["rules"]
+    },
+    {
+      "title": "Dos fallos bajan el tempo",
+      "description": "Al segundo fallo en el mismo compás, la acción es slow_down.",
+      "nodeIds": ["fallos", "slow"]
+    },
+    {
+      "title": "Al tercero, una pista",
+      "description": "Al tercer fallo la acción es give_hint; si hay silencio en el gate, offer_demo.",
+      "nodeIds": ["hint", "silencio", "demo"]
+    },
+    {
+      "title": "El navegador ejecuta y devuelve el control",
+      "description": "La acción se aplica en la interfaz y el control vuelve al alumno en el compás donde lo dejó.",
+      "nodeIds": ["browser"]
+    },
+    {
+      "title": "El LLM queda fuera",
+      "description": "Chat e interpretación pasan por el modelo, pero nunca el bucle de decisión.",
+      "nodeIds": ["llm"]
+    }
+  ]
+}

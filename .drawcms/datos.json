@@ -1,0 +1,41 @@
+{
+  "name": "PianoMentor AI — antes de creer el informe",
+  "diagramType": "data-flow",
+  "nodes": [
+    { "id": "emitida", "label": "señal emitida", "type": "data-source" },
+    { "id": "validada", "label": "validada", "type": "data-transform" },
+    { "id": "persistida", "label": "persistida", "type": "data-store" },
+    { "id": "lost", "label": "lost", "type": "data-sink" },
+    { "id": "gate", "label": "sesión finished", "type": "data-transform" },
+    { "id": "informe", "label": "informe", "type": "data-sink" }
+  ],
+  "edges": [
+    { "source": "emitida", "target": "validada", "label": "received" },
+    { "source": "validada", "target": "persistida", "label": "persisted" },
+    { "source": "validada", "target": "lost", "label": "rechazada" },
+    { "source": "persistida", "target": "gate", "label": "señales guardadas" },
+    { "source": "gate", "target": "informe", "label": "solo si finished" }
+  ],
+  "beats": [
+    {
+      "title": "Cada señal que sale",
+      "description": "El canal cuenta lo que el navegador emite antes de dar por buena cualquier métrica.",
+      "nodeIds": ["emitida"]
+    },
+    {
+      "title": "Validar antes de guardar",
+      "description": "Lo que no pasa la validación no se persiste: se contabiliza como perdido.",
+      "nodeIds": ["validada", "lost"]
+    },
+    {
+      "title": "Tres contadores",
+      "description": "received, persisted y lost permiten comparar lo emitido con lo guardado.",
+      "nodeIds": ["persistida"]
+    },
+    {
+      "title": "Una puerta antes del informe",
+      "description": "El informe final solo se genera si la sesión está finished; si sigue viva, la API responde 409 session_not_finished.",
+      "nodeIds": ["gate", "informe"]
+    }
+  ]
+}

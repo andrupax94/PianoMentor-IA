@@ -1,0 +1,47 @@
+{
+  "name": "PianoMentor AI — cinco piezas, un LLM aparte",
+  "diagramType": "architecture",
+  "nodes": [
+    { "id": "motor", "label": "Motor MIDI\ndeterminista", "type": "arch-backend", "position": { "x": 80, "y": 300 } },
+    { "id": "fastapi", "label": "FastAPI\nsesión · reglas · persistencia", "type": "arch-backend", "position": { "x": 430, "y": 300 } },
+    { "id": "ws", "label": "WebSocket\nposición 4 Hz", "type": "arch-messagebus", "position": { "x": 900, "y": 300 } },
+    { "id": "next", "label": "Next.js\npiano · cascada · transporte", "type": "arch-frontend", "position": { "x": 1240, "y": 300 } },
+    { "id": "llm", "label": "LLM\nGroq → Gemini → Mock", "type": "arch-external", "position": { "x": 900, "y": 540 } },
+    { "id": "storage", "label": "SQLite · R2", "type": "arch-database", "position": { "x": 430, "y": 540 } }
+  ],
+  "edges": [
+    { "source": "motor", "target": "fastapi", "label": "notas, compases" },
+    { "source": "fastapi", "target": "ws", "label": "estado en tiempo real" },
+    { "source": "ws", "target": "next", "label": "posición" },
+    { "source": "next", "target": "ws", "label": "gestos y notas" },
+    { "source": "fastapi", "target": "llm", "label": "solo chat e interpretación" },
+    { "source": "fastapi", "target": "storage", "label": "señales, decisiones" }
+  ],
+  "beats": [
+    {
+      "title": "El motor MIDI parsea y evalúa",
+      "description": "Convierte el MIDI en notas, compases y rejilla, y evalúa la interpretación sin depender de la red.",
+      "nodeIds": ["motor"]
+    },
+    {
+      "title": "FastAPI manda en el estado",
+      "description": "La sesión, las reglas pedagógicas y la persistencia viven en el backend.",
+      "nodeIds": ["fastapi"]
+    },
+    {
+      "title": "El WebSocket acerca el estado al navegador",
+      "description": "La posición del transporte viaja a 4 Hz y las decisiones vuelven al cliente.",
+      "nodeIds": ["ws", "next"]
+    },
+    {
+      "title": "El LLM solo entra donde no hay prisa",
+      "description": "Chat e interpretación del informe: nunca el audio ni las decisiones en tiempo real.",
+      "nodeIds": ["llm"]
+    },
+    {
+      "title": "Lo que se guarda",
+      "description": "Señales y decisiones quedan en SQLite y R2 para poder informar después.",
+      "nodeIds": ["storage"]
+    }
+  ]
+}

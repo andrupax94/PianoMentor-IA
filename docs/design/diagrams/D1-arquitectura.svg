@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="d1-title d1-desc">
+  <title id="d1-title">PianoMentor AI — cinco piezas, un LLM aparte</title>
+  <desc id="d1-desc">Arquitectura: el motor MIDI alimenta la API, el WebSocket lleva el estado al frontend y el LLM queda en un carril aparte para chat e interpretación.</desc>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&amp;display=swap');
+
+    .sans { font-family: Manrope, 'Segoe UI', system-ui, sans-serif; }
+    .serif { font-family: Gabriola, 'Palatino Linotype', serif; }
+
+    .kicker { font-size: 16px; letter-spacing: 6px; fill: #7f8ca6; }
+    .title { font-size: 64px; fill: #e8eefb; }
+    .node-title { font-size: 30px; font-weight: 600; fill: #e8eefb; }
+    .node-sub { font-size: 19px; fill: #83a9d2; }
+    .node-note { font-size: 15px; fill: #7f8ca6; }
+    .edge-label { font-size: 16px; fill: #aeb9d0; }
+    .callout { font-size: 22px; fill: #f5a623; }
+
+    .node { fill: #12203a; stroke: #22314f; stroke-width: 2; }
+    .node-soft { fill: #172338; stroke: #22314f; stroke-width: 2; }
+    .node-llm { fill: #172338; stroke: #b388ff; stroke-width: 2; stroke-dasharray: 8 6; }
+    .edge { stroke: #83a9d2; stroke-width: 2; fill: none; opacity: .75; }
+    .edge-llm { stroke: #b388ff; stroke-width: 2; fill: none; stroke-dasharray: 8 6; opacity: .9; }
+
+    .fade { animation: fadeUp 420ms cubic-bezier(.2,.7,.3,1) both; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fade { animation: none; }
+    }
+  </style>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#83a9d2" />
+    </marker>
+    <marker id="arrow-llm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b388ff" />
+    </marker>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#0c1829" />
+
+  <!-- Cabecera -->
+  <g class="fade sans">
+    <text class="kicker" x="160" y="120">D1 · ARQUITECTURA</text>
+    <text class="title serif" x="158" y="196">Cinco piezas, un LLM aparte</text>
+  </g>
+
+  <!-- Conexiones -->
+  <g class="fade" style="animation-delay:700ms">
+    <!-- Motor -> FastAPI -->
+    <path class="edge" d="M 440 440 L 572 440" marker-end="url(#arrow)" />
+    <!-- FastAPI -> WebSocket -->
+    <path class="edge" d="M 900 440 L 1032 440" marker-end="url(#arrow)" />
+    <!-- WebSocket -> Next.js -->
+    <path class="edge" d="M 1260 424 L 1392 424" marker-end="url(#arrow)" />
+    <!-- Next.js -> WebSocket -->
+    <path class="edge" d="M 1400 458 L 1268 458" marker-end="url(#arrow)" />
+    <!-- FastAPI -> SQLite · R2 -->
+    <path class="edge" d="M 680 520 L 680 672" marker-end="url(#arrow)" />
+    <!-- FastAPI -> LLM -->
+    <path class="edge-llm" d="M 850 520 L 850 735 L 1032 735" marker-end="url(#arrow-llm)" />
+  </g>
+
+  <!-- Etiquetas de conexión -->
+  <g class="fade sans" style="animation-delay:1000ms">
+    <text class="edge-label" x="506" y="416" text-anchor="middle" font-size="15">notas, compases</text>
+    <text class="edge-label" x="966" y="418" text-anchor="middle">decisiones</text>
+    <text class="edge-label" x="1330" y="402" text-anchor="middle">posición 4 Hz</text>
+    <text class="edge-label" x="1330" y="490" text-anchor="middle">notas y gestos</text>
+    <text class="edge-label" x="664" y="600" text-anchor="end">señales, decisiones</text>
+    <text class="edge-label" x="941" y="719" text-anchor="middle">chat e interpretación</text>
+  </g>
+
+  <!-- Nodos principales -->
+  <g class="fade" style="animation-delay:220ms">
+    <rect class="node" x="160" y="360" width="280" height="160" rx="16" />
+    <text class="sans node-title" x="300" y="430" text-anchor="middle">Motor MIDI</text>
+    <text class="sans node-sub" x="300" y="462" text-anchor="middle">determinista</text>
+    <text class="sans node-note" x="300" y="492" text-anchor="middle">parseo · tempo · rejilla</text>
+  </g>
+
+  <g class="fade" style="animation-delay:340ms">
+    <rect class="node" x="580" y="360" width="320" height="160" rx="16" />
+    <text class="sans node-title" x="740" y="430" text-anchor="middle">FastAPI</text>
+    <text class="sans node-note" x="740" y="468" text-anchor="middle">sesión · reglas · persistencia</text>
+  </g>
+
+  <g class="fade" style="animation-delay:460ms">
+    <rect class="node" x="1040" y="360" width="220" height="160" rx="16" />
+    <text class="sans node-title" x="1150" y="430" text-anchor="middle">WebSocket</text>
+    <text class="sans node-note" x="1150" y="468" text-anchor="middle">estado en tiempo real</text>
+  </g>
+
+  <g class="fade" style="animation-delay:580ms">
+    <rect class="node" x="1400" y="360" width="340" height="160" rx="16" />
+    <text class="sans node-title" x="1570" y="430" text-anchor="middle">Next.js</text>
+    <text class="sans node-note" x="1570" y="468" text-anchor="middle">piano · cascada · transporte</text>
+  </g>
+
+  <!-- LLM, en carril aparte -->
+  <g class="fade" style="animation-delay:820ms">
+    <rect class="node-llm" x="1040" y="680" width="300" height="110" rx="16" />
+    <text class="sans node-title" x="1190" y="730" text-anchor="middle">LLM</text>
+    <text class="sans node-note" x="1190" y="762" text-anchor="middle">Groq → Gemini → Mock</text>
+  </g>
+
+  <!-- Persistencia -->
+  <g class="fade" style="animation-delay:820ms">
+    <rect class="node-soft" x="540" y="680" width="280" height="90" rx="16" />
+    <text class="sans node-title" x="680" y="736" text-anchor="middle">SQLite · R2</text>
+  </g>
+
+  <!-- Pie -->
+  <g class="fade" style="animation-delay:1200ms">
+    <line x1="160" y1="958" x2="1760" y2="958" stroke="#22314f" stroke-width="2" />
+    <rect x="160" y="996" width="10" height="10" fill="#f5a623" />
+    <text class="sans callout" x="190" y="1008">El LLM no toca el audio ni las decisiones.</text>
+  </g>
+</svg>

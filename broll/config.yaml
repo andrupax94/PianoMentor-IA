@@ -1,0 +1,50 @@
+# description: Configuración del generador de clips B-roll contra una instancia local de ComfyUI.
+# context: Lo lee broll/run.py. Aquí vive todo lo que cambia entre máquinas; run.py no lleva rutas ni IDs de nodo.
+
+comfyui:
+  # Instancia local. Si ComfyUI escucha en otro puerto, se cambia solo aquí.
+  base_url: "http://127.0.0.1:8188"
+  request_timeout_s: 60      # peticiones normales (object_info, prompt, history)
+  upload_timeout_s: 120      # /upload/image con un PNG de varios MB
+  poll_interval_s: 2.0       # cada cuánto se consulta /history/{prompt_id}
+  job_timeout_s: 2400        # tope por trabajo (40 min). Un clip FLF2V largo en 16 GB puede tardar
+  retries: 3                 # reintentos ante error de red, no ante error del workflow
+
+paths:
+  workflows: "workflows"     # relativos a broll/
+  work: "work"               # intermedios por escena
+  out: "out"                 # clip unido final
+
+workflows:
+  t2i: "t2i.json"            # texto → imagen
+  edit: "edit.json"          # edición de imagen (opcional: si el archivo no existe, no se usa)
+  flf2v: "flf2v.json"        # primer y último fotograma → vídeo
+
+image:
+  width: 832                 # 480p 16:9: el bucket que menos VRAM pide en Wan
+  height: 480
+  base_seed: 1234            # semilla si la escena no trae "seed"
+  negative_prompt: "blurry, low quality, watermark, text, deformed, extra fingers"
+
+video:
+  frames: 49                 # 49 ≈ 3 s a 16 fps; 81 ≈ 5 s (más VRAM y más tiempo)
+  fps: 16
+
+# Ajustes de muestreo opcionales. Cada clave se aplica SOLO si el nodo del workflow
+# exportado tiene ese campo; si no existe, se avisa y se respeta el valor del JSON.
+# Déjalo en null para no tocar nada.
+overrides:
+  t2i:
+    steps: 25
+    cfg: 4.5
+  flf2v:
+    steps: null
+    cfg: null
+
+concat:
+  enabled: true
+  ffmpeg: "ffmpeg"           # ruta al binario si no está en el PATH
+  codec: "libx264"
+  crf: 18
+  preset: "medium"
+  pixel_format: "yuv420p"

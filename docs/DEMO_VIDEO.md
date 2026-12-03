@@ -1,7 +1,7 @@
 # Guion y producción del vídeo demo (B-024.1)
 
 **Issue:** [B-024.1](https://github.com/andrupax94/PianoMentor-IA/issues/127) · padre [B-024](https://github.com/andrupax94/PianoMentor-IA/issues/26)
-**Estado:** guion v1 (2026-11-15) · pendiente de ensayo cronometrado
+**Estado:** guion v2 (2026-11-15) · diagramas D1–D3 en DrawCMS · pendiente de ensayo cronometrado
 **Formato:** 4:00–4:22 · 1920×1080 · 30 fps · español con subtítulos ES quemados + SRT EN
 
 > Regla que manda sobre todas: **si no se ve en pantalla, no se dice**. Cada afirmación
@@ -14,7 +14,7 @@
 | Audiencia | Mixta LinkedIn: producto primero, técnica después |
 | Voz | Off, salvo intro y cierre a cámara |
 | Tono | Formal y humano; primera persona; cero marketing |
-| Duración objetivo | 4:10 (techo 4:22) |
+| Duración objetivo | 4:05 (techo 4:22) |
 | Captura | OBS 1080p30, MKV + remux, audio en pistas separadas |
 | Edición | Clipchamp (o Shotcut offline) |
 | Subtítulos | ES quemados, SRT EN aparte |
@@ -38,7 +38,7 @@ Leída a ~135 palabras por minuto. `[CARA]`, `[PANTALLA]` y `[OFF]` indican el p
 
 ### 0:45–1:20 · [PANTALLA: biblioteca y reproducción]
 
-> Empiezo por la biblioteca: dieciocho piezas con licencia compatible, con portada, compositor y metadatos. Elijo el Minueto de Bach y lo mando al piano. La cascada marca lo que viene, el teclado se ilumina mientras suena la música, no antes, y el transporte comparte un único reloj con la sesión. Ese detalle costó: antes había dos relojes y el compás salía vacío. Ahora la posición es la misma para todo.
+> Empiezo por la biblioteca: dieciocho piezas con licencia compatible, con portada, compositor y metadatos. Elijo el Minueto de Bach y lo mando al piano. La cascada marca lo que viene y el teclado se ilumina justo cuando suena la nota, no antes: el piano y el marcador de compás avanzan con el mismo reloj.
 
 ### 1:20–2:10 · [PANTALLA: práctica]
 
@@ -52,22 +52,22 @@ Leída a ~135 palabras por minuto. `[CARA]`, `[PANTALLA]` y `[OFF]` indican el p
 
 > Al terminar, el informe no lo escribe el modelo: lo calcula el motor. Compases, teclas equivocadas, notas que llegaron tarde, intervenciones. El LLM solo lo traduce a lenguaje de profesor. Esto también tuvo un bug incómodo: el resumen llamaba «notas» a las paradas de espera, y la interpretación salía sobre una métrica mal etiquetada. Lo arreglé separando unidades y cerrando la sesión antes de informar.
 
-### 3:20–3:55 · [PANTALLA: D2, D3 y D4 · OFF]
+### 3:20–3:45 · [PANTALLA: D2 y D3 · OFF]
 
-> Tres cosas me costaron más de lo que parece. Una: dos relojes. La sesión medía el tiempo desde la primera tecla y el transporte desde play. Los unifiqué en uno solo. Dos: la latencia. Un LLM no puede decidir en tiempo real, así que las decisiones pedagógicas son reglas y el modelo solo habla. Tres: la confianza en los datos. Antes de creer un informe, instrumenté el canal para saber cuántas señales se emitían y cuántas se guardaban.
+> Dos cosas me costaron más de lo que parece. Una: la latencia. Un modelo de lenguaje no puede decidir en tiempo real, así que las decisiones pedagógicas son reglas y el modelo solo habla. Dos: la confianza en los datos. Antes de creer un informe, instrumenté el canal para saber cuántas señales se emitían y cuántas se guardaban.
 
-### 3:55–4:15 · [CARA] Cierre
+### 3:45–4:05 · [CARA] Cierre
 
 > Lo que falta lo digo claro: entrada por micrófono, MIDI por hardware y persistencia real de las subidas. Lo que hay está probado, con más de mil tests entre backend y frontend, y funciona sin clave de IA. El código y la demo están abajo.
 
-### 4:15–4:22 · Tarjeta final, sin voz
+### 4:05–4:12 · Tarjeta final, sin voz
 
 `PianoMentor AI · pianomentoria.com · github.com/andrupax94/PianoMentor-IA`
 
 ### Cortes si se pasa de tiempo
 
 - «…con portada, compositor y metadatos» → queda «dieciocho piezas con licencia compatible».
-- La frase de los dos relojes en la biblioteca → ya se cuenta en D2.
+- El detalle del reloj en la biblioteca → se entiende igual sin nombrarlo; si sobra tiempo, cae la última frase.
 
 ## 3. Shot list
 
@@ -77,16 +77,16 @@ Leída a ~135 palabras por minuto. `[CARA]`, `[PANTALLA]` y `[OFF]` indican el p
 | 2 | 0:05–0:30 | Intro | Cámara | Plano medio, fondo navy | — |
 | 3 | 0:30–0:45 | Arquitectura | D1 | Animación de nodos | D1 |
 | 4 | 0:45–1:00 | Biblioteca | Prod | Scroll, hover, seleccionar Minueto | — |
-| 5 | 1:00–1:20 | Piano | Prod | Play, tempo, compás, teclas que se iluminan | Rótulo «un solo reloj» |
+| 5 | 1:00–1:20 | Piano | Prod | Play, tempo, compás, teclas que se iluminan | Rótulo «mismo reloj» |
 | 6 | 1:20–1:45 | Práctica | Prod | Abrir sesión, modo dos manos, modo espera | — |
 | 7 | 1:45–2:10 | Intervención | Prod | Fallo ×2, pista, oferta, demo, control | Rótulos `slow_down`, `pista`, `oferta` |
 | 8 | 2:10–2:30 | Chat: orden | Prod | «Pon el minueto de Bach» | — |
 | 9 | 2:30–2:50 | Chat: límite | Prod | Pedir algo fuera de la lista | Rótulo «12 funciones» |
 | 10 | 2:50–3:10 | Informe | Prod | Chip de informe, interpretación | — |
 | 11 | 3:10–3:20 | Dev | Local | Robot y panel Depurar | Rótulo `entorno de desarrollo` |
-| 12 | 3:20–3:55 | Tres tarjetas | D2–D4 | Animaciones | D2, D3, D4 |
-| 13 | 3:55–4:15 | Cierre | Cámara | Plano medio | — |
-| 14 | 4:15–4:22 | Tarjeta final | Gráfico | Fade | Enlaces |
+| 12 | 3:20–3:45 | Dos tarjetas | D2–D3 | Animaciones | D2, D3 |
+| 13 | 3:45–4:05 | Cierre | Cámara | Plano medio | — |
+| 14 | 4:05–4:12 | Tarjeta final | Gráfico | Fade | Enlaces |
 
 ## 4. Diagramas
 
@@ -115,14 +115,13 @@ ningún nodo, texto ni cifra**: todo lo que aparece está aquí.
 | ID | Momento | Propósito | En pantalla |
 |---|---|---|---|
 | D1 | 0:30–0:45 | Arquitectura en cinco piezas | 15 s |
-| D2 | 3:20–3:33 | Dos relojes → un reloj | 13 s |
-| D3 | 3:33–3:45 | Decisión sin LLM | 12 s |
-| D4 | 3:45–3:55 | Confianza en los datos | 10 s |
-| D5 | opcional | Modo espera y gates | — |
+| D2 | 3:20–3:33 | Decisión sin LLM | 13 s |
+| D3 | 3:33–3:45 | Confianza en los datos | 12 s |
+| D4 | opcional | Modo espera y gates | — |
 
 ### 4.3 D1 — Arquitectura
 
-**Título:** `Cinco piezas, un solo reloj`
+**Título:** `Cinco piezas, un LLM aparte`
 
 **Nodos, de izquierda a derecha:**
 
@@ -139,29 +138,14 @@ ningún nodo, texto ni cifra**: todo lo que aparece está aquí.
 - FastAPI → LLM (discontinua): `solo chat e interpretación`
 - FastAPI → chip inferior `SQLite · R2`: `señales, decisiones`
 
-**Llamada en oro, abajo a la derecha:** `El LLM no toca el reloj ni el audio.`
+**Llamada en oro, abajo a la derecha:** `El LLM no toca el audio ni las decisiones.`
 
 **No incluir:** logos de tecnología, versiones, cifras de latencia, flechas de audio.
 
-### 4.4 D2 — Dos relojes → un reloj
+**Entregado:** `docs/design/diagrams/D1-arquitectura.svg`, con PNG 1920×1080,
+`@2x` 3840×2160 y versión con alfa.
 
-**Título:** `Dos relojes se convierten en uno`
-
-**Composición, en tres tiempos:**
-
-1. Arriba, línea apagada: `session-clock · ancla en la primera tecla`
-2. Abajo, línea apagada: `transporte · ancla en play()`
-3. Las dos líneas se separan; en la separación, un marcador `compás: —`
-
-Después, ambas colapsan en una sola línea oro:
-
-- `TransportProvider · useTransport`
-- Fórmula en Manrope: `t_s = position_s × tempoFactor`
-- Pie: `Mismo reloj para el piano y para la sesión.`
-
-**Evidencia, esquina inferior:** `B-032.2` (18 px, apagado).
-
-### 4.5 D3 — Decisión sin LLM
+### 4.4 D2 — Decisión sin LLM
 
 **Título:** `La IA decide sin LLM`
 
@@ -184,7 +168,7 @@ con una llave grande y el rótulo `fuera del bucle`.
 
 **Evidencia:** `B-032.6 · B-032.7 · ADR 0008`.
 
-### 4.6 D4 — Confianza en los datos
+### 4.5 D3 — Confianza en los datos
 
 **Título:** `Antes de creer el informe`
 
@@ -200,20 +184,36 @@ con una llave grande y el rótulo `fuera del bucle`.
 
 **Evidencia:** `B-033.8`.
 
-### 4.7 D5 — Modo espera (opcional)
+### 4.6 D4 — Modo espera (opcional)
 
 Solo si sobra tiempo en la edición. Línea de transporte que avanza, gate que se
 congela, tecla esperada, y dos salidas: `acierto` (sigue) y `fallo` (cuenta). Margen
 de cuenta atrás visible. Evidencia: `B-032.5`.
 
-### 4.8 Brief para el agente de diagramas
+### 4.7 Estado y exportación
 
-> Necesito cuatro diagramas SVG para un vídeo técnico de PianoMentor AI. Lee
-> `docs/DEMO_VIDEO.md`, sección 4, y respeta exactamente los nodos, textos, colores
-> y estructura. Entrega SVG editable 1920×1080, PNG 2× con fondo `#0c1829` y PNG con
-> alfa. No inventes nodos, cifras ni textos. No uses tema claro ni la identidad
-> «Acoustic Intelligence» de Stitch. Escribe los textos en español tal como aparecen.
-> Si usas Mermaid para borrador, la entrega final debe ser SVG.
+Los tres diagramas existen ya en el proyecto **PianoMentor AI** de DrawCMS, con el
+contenido de las fichas anteriores:
+
+| ID | Nombre en DrawCMS | URL |
+|---|---|---|
+| D1 | `PianoMentor AI — cinco piezas, un LLM aparte` | https://drawcms.com/editor/b3732a38-6bee-4f55-8bc8-533d27233f52 |
+| D2 | `PianoMentor AI — la IA decide sin LLM` | https://drawcms.com/editor/7a07b3a6-eb57-43ec-a2d7-9dd251d89478 |
+| D3 | `PianoMentor AI — antes de creer el informe` | https://drawcms.com/editor/c8dc1cba-cad0-42a9-a773-8f9a8ce6c575 |
+
+El tema «dos relojes → un reloj» se descartó: era el ejemplo más técnico del guion y
+no se sostiene en cuatro minutos para LinkedIn.
+
+**Aviso de identidad:** DrawCMS aplica su propio tema (lienzo oscuro, acentos verde
+menta y gris). No usa los tokens del proyecto ni Gabriola/Manrope. Para el vídeo hay
+que exportar desde el menú **Export** del editor y recolorear el SVG a la paleta de
+4.1, o reproducir la misma estructura en SVG con los tokens del proyecto. La
+estructura y los textos de estas fichas son la fuente de verdad; el color de DrawCMS
+no lo es.
+
+La copia editable vive en `.drawcms/` (`arquitectura.json`, `decision.json`,
+`datos.json`); `drawcms build <tipo> <archivo>` valida sin red y `drawcms push`
+sincroniza.
 
 ## 5. Claim → evidencia
 
@@ -221,7 +221,7 @@ de cuenta atrás visible. Evidencia: `B-032.5`.
 |---|---|
 | 18 piezas con licencia compatible | `data/midi/catalog.json` (18 entradas) |
 | Cascada, teclado y modos | `PlaybackArea`, `Keyboard`, B-007.3/B-032.9 |
-| Un solo reloj para piano y sesión | `TransportProvider`, `useTransport`, B-032.2 |
+| Piano y compás avanzan con el mismo reloj | `TransportProvider`, `useTransport`, B-032.2 |
 | El modo espera no avanza sin la tecla | `playback-engine.ts`, B-032.5 |
 | 2 fallos → bajar tempo; 3 → pista | `practice_rules.py`, B-032.6 |
 | La demo se ofrece y el control vuelve | ADR 0008, `agent.py`, `agent-offer.ts`, B-032.7 |

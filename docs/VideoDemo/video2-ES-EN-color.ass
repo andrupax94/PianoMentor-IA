@@ -1,0 +1,56 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Arial,32,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,2,1,2,40,40,40,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:06.00,0:00:11.92,Default,,0,0,0,,Hola, muy buenas, lo que acaban de ver es un ligero vistazo de una\Naplicación en la\N{\c&H00FFFF&\fs29}Hello, very good. What you have just seen is a brief overview of\Nan application in which
+Dialogue: 0,0:00:11.92,0:00:18.84,Default,,0,0,0,,que he estado trabajando este último mes, en su nombre es Piano\NMentoría y bueno, es\N{\c&H00FFFF&\fs29}I have been working this last month. Its name is Piano Mentoría.\NIt is
+Dialogue: 0,0:00:18.84,0:00:25.12,Default,,0,0,0,,una APP diseñada con el objetivo de facilitar el aprendizaje de\Npiano con la ayuda de la\N{\c&H00FFFF&\fs29}an app designed with the aim of facilitating piano learning with\Nthe help of
+Dialogue: 0,0:00:25.12,0:00:30.28,Default,,0,0,0,,Inteligencia Artificial, con la misma actuando como mentor que\Npueda dar consejos e intervenir\N{\c&H00FFFF&\fs29}artificial intelligence, with the same acting as a mentor who can\Ngive advice
+Dialogue: 0,0:00:30.28,0:00:33.08,Default,,0,0,0,,a la hora de estar practicando o aprendiendo alguna canción.\N{\c&H00FFFF&\fs29}and intervene when practicing or learning a song.
+Dialogue: 0,0:00:33.08,0:00:38.70,Default,,0,0,0,,A continuación, voy a explicar brevemente qué funcionalidades\Nposee la aplicación\N{\c&H00FFFF&\fs29}Next, I will explain briefly what features the application\Ncurrently
+Dialogue: 0,0:00:38.70,0:00:44.80,Default,,0,0,0,,en la actualidad. Si nos dirigimos acá en Biblioteca, podemos ver\Nuna selección de\N{\c&H00FFFF&\fs29}has. If we go to the library here, we can see a selection of\Npieces used
+Dialogue: 0,0:00:44.80,0:00:50.92,Default,,0,0,0,,piezas usadas como corpus inicial, como piezas iniciales para esta\Naplicación. Por ahora\N{\c&H00FFFF&\fs29}as initial bodies, as initial pieces for this application. For\Nnow, all are
+Dialogue: 0,0:00:50.92,0:00:55.76,Default,,0,0,0,,todas son clásicas en su totalidad, pero irá creciendo con el\Ntiempo, incluyendo temas\N{\c&H00FFFF&\fs29}classics in its entirety, but it will grow over time, including\Nmore modern
+Dialogue: 0,0:00:55.76,0:01:02.56,Default,,0,0,0,,más modernos, por supuesto, siempre que dispongan de un piano o en\Nsu instrumentalización o\N{\c&H00FFFF&\fs29}themes, of course, whenever you have a piano in its\Ninstrumentalization or I have a
+Dialogue: 0,0:01:02.56,0:01:09.96,Default,,0,0,0,,tenga una versión adaptada a piano. Ahora voy a iniciar una sesión\Nde práctica,\N{\c&H00FFFF&\fs29}version adapted to piano. Now I'm going to start a
+Dialogue: 0,0:01:09.96,0:01:16.88,Default,,0,0,0,,por ejemplo, de esta pieza de Mozart, lo podemos hacer desde aquí\Nmismo desde la biblioteca o\N{\c&H00FFFF&\fs29}practice session, for example, of this Mozart piece. We can do it\Nright here from the library or we
+Dialogue: 0,0:01:16.88,0:01:22.28,Default,,0,0,0,,podemos pedírselo a la IA. Voy a irme aquí hasta el inicio, voy a\Npegar la instrucción de una vez\N{\c&H00FFFF&\fs29}can ask the guide. I'm going to go here to the beginning, I'm\Ngoing to paste the instruction once and I'm
+Dialogue: 0,0:01:22.28,0:01:31.00,Default,,0,0,0,,y le voy a dar enter. Ahora él ha abierto acá una sesión con la\Npieza. Podemos ver en primera\N{\c&H00FFFF&\fs29}going to enter it. Now he has opened a session with the piece. We\Ncan see at
+Dialogue: 0,0:01:31.00,0:01:37.16,Default,,0,0,0,,instancia que a la derecha tenemos la burbuja de chat con el que\Npodemos dar instrucciones como\N{\c&H00FFFF&\fs29}first that on the right we have the chat bubble with which we can\Ngive instructions,
+Dialogue: 0,0:01:37.16,0:01:41.36,Default,,0,0,0,,reproducir la canción, reproducir compás 2 o simplemente\Npreguntarle cosas de teoría musical.\N{\c&H00FFFF&\fs29}such as playing the song, playing measure 2 or simply asking\Nthings about musical theory. Below
+Dialogue: 0,0:01:41.84,0:01:47.04,Default,,0,0,0,,Abajo podemos seleccionar qué mano deseamos practicar, si la mano\Nizquierda,\N{\c&H00FFFF&\fs29}we can select which hand we want to practice, if the left hand,\Nright
+Dialogue: 0,0:01:47.04,0:01:53.40,Default,,0,0,0,,derecha o ambas manos. Voy a seleccionar la mano derecha, en este\Nmodo el mentor tocará la mano\N{\c&H00FFFF&\fs29}or both hands. I'm going to select the right hand, in this way the\Nmentor will play the left hand while
+Dialogue: 0,0:01:53.40,0:02:00.00,Default,,0,0,0,,izquierda mientras que yo intentaré tocar la mano derecha. Ahora\Nvoy a proceder a darle play.\N{\c&H00FFFF&\fs29}I will try to play the right hand. Now I'm going to proceed to\Nplay it.
+Dialogue: 0,0:02:02.00,0:02:07.08,Default,,0,0,0,,Como ven el reproductor se ha pausado automáticamente esperando\Nque yo presione\N{\c&H00FFFF&\fs29}As you can see, the player has paused automatically, waiting for\Nme to press the note because I
+Dialogue: 0,0:02:07.08,0:02:11.88,Default,,0,0,0,,la nota porque no la presione. Ahora la voy a presionar y verán\Nque el reproductor continúa.\N{\c&H00FFFF&\fs29}did not press it. Now I'm going to press it and you will see that\Nthe player continues.
+Dialogue: 0,0:02:15.52,0:02:25.20,Default,,0,0,0,,Nosotros podemos indicarles, si estamos muy perdidos al mentor,\Ncómo debería sonar el compás.\N{\c&H00FFFF&\fs29}We can tell the mentor how the measure should sound.
+Dialogue: 0,0:02:25.20,0:02:37.64,Default,,0,0,0,,Y ahí él me lo muestra. Algo importante a aclarar para fines de\Neste vídeo es que\N{\c&H00FFFF&\fs29}And there he shows it to me. Something important to clarify for\Nthe purposes of
+Dialogue: 0,0:02:37.64,0:02:42.32,Default,,0,0,0,,actualmente estoy tocando con el teclado de mi pc, pero la\Naplicación se le puede conectar\N{\c&H00FFFF&\fs29}this video is that I am currently playing with the keyboard on my\NPC, but the application can be connected to a
+Dialogue: 0,0:02:42.32,0:02:49.36,Default,,0,0,0,,una tablet por usb a un teclado o piano real siempre y cuando\Ntenga salida usb el teclado,\N{\c&H00FFFF&\fs29}keyboard by USB to a real piano as long as the keyboard has USB\Noutput. As
+Dialogue: 0,0:02:50.20,0:02:53.44,Default,,0,0,0,,como estaré mostrando seguramente por acá.\N{\c&H00FFFF&\fs29}I will be showing you here. Here.
+Dialogue: 0,0:02:58.16,0:03:02.20,Default,,0,0,0,,Ahora siguiendo con el vídeo voy a proceder a tocar la canción\Ncompleta para ver la evaluación\N{\c&H00FFFF&\fs29}Now, continuing with the video, I will proceed to play the\Ncomplete song to see the evaluation of
+Dialogue: 0,0:03:02.20,0:03:07.12,Default,,0,0,0,,de la guía sobre lo que toqué. Como mencioné estoy en un teclado\Nde pc así que es un poco\N{\c&H00FFFF&\fs29}the guide on what I played. As I mentioned, I'm on a PC keyboard,\Nso it's a bit uncomfortable to
+Dialogue: 0,0:03:07.12,0:03:11.80,Default,,0,0,0,,incómodo tocar la canción completa, por eso programé un bot de\Ndepuración que simula\N{\c&H00FFFF&\fs29}play the whole song. That's why I programmed a depuration bot that
+Dialogue: 0,0:03:11.80,0:03:15.76,Default,,0,0,0,,distintos escenarios a la hora de practicar. Como estaré mostrando\Naquí,\N{\c&H00FFFF&\fs29}simulates different scenarios when practicing. As I will be\Nshowing here, there
+Dialogue: 0,0:03:15.76,0:03:21.68,Default,,0,0,0,,hay distintos escenarios y voy a ejecutarlo para que toque la\Ncanción completa. No se\N{\c&H00FFFF&\fs29}are different scenarios and I'm going to run it so that I can play\Nthe whole song. Don't worry,
+Dialogue: 0,0:03:21.68,0:03:23.92,Default,,0,0,0,,preocupen, no lo voy a dejar entera, voy a cortarlo hasta el\Nfinal.\N{\c&H00FFFF&\fs29}I'm not going to leave it whole, I'm going to cut it to the end.
+Dialogue: 0,0:03:30.00,0:03:36.72,Default,,0,0,0,,Listo, ya el bot finalizó de tocar. Ahora vamos a ver que la guía\Nnos habilita a abrir un botón\N{\c&H00FFFF&\fs29}Ready, the bot is finished playing. Now we are going to see that\Nthe guide enables us to open a button to
+Dialogue: 0,0:03:36.72,0:03:47.36,Default,,0,0,0,,sobre ver informes de la práctica. Y él nos hace un resumen acá de\Nlo que hemos hecho,\N{\c&H00FFFF&\fs29}see the practice report. And he gives us a summary of what we have\Ndone or what the
+Dialogue: 0,0:03:47.36,0:03:55.76,Default,,0,0,0,,de lo que hizo el bot y acá sería un informe completo. Él me\Nmenciona que a mejorar me muestra\N{\c&H00FFFF&\fs29}bot did and here would be a complete report. He mentions that to\Nimprove, he shows me the bars that the
+Dialogue: 0,0:03:55.76,0:04:02.48,Default,,0,0,0,,los compases que el bot tocó mal, dice hay una nota sin resolver,\Ntres notas sin resolver en\N{\c&H00FFFF&\fs29}bot played wrong. He says, look, there is a note without solving,\Nthree notes without solving in such bars. And
+Dialogue: 0,0:04:02.56,0:04:08.40,Default,,0,0,0,,compases y las recomendaciones. Vuelve al compás 11 con calma\Nbuscando cada nota antes de tocarlo\N{\c&H00FFFF&\fs29}the recommendations, go back to bar 11 calmly looking for each\Nnote before playing it in time. Well,
+Dialogue: 0,0:04:08.40,0:04:15.48,Default,,0,0,0,,a tiempo. Para finalizar, he de decir que lo que les estaba\Nmostrando es en local,\N{\c&H00FFFF&\fs29}to finish, I have to say that what I have been showing you is in\Nlocal, but
+Dialogue: 0,0:04:15.48,0:04:21.68,Default,,0,0,0,,pero la aplicación ya tiene una versión desplegada, posiblemente\Nles deje la URL en\N{\c&H00FFFF&\fs29}the application already has a deployed version. Possibly I will\Nleave the URL in the
+Dialogue: 0,0:04:21.68,0:04:27.44,Default,,0,0,0,,la descripción. La verdad es que si le quieren echar un ojo se lo\Nagradecería de todo corazón.\N{\c&H00FFFF&\fs29}description. The truth is that if you want to take a look at it, I\Nwould thank you from the bottom of my heart. There
+Dialogue: 0,0:04:27.44,0:04:36.76,Default,,0,0,0,,Allí podrán probarla, darme su feedback, registrarse si quieren,\Nver la documentación,\N{\c&H00FFFF&\fs29}you can try it, give me your feedback, register if you want, see
+Dialogue: 0,0:04:36.76,0:04:44.20,Default,,0,0,0,,etcétera. También aclarar que es una aplicación que llevo\Ntrabajando en ellas\N{\c&H00FFFF&\fs29}the documentation, etc. Also clarify that an application that I\Nhave
+Dialogue: 0,0:04:44.20,0:04:50.72,Default,,0,0,0,,solamente desde el último mes, todavía están en fase muy temprana\Ny hay muchas cosas que corregir,\N{\c&H00FFFF&\fs29}been working on since the last month is still in phase very early\Nand there are many things
+Dialogue: 0,0:04:50.72,0:04:56.92,Default,,0,0,0,,muchos errores y agradecería que se pasaran y echar un vistazo.\NMuchas gracias por ver este\N{\c&H00FFFF&\fs29}to correct, many errors. I would really appreciate it if you take\Na look at it. Thank you very
+Dialogue: 0,0:04:56.92,0:05:00.68,Default,,0,0,0,,vídeo, ahora te lo agradezco y que tengas un feliz día.\N{\c&H00FFFF&\fs29}much for watching this video, I really appreciate it and have a\Nhappy day.
