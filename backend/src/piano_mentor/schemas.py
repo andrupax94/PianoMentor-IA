@@ -476,6 +476,24 @@ class PieceNotesResponse(BaseModel):
     notes: list[NoteResponse] = []
 
 
+class ScoreResponse(BaseModel):
+    """Partitura grabada en MusicXML (B-037.1).
+
+    `musicxml` es el XML completo de la pieza (pentagrama doble: clave de sol
+    la mano derecha, clave de fa la izquierda) generado de forma determinista
+    desde el motor y cacheado por `content_hash`. `total_measures` es el
+    número de compases según la rejilla del motor (B-008), el mismo que
+    `GET /pieces/{id}/notes` sirve en `measures.count`.
+    """
+
+    piece_id: str
+    format: str = "musicxml"
+    musicxml: str
+    total_measures: int = 0
+    title: str | None = None
+    composer: str | None = None
+
+
 class PiecePreviewResponse(BaseModel):
     """Partitura efímera de un MIDI subido a mano (B-027.3).
 

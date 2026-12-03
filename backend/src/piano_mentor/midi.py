@@ -215,6 +215,25 @@ class MeasureGrid:
 
 
 @dataclass(frozen=True)
+class PairedNoteEvent:
+    """Nota emparejada en ticks absolutos, con su pista y canal (B-037.1).
+
+    Es la fuente única del emparejamiento note_on/note_off: `normalize` la
+    convierte a segundos y el grabado de partitura (`score_xml`) la consume
+    en ticks. `end_tick` es None si la nota quedó abierta (sin note_off):
+    cada consumidor la cierra en su propia unidad (segundos el motor, ticks
+    el grabado) para no inventar duraciones ajenas.
+    """
+
+    pitch: int
+    channel: int
+    track: int
+    start_tick: int
+    end_tick: int | None
+    velocity: int
+
+
+@dataclass(frozen=True)
 class Chord:
     """Notas que suenan a la vez (B-009.1): la unidad que usarán evaluación y UI.
 
@@ -544,16 +563,15 @@ def _open_note_key(message: mido.Message, track: int) -> tuple[int, int, int]:
     return (message.note, message.channel, track)
 
 
-def _normalize_notes(midi: mido.MidiFile, tempo_map: TempoMap) -> list[NormalizedNote]:
-    """Empareja note_on/note_off por pitch+canal+pista y devuelve notas en segundos.
+def _pair_note_events(midi: mido.MidiFile) -> list[PairedNoteEvent]:
+    """Empareja note_on/note_off por pitch+canal+pista y devuelve eventos en ticks.
 
-    Convención aplicada:
+    Reglas (las de `_normalize_notes`, ahora con ticks conservados, B-037.1):
     - Las notas se emparejan en orden FIFO por (pitch, canal, pista).
-    - Una nota sin note_off se corta al final de la pieza (duración hasta `midi.length`).
+    - Una nota sin note_off sale con `end_tick=None` (no se pierde).
     - Salida ordenada de forma estable por (inicio, pitch, canal, pista).
     """
-    piece_end = _duration_seconds(midi) or 0.0
-    notes: list[NormalizedNote] = []
+    events: list[PairedNoteEvent] = []
     open_notes: dict[tuple[int, int, int], list[tuple[int, int]]] = {}
 
     for track_index, track in enumerate(midi.tracks):
@@ -568,30 +586,62 @@ def _normalize_notes(midi: mido.MidiFile, tempo_map: TempoMap) -> list[Normalize
                 pending = open_notes.get(key)
                 if pending:
                     start_tick, velocity = pending.pop(0)
-                    notes.append(
-                        _build_note(
-                            tempo_map,
-                            message.note,
-                            message.channel,
-                            track_index,
-                            start_tick,
-                            tick,
-                            velocity,
+                    events.append(
+                        PairedNoteEvent(
+                            pitch=message.note,
+                            channel=message.channel,
+                            track=track_index,
+                            start_tick=start_tick,
+                            end_tick=tick,
+                            velocity=velocity,
                         )
                     )
 
-    # Notas sin note_off: se cortan al final de la pieza, sin lanzar excepción.
+    # Notas sin note_off: siguen vivas con end_tick=None.
     for (note, channel, track), pending in open_notes.items():
         for start_tick, velocity in pending:
-            start_seconds = tempo_map.tick_to_seconds(start_tick)
-            notes.append(
-                NormalizedNote(
+            events.append(
+                PairedNoteEvent(
                     pitch=note,
-                    start_seconds=start_seconds,
-                    duration_seconds=round(piece_end - start_seconds, ROUNDING_DECIMALS),
-                    velocity=velocity,
                     channel=channel,
                     track=track,
+                    start_tick=start_tick,
+                    end_tick=None,
+                    velocity=velocity,
+                )
+            )
+
+    return sorted(events, key=lambda e: (e.start_tick, e.pitch, e.channel, e.track))
+
+
+def _normalize_notes(midi: mido.MidiFile, tempo_map: TempoMap) -> list[NormalizedNote]:
+    """Convierte los eventos emparejados de `_pair_note_events` a notas en segundos."""
+    piece_end = _duration_seconds(midi) or 0.0
+    notes: list[NormalizedNote] = []
+    for event in _pair_note_events(midi):
+        start_seconds = tempo_map.tick_to_seconds(event.start_tick)
+        if event.end_tick is None:
+            # Nota abierta: se corta al final de la pieza, sin lanzar excepción.
+            notes.append(
+                NormalizedNote(
+                    pitch=event.pitch,
+                    start_seconds=start_seconds,
+                    duration_seconds=round(piece_end - start_seconds, ROUNDING_DECIMALS),
+                    velocity=event.velocity,
+                    channel=event.channel,
+                    track=event.track,
+                )
+            )
+        else:
+            notes.append(
+                _build_note(
+                    tempo_map,
+                    event.pitch,
+                    event.channel,
+                    event.track,
+                    event.start_tick,
+                    event.end_tick,
+                    event.velocity,
                 )
             )
 

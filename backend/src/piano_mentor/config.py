@@ -11,6 +11,10 @@ class Settings(BaseSettings):
     api_port: int = 8000
     database_url: str = "sqlite:///./data/piano_mentor.db"
     midi_storage_path: str = "/data/midi"
+    # Caché del MusicXML grabado (B-037.1). Vacío = junto al almacén MIDI
+    # (`<midi_storage_path>/../scores`), así que hereda el montaje sin env var
+    # nueva: `./data/scores` en local y `/data/scores` en Docker.
+    score_cache_path: str = ""
     cors_origins: str = "http://localhost:3000"
 
     # --- Autenticación con Google (U-005) --------------------------------

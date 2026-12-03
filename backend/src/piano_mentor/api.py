@@ -27,6 +27,7 @@ from fastapi import (
 )
 from fastapi.responses import HTMLResponse
 
+from . import database
 from .accompaniment import AccompanimentService
 from .agent import AgentDecision, AgentService, DecisionContext, demo_repeat_allowed
 from .auth import (
@@ -37,9 +38,7 @@ from .auth import (
 )
 from .catalog import ensure_catalog_loaded
 from .chat import ChatService, get_fallback_provider
-from .llm import fijar_llm_chaos, llm_chaos_modo
 from .config import settings
-from . import database
 from .database import (
     consume_auth_token,
     count_agent_action_total,
@@ -59,12 +58,16 @@ from .database import (
     max_signal_id_at,
     open_db,
     save_piece,
-    update_password_changed_at,
     update_pending_registration,
     upsert_user,
 )
 from .evaluation import DEFAULT_TOLERANCE_MS, EvaluationService, resolve_measure_window
-from .mailer import send_password_changed_notification, send_password_reset_email, send_verification_email
+from .llm import fijar_llm_chaos, llm_chaos_modo
+from .mailer import (
+    send_password_changed_notification,
+    send_password_reset_email,
+    send_verification_email,
+)
 from .midi import (
     HAND_UNKNOWN,
     Hand,
@@ -79,17 +82,17 @@ from .passwords import hash_password
 from .passwords import verify_password as verify_user_password
 from .practice import TERMINAL_STATUSES, PracticeService
 from .practice_channel import counters as practice_channel_counters
-from .practice_channel import record_persisted, record_received, reset as reset_practice_channel
+from .practice_channel import record_persisted, record_received
 from .practice_report import normalize_limit, session_report
 from .schemas import (
     AUTH_LEVELS,
     GENRES_UI,
     ActionRequest,
     ActionResponse,
-    AuthLoginRequest,
-    AuthLoginResponse,
     AuthForgotPasswordRequest,
     AuthForgotPasswordResponse,
+    AuthLoginRequest,
+    AuthLoginResponse,
     AuthRegisterRequest,
     AuthRegisterResponse,
     AuthResetPasswordRequest,
@@ -111,6 +114,7 @@ from .schemas import (
     PieceResponse,
     PieceSummary,
     PracticeReportResponse,
+    ScoreResponse,
     SessionCreate,
     SessionPracticeModeRequest,
     SessionResponse,
@@ -119,7 +123,8 @@ from .schemas import (
     ToolCallResult,
     TrackSummary,
 )
-from .storage import LocalPieceStorage, content_hash, create_storage
+from .score_xml import musicxml_for_piece
+from .storage import content_hash, create_storage
 from .validators import (
     ValidationError,
     sanitize_filename,
@@ -343,7 +348,7 @@ def _schedule_demo_return(session_id: str, decision: AgentDecision, row: Mapping
             await _broadcast_state(session_id, new_state)
         except asyncio.CancelledError:
             raise
-        except Exception:  # noqa: BLE001
+        except Exception:
             logger.exception("Devolución de control falló en la sesión %s", session_id)
 
     _auto_return_tasks[session_id] = asyncio.create_task(_return_control())
@@ -1480,6 +1485,59 @@ def get_piece_notes(
             with_hands=with_hands,
             with_chords=with_chords,
         ),
+    )
+
+
+@router.get("/pieces/{piece_id}/score", response_model=ScoreResponse)
+def get_piece_score(piece_id: str) -> ScoreResponse:
+    # B-037.1: la partitura grabada en MusicXML, determinista y cacheada por
+    # content_hash. Read-only como /notes: el cliente nunca manda rutas ni
+    # archivos, la pieza se resuelve por id (corpus o subida). El pentagrama
+    # es petición lazy del front; nunca entra en el camino de reproducción.
+    ensure_catalog_loaded()
+    row = find_piece_by_id(piece_id)
+    if row is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "piece_not_found", "message": f"No existe la pieza: {piece_id}"},
+        )
+
+    midi_path = (
+        Path(settings.midi_storage_path) / row["midi_path"]
+        if row["midi_path"]
+        else storage.get_path(row["stored_filename"])
+    )
+    title = row["title"] if row["title"] else None
+    composer = row["composer"] if row["composer"] else None
+    try:
+        result = musicxml_for_piece(
+            midi_path,
+            content_hash=row["content_hash"],
+            title=title,
+            composer=composer,
+        )
+    except MidiParseError as exc:
+        if exc.code == "midi_file_not_found":
+            raise HTTPException(
+                status_code=404,
+                detail={"code": "piece_file_not_found", "message": exc.message},
+            ) from exc
+        if exc.code == "score_conversion_failed":
+            raise HTTPException(
+                status_code=500,
+                detail={"code": exc.code, "message": exc.message},
+            ) from exc
+        # score_unsupported, invalid_midi_content, no_piano_channel: 400
+        raise HTTPException(
+            status_code=400, detail={"code": exc.code, "message": exc.message}
+        ) from exc
+
+    return ScoreResponse(
+        piece_id=row["id"],
+        musicxml=result.musicxml,
+        total_measures=result.total_measures,
+        title=title,
+        composer=composer,
     )
 
 

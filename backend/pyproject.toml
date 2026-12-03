@@ -11,6 +11,7 @@ dependencies = [
   "uvicorn[standard]>=0.30,<1.0",
   "pydantic-settings>=2.6,<3.0",
   "mido>=1.3,<2.0",
+  "music21>=10,<11",
   "python-multipart>=0.0.12,<1.0",
   "sqlite-vec>=0.1.9,<1.0",
   "pyjwt[crypto]>=2.9,<3.0",
@@ -46,3 +47,5 @@ markers = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# El scratchpad es terreno de pruebas y prototipos: no se exige estilo ahí.
+extend-exclude = ["scratchpad"]

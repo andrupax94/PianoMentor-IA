@@ -1,0 +1,571 @@
+# description: Partitura grabada (B-037.1): eventos del motor + MeasureGrid + manos por pista -> MusicXML con music21, determinista y con caché por content_hash.
+# context: Capa del motor determinista; el contenido lo pone midi.py (ADR 0002) y music21 solo graba. Sin FastAPI ni HTTP.
+
+"""Conversión determinista de un MIDI del motor a MusicXML para el pentagrama.
+
+Decisiones fijadas por la prueba aislada del 2026-12-03 (evidencia en
+`docs/issues/B-037/B-037.1.md`):
+
+- El contenido musical es el del motor: eventos emparejados en ticks
+  (`midi._pair_note_events`), compases del `MeasureGrid` (no `makeMeasures`),
+  manos de `hand_by_track`. music21 solo hace el grabado (figuras, barras,
+  silencios, becuadros), nunca releerá el MIDI.
+- Cuantización a rejilla de 24 divisiones por pulso: sin ella music21
+  genera duraciones absurdas («2048th») y el XML se rompe. Con ella solo
+  se ajustan los instantes que no caen en la rejilla (7 % del corpus).
+- Polifonía intra-mano con voces por solape (Op. 13 tiene 148 grupos con
+  duraciones mixtas), no una voz por cada figura.
+- La firma de compás se escribe solo cuando cambia y los becuadros se
+  resuelven compás a compás con la armadura vigente como contexto.
+- Determinismo: misma pieza → mismo XML (los tests lo comprueban).
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import tempfile
+from bisect import bisect_right
+from collections import defaultdict
+from dataclasses import dataclass
+from hashlib import sha256
+from pathlib import Path
+
+import mido
+from music21 import (
+    chord as m21chord,
+)
+from music21 import (
+    clef as m21clef,
+)
+from music21 import (
+    duration as m21duration,
+)
+from music21 import (
+    instrument as m21instrument,
+)
+from music21 import (
+    key as m21key,
+)
+from music21 import (
+    metadata as m21metadata,
+)
+from music21 import (
+    meter as m21meter,
+)
+from music21 import (
+    note as m21note,
+)
+from music21 import (
+    stream as m21stream,
+)
+from music21 import (
+    tempo as m21tempo,
+)
+from music21 import (
+    tie as m21tie,
+)
+
+from .config import settings
+from .midi import (
+    HAND_LEFT,
+    HAND_RIGHT,
+    HAND_UNKNOWN,
+    MICROSECONDS_PER_MINUTE,
+    MeasureGrid,
+    MidiParseError,
+    NormalizedNote,
+    TempoMap,
+    _pair_note_events,
+    _read_midi_file,
+    _track_end_tick,
+    hand_by_track,
+)
+
+logger = logging.getLogger(__name__)
+
+# Divisiones por pulso de la rejilla de cuantización: 24 cubre 32avos (3 div),
+# puntillos (x1.5) y tresillos (8 div). No cubre quintillos ni septillos, que
+# el corpus no usa (documentado en B-037.1).
+DIVISIONS_PER_BEAT = 24
+
+
+@dataclass(frozen=True)
+class TickNote:
+    """Nota del motor en ticks absolutos, lista para el grabado."""
+
+    pitch: int
+    channel: int
+    track: int
+    velocity: int
+    start_tick: int
+    end_tick: int
+
+
+@dataclass(frozen=True)
+class ScoreXMLResult:
+    """Resultado de la conversión: el XML de la pieza y su número de compases."""
+
+    musicxml: str
+    total_measures: int
+
+
+# ---------------------------------------------------------------- Lectura --
+
+
+def _read_tick_notes(path: Path) -> tuple[mido.MidiFile, TempoMap, list[TickNote]]:
+    """Lee el MIDI con el motor (con el filtro de canales de B-029) y devuelve notas en ticks."""
+    midi = _read_midi_file(path)
+    tempo_map = TempoMap.build(midi)
+    piece_end_tick = _track_end_tick(midi)
+
+    notes: list[TickNote] = []
+    for event in _pair_note_events(midi):
+        start = event.start_tick
+        end = event.end_tick if event.end_tick is not None else piece_end_tick
+        # Un cierre igual al inicio (nota de cero ticks) no puede grabarse: un
+        # mínimo de una división de rejilla la mantiene viva sin mentir mucho.
+        if end <= start:
+            end = start + max(1, midi.ticks_per_beat // DIVISIONS_PER_BEAT)
+        notes.append(
+            TickNote(
+                pitch=event.pitch,
+                channel=event.channel,
+                track=event.track,
+                velocity=event.velocity,
+                start_tick=start,
+                end_tick=end,
+            )
+        )
+    return midi, tempo_map, notes
+
+
+# ----------------------------------------------------------- Cuantización --
+
+
+def _quantize(tick: int, tick_unit: float) -> int:
+    """Redondea un tick a la división más cercana de la rejilla."""
+    return int(round(tick / tick_unit) * tick_unit)
+
+
+def _measure_index_of(tick: int, starts_ticks: tuple[int, ...]) -> int:
+    """Compás que contiene un tick absoluto (misma semántica que `MeasureGrid.measure_at`)."""
+    return max(bisect_right(starts_ticks, tick) - 1, 0)
+
+
+def _segment_note(
+    note: TickNote, starts_ticks: tuple[int, ...], piece_end_tick: int
+) -> list[tuple[int, int, str | None]]:
+    """Trocea una nota en los compases que cruza: [(inicio, fin, ligadura)].
+
+    La ligadura es `start`/`continue`/`stop`/None según el tramo respecto a la
+    nota original: las notas que cruzan compás se graban como tramos ligados,
+    nunca como notas repetidas. Una nota dentro de un compás no lleva ligadura.
+    """
+    first = _measure_index_of(note.start_tick, starts_ticks)
+    last = _measure_index_of(min(note.end_tick - 1, piece_end_tick - 1), starts_ticks)
+    segments: list[tuple[int, int, str | None]] = []
+    for measure in range(first, last + 1):
+        seg_start = max(note.start_tick, starts_ticks[measure])
+        seg_end = (
+            min(note.end_tick, starts_ticks[measure + 1])
+            if measure + 1 < len(starts_ticks)
+            else min(note.end_tick, piece_end_tick)
+        )
+        if seg_end <= seg_start:
+            continue
+        if first == last:
+            role: str | None = None
+        elif measure == first:
+            role = "start"
+        elif measure == last:
+            role = "stop"
+        else:
+            role = "continue"
+        segments.append((seg_start, seg_end, role))
+    return segments
+
+
+# ------------------------------------------------------------ Construcción --
+
+
+def _tie_for(role: str | None) -> m21tie.Tie | None:
+    return m21tie.Tie(role) if role else None
+
+
+def _object_for(group: list[TickNote], quarter_length: float) -> m21note.GeneralNote:
+    """Nota o acorde de music21 a partir de las notas de una misma capa."""
+    if len(group) == 1:
+        obj: m21note.GeneralNote = m21note.Note(group[0].pitch)
+        obj.volume.velocity = group[0].velocity
+    else:
+        obj = m21chord.Chord(sorted(g.pitch for g in group))
+    obj.duration = m21duration.Duration(quarter_length)
+    return obj
+
+
+def _assign_voices(
+    classes: dict[tuple[int, int, str | None], list[TickNote]],
+) -> list[list[tuple[int, int]]]:
+    """Reparte las clases en voces por solape, no una voz por clase.
+
+    Dos capas solo necesitan voces distintas si se pisan en el tiempo; lo que
+    no se pisa comparte voz (la prueba aislada pasó de ~10 voces por compás
+    a 2-3 con esta regla). El papel de ligadura no decide la voz.
+    """
+    voices: list[list[tuple[int, int]]] = []
+    for start, length, _role in sorted(classes):
+        for voice in voices:
+            if all(start >= s + l or start + length <= s for s, l in voice):
+                voice.append((start, length))
+                break
+        else:
+            voices.append([(start, length)])
+    return voices
+
+
+def _build_part(
+    notes: list[TickNote],
+    grid: MeasureGrid,
+    piece_end_tick: int,
+    ticks_per_beat: int,
+    clef: m21clef.Clef,
+) -> tuple[m21stream.PartStaff, int]:
+    """Construye un pentagrama (PartStaff) con los compases del MeasureGrid.
+
+    Devuelve la parte y cuántas voces de polifonía hizo falta (diagnóstico).
+    """
+    tick_unit = ticks_per_beat / DIVISIONS_PER_BEAT
+    part = m21stream.PartStaff()
+    part.insert(0, m21instrument.Instrument())  # sin nombre: sin etiqueta "Piano" en el SVG
+
+    # 1) cuantiza y trocea por compases
+    segments: list[tuple[int, int, str | None, TickNote]] = []
+    for note in notes:
+        quantized = TickNote(
+            pitch=note.pitch,
+            channel=note.channel,
+            track=note.track,
+            velocity=note.velocity,
+            start_tick=_quantize(note.start_tick, tick_unit),
+            end_tick=_quantize(note.end_tick, tick_unit),
+        )
+        if quantized.end_tick <= quantized.start_tick:
+            quantized = TickNote(
+                pitch=quantized.pitch,
+                channel=quantized.channel,
+                track=quantized.track,
+                velocity=quantized.velocity,
+                start_tick=quantized.start_tick,
+                end_tick=quantized.start_tick + tick_unit,
+            )
+        for seg_start, seg_end, tie_role in _segment_note(
+            quantized, grid.starts_ticks, piece_end_tick
+        ):
+            segments.append((seg_start, seg_end, tie_role, quantized))
+
+    # 2) reparte por compás; clase = (inicio, figura, ligadura): misma clase y
+    #    varias alturas = acorde, clases que se pisan = voces distintas
+    by_measure: dict[int, list[tuple[int, int, str | None, TickNote]]] = defaultdict(list)
+    for segment in segments:
+        by_measure[_measure_index_of(segment[0], grid.starts_ticks)].append(segment)
+
+    voices_used = 0
+    for measure_index in range(grid.count):
+        measure = m21stream.Measure(number=measure_index + 1)
+        measure_start = grid.starts_ticks[measure_index]
+        previous = grid.signatures[measure_index - 1] if measure_index > 0 else None
+        if previous is None or previous != grid.signatures[measure_index]:
+            signature = grid.signatures[measure_index]
+            measure.timeSignature = m21meter.TimeSignature(f"{signature[0]}/{signature[1]}")
+        if measure_index == 0:
+            measure.clef = clef
+
+        classes: dict[tuple[int, int, str | None], list[TickNote]] = defaultdict(list)
+        for seg_start, seg_end, tie_role, note in by_measure.get(measure_index, []):
+            classes[(seg_start, seg_end - seg_start, tie_role)].append(note)
+
+        if not classes:
+            rest = m21note.Rest()
+            if measure_index + 1 < grid.count:
+                rest_ticks = grid.starts_ticks[measure_index + 1] - measure_start
+            else:
+                rest_ticks = piece_end_tick - measure_start
+            rest.duration = m21duration.Duration(rest_ticks / ticks_per_beat)
+            measure.insert(0, rest)
+        elif len(classes) == 1:
+            for (start, length, role), group in classes.items():
+                obj = _object_for(group, length / ticks_per_beat)
+                obj.tie = _tie_for(role)
+                measure.insert((start - measure_start) / ticks_per_beat, obj)
+        else:
+            for voice_id, voice_keys in enumerate(_assign_voices(classes), start=1):
+                voice = m21stream.Voice(id=voice_id)
+                for start, length in sorted(voice_keys):
+                    # bajo la misma (inicio, figura) puede haber clases con
+                    # distinto papel de ligadura; todas van en esta voz
+                    for (s, l, role), group in classes.items():
+                        if s != start or l != length:
+                            continue
+                        obj = _object_for(group, length / ticks_per_beat)
+                        obj.tie = _tie_for(role)
+                        voice.insert((start - measure_start) / ticks_per_beat, obj)
+                voice.makeRests(inPlace=True)
+                measure.insert(0, voice)
+                voices_used += 1
+        part.append(measure)
+
+    part.makeRests(inPlace=True)
+    return part, voices_used
+
+
+def _collect_keys(midi: mido.MidiFile) -> dict[int, str]:
+    """Armaduras declaradas por tick absoluto (`key_signature`); sin inventar tonalidad."""
+    keys: dict[int, str] = {}
+    for track in midi.tracks:
+        tick = 0
+        for message in track:
+            tick += message.time
+            if message.type == "key_signature":
+                keys[tick] = message.key
+    return keys
+
+
+def _apply_keys_and_accidentals(
+    score: m21stream.Score,
+    key_events: dict[int, str],
+    grid: MeasureGrid,
+    ticks_per_beat: int,
+) -> None:
+    """Inserta las armaduras en su compás y resuelve becuadros con contexto.
+
+    La armadura de un compás es la del último evento anterior (o el que cae
+    dentro de él). Los becuadros se resuelven compás a compás CON esa armadura:
+    sin contexto, music21 marca a mano notas que la armadura ya cubre (la
+    prueba aislada pasó de 139 naturales a 6 legítimos en el Minueto).
+    """
+    if not key_events:
+        return
+    measures_by_part = {
+        part: list(part.getElementsByClass("Measure")) for part in score.parts
+    }
+    active_key: str | None = None
+    ordered_keys = sorted(key_events)
+    for measure_index in range(grid.count):
+        measure_tick = grid.starts_ticks[measure_index]
+        next_tick = (
+            grid.starts_ticks[measure_index + 1]
+            if measure_index + 1 < grid.count
+            else None
+        )
+        for key_tick in ordered_keys:
+            if next_tick is not None and measure_tick <= key_tick < next_tick:
+                # evento dentro del compás: se inserta aquí y queda vigente
+                active_key = key_events[key_tick]
+                offset = (key_tick - measure_tick) / ticks_per_beat
+                for part in score.parts:
+                    measures_by_part[part][measure_index].insert(
+                        offset, m21key.Key(key_events[key_tick])
+                    )
+            elif key_tick < measure_tick:
+                # evento anterior: solo actualiza el contexto vigente
+                active_key = key_events[key_tick]
+        if active_key is not None:
+            for part in score.parts:
+                measures_by_part[part][measure_index].makeAccidentals(
+                    useKeySignature=m21key.Key(active_key), inPlace=True
+                )
+
+
+# ----------------------------------------------------------- API pública --
+
+
+def build_musicxml(
+    path: Path,
+    *,
+    title: str | None = None,
+    composer: str | None = None,
+) -> ScoreXMLResult:
+    """Convierte un MIDI a MusicXML de piano (sol arriba, fa abajo), determinista.
+
+    Lanza `MidiParseError` con códigos estables:
+    - los del motor (`midi_file_not_found`, `invalid_midi_content`,
+      `no_piano_channel`) al leer;
+    - `score_unsupported` si no hay dos manos etiquetables (`hand_by_track`):
+      una sola pista con notas, o notas en pistas sin mano, no se puede grabar
+      sin perderlas o inventar dónde van;
+    - `score_conversion_failed` si el grabado de music21 falla.
+    """
+    midi, tempo_map, notes = _read_tick_notes(path)
+    if not notes:
+        raise MidiParseError("score_unsupported", "El MIDI no contiene notas")
+
+    hands = hand_by_track(
+        [
+            NormalizedNote(
+                pitch=note.pitch,
+                start_seconds=0.0,
+                duration_seconds=0.0,
+                velocity=note.velocity,
+                channel=note.channel,
+                track=note.track,
+            )
+            for note in notes
+        ]
+    )
+    right_track = next((t for t, h in hands.items() if h == HAND_RIGHT), None)
+    left_track = next((t for t, h in hands.items() if h == HAND_LEFT), None)
+    if right_track is None or left_track is None:
+        raise MidiParseError(
+            "score_unsupported",
+            "No se identifican las dos manos: el pentagrama doble necesita "
+            "dos pistas con alturas comparables",
+        )
+    unlabeled = [
+        note for note in notes if hands[note.track] in (HAND_UNKNOWN,)
+    ]
+    if unlabeled:
+        raise MidiParseError(
+            "score_unsupported",
+            f"{len(unlabeled)} notas están en pistas sin mano identificada: "
+            "el pentagrama no puede perderlas ni inventar dónde van",
+        )
+
+    grid = MeasureGrid.build(midi, tempo_map)
+    piece_end_tick = _track_end_tick(midi)
+    key_events = _collect_keys(midi)
+
+    score = m21stream.Score()
+    for part_number, (track_id, staff_clef) in enumerate(
+        (
+            (right_track, m21clef.TrebleClef()),
+            (left_track, m21clef.BassClef()),
+        ),
+        start=1,
+    ):
+        part, _voices = _build_part(
+            [note for note in notes if note.track == track_id],
+            grid,
+            piece_end_tick,
+            tempo_map.ticks_per_beat,
+            staff_clef,
+        )
+        # ids estables: sin ellos music21 usa la dirección de memoria (en el
+        # Instrument.partId/instrumentId que el exportador escribe) y el mismo
+        # MIDI produciría XML distintos entre pasadas
+        part.id = f"P{part_number}"
+        for instrument in part.getElementsByClass(m21instrument.Instrument):
+            instrument.id = f"I{part_number}"
+            instrument.partId = f"P{part_number}"
+            instrument.instrumentId = f"I{part_number}"
+        score.insert(0, part)
+
+    _apply_keys_and_accidentals(score, key_events, grid, tempo_map.ticks_per_beat)
+    # MetronomeMark por cada cambio de tempo del motor (TempoMap): sin ellos
+    # Verovio grabaría su timemap con el tempo inicial y el resaltado de notas
+    # sonando (B-037.3) divergería del motor en piezas con rubato (Op. 66).
+    # Viven DENTRO del compás de la parte superior: a nivel de score o de
+    # parte el exportador de music21 los descarta en silencio (comprobado).
+    top_measures = None
+    first_part = score.parts.first()
+    if first_part is not None:
+        top_measures = list(first_part.getElementsByClass("Measure"))
+        if top_measures:
+            top_measures[0].insert(
+                0, m21tempo.MetronomeMark(number=round(tempo_map.initial_tempo()))
+            )
+        for change_tick, tempo_us in tempo_map.changes[1:]:
+            measure_index = _measure_index_of(change_tick, grid.starts_ticks)
+            offset = (change_tick - grid.starts_ticks[measure_index]) / tempo_map.ticks_per_beat
+            top_measures[measure_index].insert(
+                offset,
+                m21tempo.MetronomeMark(number=round(MICROSECONDS_PER_MINUTE / tempo_us)),
+            )
+
+    # Título y compositor reales del catálogo cuando se conocen (nada de
+    # "Music21 Fragment"); entran en la clave de caché, no rompen la dedup.
+    if title is not None or composer is not None:
+        metadata = m21metadata.Metadata()
+        metadata.title = title or None
+        metadata.composer = composer or None
+        score.insert(0, metadata)
+
+    musicxml = _score_to_xml(score)
+    return ScoreXMLResult(musicxml=musicxml, total_measures=grid.count)
+
+
+def _score_to_xml(score: m21stream.Score) -> str:
+    """Serializa el score a MusicXML en texto (directorio temporal, autolimpio)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        target = Path(tmp) / "score.musicxml"
+        score.write("musicxml", fp=str(target))
+        return target.read_text(encoding="utf-8")
+
+
+# ------------------------------------------------------------------ Caché --
+
+
+def _cache_dir() -> Path:
+    """Directorio de caché: junto al almacén MIDI salvo override explícito.
+
+    Con el `.env` local (`MIDI_STORAGE_PATH=./data/midi`) vive en
+    `./data/scores`; en Docker (`/data/midi`) en `/data/scores`, sobre el
+    mismo volumen que ya se monta.
+    """
+    if settings.score_cache_path:
+        return Path(settings.score_cache_path)
+    return Path(settings.midi_storage_path).parent / "scores"
+
+
+def score_cache_key(content_hash: str, title: str | None, composer: str | None) -> str:
+    """Clave de caché: el hash del MIDI más los metadatos que entran en el XML."""
+    raw = json.dumps([content_hash, title or "", composer or ""])
+    return f"{content_hash[:16]}-{sha256(raw.encode('utf-8')).hexdigest()[:16]}"
+
+
+def musicxml_for_piece(
+    path: Path,
+    *,
+    content_hash: str | None,
+    title: str | None = None,
+    composer: str | None = None,
+) -> ScoreXMLResult:
+    """Conversión con caché en disco por `content_hash` (los pases repetidos salen del disco).
+
+    `content_hash` es el de la fila `pieces` (B-005.4/B-028); si la fila no lo
+    trae, se calcula del archivo. La escritura es atómica (temporal + replace)
+    para que dos peticiones concurrentes no dejen un XML a medias.
+    """
+    from .storage import content_hash as hash_bytes
+
+    digest = content_hash or hash_bytes(path.read_bytes())
+    cache_file = _cache_dir() / f"{score_cache_key(digest, title, composer)}.json"
+    if cache_file.is_file():
+        payload = json.loads(cache_file.read_text(encoding="utf-8"))
+        return ScoreXMLResult(
+            musicxml=payload["musicxml"], total_measures=payload["total_measures"]
+        )
+
+    try:
+        result = build_musicxml(path, title=title, composer=composer)
+    except MidiParseError:
+        raise
+    except Exception as exc:
+        logger.exception("Conversión a MusicXML falló para %s", path)
+        raise MidiParseError(
+            "score_conversion_failed",
+            "No se pudo grabar la partitura de esta pieza",
+        ) from exc
+
+    cache_file.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(
+        {"musicxml": result.musicxml, "total_measures": result.total_measures},
+        ensure_ascii=False,
+    )
+    with tempfile.NamedTemporaryFile(
+        "w", encoding="utf-8", dir=cache_file.parent, delete=False, suffix=".tmp"
+    ) as handle:
+        handle.write(payload)
+        tmp_name = handle.name
+    Path(tmp_name).replace(cache_file)
+    return result
