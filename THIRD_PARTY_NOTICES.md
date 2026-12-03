@@ -29,3 +29,31 @@ Este documento recoge los recursos de terceros que viajan con el proyecto (muest
 | Derivación | Colores adaptados a la paleta naranja del proyecto; integrada como SVG autocontenido con su CSS de animación |
 
 La licencia CC BY 3.0 permite usar, remezclar y redistribuir el material, incluso con fines comerciales, **siempre que se cite al autor**. Esta atribución, el enlace a la licencia y la nota de derivación cumplen ese requisito; si los ficheros se mueven a un almacén externo (por ejemplo Cloudflare R2), la atribución debe viajar con ellos, por ejemplo en la propia carpeta y en la interfaz.
+
+## music21 (dependencia del backend, B-037.1)
+
+| Campo | Valor |
+|---|---|
+| Recurso | Librería Python `music21` (>= 10, < 11) declarada en `backend/pyproject.toml` |
+| Autor | Michael Scott Asato Cuthbert / cuthbertLab |
+| Licencia | [BSD-3-Clause](https://github.com/cuthbertLab/music21/blob/master/LICENSE) |
+| Origen | [github.com/cuthbertLab/music21](https://github.com/cuthbertLab/music21) y [music21.org](https://music21.org/music21docs/) |
+| Uso | Grabado de partitura en B-037.1: de los datos del motor determinista a MusicXML (figuras, barras, silencios, becuadros, voces). Nunca relee el MIDI ni usa su corpus interno |
+| Derivación | Ninguna: dependencia de pip usada como librería. Su corpus interno de obras queda sin usar (y fuera de distribución) |
+
+BSD-3-Clause es permisiva (uso comercial y modificación permitidos conservando el aviso de copyright y la licencia). La atribución de este fichero la cumple; si se redistribuye la imagen Docker con el paquete, el aviso viaja con el repo.
+
+## Verovio (dependencia del frontend, B-037.2)
+
+| Campo | Valor |
+|---|---|
+| Recurso | Librería JS/WASM `verovio` 6.x declarada en `frontend/package.json` (npm, `verovio/wasm` + `verovio/esm`) |
+| Autor | Laurent Pugin y otros / RISM Digital |
+| Licencia | [LGPL-3.0-only](https://github.com/rism-digital/verovio) |
+| Origen | [github.com/rism-digital/verovio](https://github.com/rism-digital/verovio) y [verovio.org](https://www.verovio.org/) |
+| Uso | Grabado de la franja de partitura (B-037.2): el MusicXML del backend (B-037.1) se renderiza a SVG en el navegador con carga dinámica client-only |
+| Derivación | Ninguna: dependencia de npm usada como librería, sin modificaciones del paquete |
+
+LGPL-3.0 permite usar la librería sin abrir el código de la aplicación (enlazado dinámico, npm/bundle); el aviso de licencia y la atribución viajan en este fichero. Si se sustituyera Verovio por otro renderizador (el contrato es MusicXML), esta fila se sustituye por la del nuevo.
+
+
