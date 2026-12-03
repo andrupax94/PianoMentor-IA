@@ -13,10 +13,11 @@
   },
   "dependencies": {
     "eslint-config-next": "^16.4.3",
-    "next": "^16.4.3",
+    "next": "^16.5.0",
     "next-auth": "^5.0.0-beta.32",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "verovio": "^6.4.1"
   },
   "devDependencies": {
     "@svgr/cli": "^8.1.0",

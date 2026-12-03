@@ -1,0 +1,147 @@
+/* description: Estilos de la franja de partitura (B-037.2). */
+/* context: Franja colapsable bajo el PianoStage dentro de PlaybackArea; identidad navy+oro. La aguja es una línea vertical absoluta al centro del viewport; la tirada se traslada por transform (GPU) como la cascada. Sin barra de título (petición del usuario): el toggle colapsado es un botón flotante en la esquina inferior derecha de la cascada y el desplegado vive en la esquina superior derecha de la franja. */
+
+.strip {
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Botón flotante (franja colapsada) --- */
+
+.floatToggle {
+  position: fixed;
+  right: 14px;
+  /* `bottom` lo escribe el componente: se ancla al borde superior del teclado
+     (esquina inferior derecha de la cascada), no un valor fijo. */
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(245, 166, 35, 0.35);
+  border-radius: 50%;
+  background: rgba(12, 24, 41, 0.85);
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+  z-index: 30;
+}
+
+.floatToggle:hover {
+  opacity: 1;
+  border-color: var(--gold);
+}
+
+/* --- Cuerpo de la franja: viewport con aguja fija y tirada desplazada --- */
+
+.viewport {
+  position: relative;
+  height: 210px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(245, 166, 35, 0.04), transparent 30%);
+}
+
+/* La tirada: el SVG de Verovio tal cual, trasladado en X por el rAF. */
+.canvas {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: max-content;
+  will-change: transform;
+  /* Modelo Flowkey (B-037.2): SIN padding izquierdo — la partitura nace en el
+     borde y la aguja viaja sobre ella hasta el centro. El padding derecho
+     aloja el relleno clonado que cubre el hueco del final. */
+  background: #ffffff;
+  padding-right: var(--pad, 1600px);
+}
+
+.canvas :global(svg) {
+  display: block;
+  background: #ffffff;
+}
+
+/* La nota bajo el cursor se tiñe de oro (petición del usuario). Verovio pinta
+   con atributos fill y cabezas como <use> sobre glifos SMuFL, así que la regla
+   apunta a todo el descendiente del grupo de nota y con !important. */
+.canvas :global(g.note:hover),
+.canvas :global(g.note:hover *) {
+  fill: var(--gold) !important;
+}
+
+/* B-037.3: las notas que SUENAN en este instante van en oro. La clase
+   `sounding` la aplica el rAF de ScoreStrip desde el timemap de Verovio. */
+.canvas :global(g.note.sounding),
+.canvas :global(g.note.sounding *) {
+  fill: var(--gold) !important;
+}
+
+/* Relleno del hueco: LO CLONA el componente desde el propio SVG (los 5 <path>
+   de pauta de cada staff, con su trazo y color reales) en dos <svg> gemelos
+   dentro del padding. Aquí no hay pseudo-elementos ni gradientes: por
+   construcción las líneas casan con las grabadas y quedan pegadas (el SVG
+   sale sin márgenes laterales). */
+
+.icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+  background-color: rgba(232, 237, 247, 0.9);
+}
+
+.hideToggle {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(12, 24, 41, 0.25);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+  z-index: 5;
+}
+
+.hideToggle:hover {
+  opacity: 1;
+  border-color: var(--gold);
+}
+
+.hideToggle .icon {
+  background-color: rgba(12, 24, 41, 0.8);
+}
+
+/* Aguja: línea vertical que VIAJA — arranca en el borde izquierdo (con la
+   partitura pegada a él) y el rAF la mueve hasta la mitad del contenedor,
+   donde se planta mientras corre la partitura (el left lo escribe el rAF;
+   el 50 % es el fallback antes del primer frame). */
+.needle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--gold);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* Estados sin dibujo: carga, error, subida a mano. */
+.placeholder {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 13px;
+  text-align: center;
+  padding: 0 16px;
+}
+
+.error {
+  color: #ff9d8a;
+}

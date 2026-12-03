@@ -192,6 +192,9 @@ const ERROR_CODES = [  "invalid_extension",
   "piece_not_found",
   "piece_file_not_found",
   "invalid_midi_content",
+  // B-037.1: partitura grabada
+  "score_unsupported",
+  "score_conversion_failed",
   "session_not_found",
   "invalid_event_payload",
   "invalid_mode",
@@ -483,6 +486,28 @@ function polyphonyParams(options: PolyphonyOptions): URLSearchParams {
   if (options.withHands) params.set("with_hands", "true");
   if (options.withChords) params.set("with_chords", "true");
   return params;
+}
+
+/** Respuesta de GET /api/v1/pieces/{id}/score, alineada con ScoreResponse (B-037.1). */
+export interface PieceScoreResponse {
+  piece_id: string;
+  format: string;
+  /** MusicXML completo de la pieza (pentagrama doble), generado y cacheado por el backend. */
+  musicxml: string;
+  total_measures: number;
+  title: string | null;
+  composer: string | null;
+}
+
+/**
+ * Partitura grabada en MusicXML de una pieza en GET /api/v1/pieces/{id}/score (B-037.1).
+ * Es pesada (la pieza entera en XML): la pide solo la franja de partitura al
+ * abrirse, con caché propia en memoria (score-xml.ts).
+ */
+export async function getPieceScore(pieceId: string): Promise<PieceScoreResponse> {
+  return request<PieceScoreResponse>(
+    `/api/v1/pieces/${encodeURIComponent(pieceId)}/score`,
+  );
 }
 
 /**

@@ -23,6 +23,12 @@
   cursor: pointer;
 }
 
+/* El icono solo existe en el modo inmersivo (AppHeader.module.css lo
+   activa); en la cabecera normal el botón es solo texto. */
+.signIn .material-symbols-outlined {
+  display: none;
+}
+
 .signIn:hover {
   background: rgba(232, 161, 62, 0.12);
 }

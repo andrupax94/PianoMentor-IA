@@ -14,7 +14,7 @@ import {
   subscribeDebugScenario,
 } from "../../lib/practice-debug";
 import { isTraceAudio, setTraceAudio } from "../../lib/audio-trace";
-import { defaultPreroll_s } from "../../lib/practice-gate";
+import { START_LEAD_S } from "../../lib/practice-gate";
 import { isNoteInputEnabled, subscribeNoteInputGate } from "../../lib/note-input";
 import { createSession, type SessionResponse } from "../../lib/api-client";
 import { SCENARIO_IDS, type ScenarioId } from "../../lib/practice-scenarios";
@@ -103,7 +103,9 @@ export function SessionDebug() {
     // que aterrizara, arrancaba sin cuenta atrás y el robot salía desincronizado.
     // Fijar el preroll AQUÍ, síncrono, garantiza el delay en el primer
     // lanzamiento tras el reinicio y en «Relanzar» por igual.
-    transport.setPreroll(defaultPreroll_s(transport.tempo_bpm ?? null));
+    // B-038: el valor es el estándar de arranque (la cuenta atrás ya no
+    // depende del tempo).
+    transport.setPreroll(START_LEAD_S);
     void transport.play();
     window.dispatchEvent(new CustomEvent("practice:scenario-start", { detail: { scenario } }));
   };

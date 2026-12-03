@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   CHORD_TOLERANCE_S,
+  START_LEAD_S,
   assignMeasure,
-  defaultPreroll_s,
   gateAt,
   gateSatisfied,
   gateWrong,
@@ -122,12 +122,7 @@ describe("practice-gate", () => {
     expect(withMeasure[1].measure).toBe(1);
   });
 
-  it("defaultPreroll_s usa un compás cuando es menor que 2 s", () => {
-    // 4/4 a 120 BPM: un compás (4 pulsos) = 2 s, igual al fallback.
-    expect(defaultPreroll_s(120, 4)).toBe(2);
-    // 4/4 a 60 BPM: un compás = 4 s, así que usa el fallback 2 s.
-    expect(defaultPreroll_s(60, 4)).toBe(2);
-    // Rápida: 4/4 a 240 BPM: un compás = 1 s.
-    expect(defaultPreroll_s(240, 4)).toBe(1);
+  it("START_LEAD_S es el estándar de arranque (B-038, constante modificable)", () => {
+    expect(START_LEAD_S).toBe(2);
   });
 });

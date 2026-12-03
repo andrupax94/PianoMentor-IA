@@ -35,9 +35,9 @@ export function MidiStatus() {
   }
 
   return (
-    <p className={styles.status} role="status">
+    <p className={styles.status} role="status" title={label} aria-label={label}>
       <span className={connected ? styles.on : styles.off} aria-hidden="true" />
-      {label}
+      <span className={styles.label}>{label}</span>
     </p>
   );
 }

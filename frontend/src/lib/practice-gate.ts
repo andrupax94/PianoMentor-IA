@@ -234,15 +234,13 @@ function measureIndexAt(time_s: number, starts: readonly number[]): number {
   return Math.min(Math.max(lo - 1, 0), starts.length - 1);
 }
 
-/** Duración mínima de preroll: por defecto dos segundos o un compás, lo que sea menor. */
-export function defaultPreroll_s(tempoBpm: number | null | undefined, measureSeconds = 2): number {
-  const fallback = 2;
-  if (typeof tempoBpm !== "number" || !Number.isFinite(tempoBpm) || tempoBpm <= 0) {
-    return fallback;
-  }
-  const oneBeat_s = 60 / tempoBpm;
-  return Math.min(fallback, measureSeconds * oneBeat_s);
-}
+/**
+ * B-038: margen estándar de arranque de reproducción, en segundos. El usuario
+ * (2026-12-03): «si un midi no tiene delay se le coloca 2s, y si ya lo trae se
+ * cambia a 2s antes de su primera nota». Constante única y modificable: todos
+ * los ámbitos (reproductor, sesión, demo, acompañamiento, bot) heredan de aquí.
+ */
+export const START_LEAD_S = 2;
 
 /** Lista de pitches de una nota o acorde como texto legible (para tests y logs). */
 export function gatePitches(gate: Gate): string {

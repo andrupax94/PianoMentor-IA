@@ -5,6 +5,9 @@
 
 import type { PieceMeasures, PlayableNote } from "./api-client";
 
+/** Pieza demo (p01, Minuet in G major del catálogo) que suena mientras no se elige ninguna. */
+export const DEMO_PIECE_ID = "p01";
+
 /** Partitura efímera subida a mano: viaja entera, sin tocar el catálogo. */
 export interface UploadedScore {
   kind: "upload";

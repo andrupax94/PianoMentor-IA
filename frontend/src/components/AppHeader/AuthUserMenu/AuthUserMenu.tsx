@@ -127,8 +127,18 @@ export function AuthUserMenu({ fallbackInitial = "A" }: AuthUserMenuProps) {
   } else if (status === "anonymous") {
     content = (
       <>
-        <button type="button" className={styles.signIn} onClick={() => setModalOpen(true)}>
-          Iniciar sesión
+        <button
+          type="button"
+          className={styles.signIn}
+          title="Iniciar sesión"
+          onClick={() => setModalOpen(true)}
+        >
+          {/* Icono solo visible en el modo inmersivo (B-037.2); en la cabecera
+              normal el botón sigue siendo solo texto, como siempre. */}
+          <span className="material-symbols-outlined" aria-hidden="true">
+            login
+          </span>
+          <span className={styles.signInLabel}>Iniciar sesión</span>
         </button>
         <AuthSignInModal open={modalOpen} onClose={() => setModalOpen(false)} />
       </>

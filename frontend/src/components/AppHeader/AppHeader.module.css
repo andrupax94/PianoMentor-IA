@@ -10,3 +10,114 @@
   padding: 10px 20px;
   /* background-color: var(--bg2); */
 }
+
+/* Modo inmersivo / tablet (B-037.2): burbuja vertical de navegación, position
+   fixed, opacidad 0.8 sin hover y 1 al pasar el ratón (transición suave). La
+   activa `html[data-immersive="1"]`, que ScoreStrip escribe al desplegar la
+   franja o cuando el viewport entra en tablet (matchMedia). Disposición de la
+   referencia del usuario (2026-12-03): píldora navy estrecha y oscura, cada
+   ítem con el icono ENCIMA de la etiqueta, marca reducida a icono, mensajes
+   (MIDI, iniciar sesión) convertidos en tooltip con icono, y el avatar como
+   chip al pie — para que la burbuja abarque en vertical y no tape los
+   controles del reproductor. En PC normal el header no cambia: todo esto
+   vive detrás de data-immersive. */
+:global(html[data-immersive="1"]) .bar {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  width: auto;
+  max-width: 96px;
+  height: auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 8px;
+  border-radius: 20px;
+  background: #0a1424; /* azul más oscuro que el panel, pedido en tablet */
+  opacity: 0.8;
+  z-index: 40;
+  transition: opacity 0.25s ease;
+}
+
+:global(html[data-immersive="1"]) .bar:hover {
+  opacity: 1;
+}
+
+/* Marca: solo el icono, sin el texto (la referencia no lleva logotipo largo). */
+:global(html[data-immersive="1"]) .bar > div > strong {
+  display: none;
+}
+
+/* Navegación apilada en vertical: flex column del contenedor y de cada ítem. */
+:global(html[data-immersive="1"]) .bar > nav {
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-left: 0;
+}
+
+:global(html[data-immersive="1"]) .bar > nav > a,
+:global(html[data-immersive="1"]) .bar > nav > span {
+  flex-direction: column;
+  gap: 4px;
+  height: auto;
+  border-bottom: none;
+}
+
+/* Iconos un poco más grandes en la burbuja (petición del usuario). */
+:global(html[data-immersive="1"]) .bar > nav > a > span,
+:global(html[data-immersive="1"]) .bar > nav > span > span {
+  width: 26px;
+  height: 26px;
+  margin-left: 0;
+}
+
+:global(html[data-immersive="1"]) .bar > nav p {
+  margin: 0;
+  font-size: 10px;
+  text-align: center;
+}
+
+/* Activo: dorado y sin el subrayado horizontal (en vertical no pinta nada). */
+:global(html[data-immersive="1"]) .bar > nav > a[aria-current="page"] {
+  color: var(--gold);
+  border-bottom: none;
+}
+
+:global(html[data-immersive="1"]) .bar > nav > a[aria-current="page"] p {
+  color: var(--gold);
+}
+
+/* Estado MIDI: solo el punto de color (la clase «status»); el mensaje viaja
+   como tooltip (title en el propio <p>, puesto en MidiStatus). */
+:global(html[data-immersive="1"]) .bar > p[role="status"] {
+  gap: 0;
+}
+
+:global(html[data-immersive="1"]) .bar > p[role="status"] > span:last-child {
+  display: none;
+}
+
+/* Botones de sesión: solo icono (login/logout), el texto queda como tooltip
+   (title puesto en AuthUserMenu). Los iconos se activan aquí y solo aquí.
+   El botón va dentro del <span> de AuthUserMenu, así que el selector es
+   descendiente, no hijo directo. */
+:global(html[data-immersive="1"]) .bar button .material-symbols-outlined {
+  display: block;
+  font-size: 22px;
+}
+
+:global(html[data-immersive="1"]) .bar button > span:last-child {
+  display: none;
+}
+
+:global(html[data-immersive="1"]) .bar button {
+  padding: 6px 8px;
+}
+
+/* Los textos largos que queden cierran la burbuja en estrecho. */
+:global(html[data-immersive="1"]) .bar p {
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+  text-align: center;
+}

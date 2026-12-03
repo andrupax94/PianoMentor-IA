@@ -21,3 +21,14 @@
   padding: 10px 0px;
   align-items: stretch;
 }
+
+/* Modo inmersivo (B-037.2, petición del usuario): con la franja de partitura
+   desplegada o en tablet, el footer desaparece y el header pasa a burbuja
+   vertical (sus estilos viven en AppHeader.module.css). Excepción puntual a
+   la regla «header y footer siempre visibles»: solo rige en la vista de
+   práctica; documentación y legales conservan el chrome completo. El selector
+   es global entero porque el div .shell es una clase global (globals.css),
+   no del módulo: con `.shell` hasheado la regla no casaba nunca. */
+:global(html[data-immersive="1"] .shell footer) {
+  display: none;
+}

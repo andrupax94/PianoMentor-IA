@@ -12,9 +12,9 @@ import { getPieceNotes } from "../../lib/api-client";
 import type { PieceNotesResponse, PlayableNote } from "../../lib/api-client";
 import { subscribeAgentCommand } from "../../lib/agent-commands";
 import type { AgentHand } from "../../lib/hand-color";
-import { getPianoPiece, subscribePianoPiece } from "../../lib/piece-store";
+import { DEMO_PIECE_ID, getPianoPiece, subscribePianoPiece } from "../../lib/piece-store";
 import type { PianoPiece } from "../../lib/piece-store";
-import { defaultPreroll_s } from "../../lib/practice-gate";
+import { START_LEAD_S } from "../../lib/practice-gate";
 import { audibleNotes, dimmedHand, evaluatedHand } from "../../lib/practice-mode";
 import { getWaitModeSnapshot, subscribeWaitMode } from "../../lib/wait-mode-store";
 import { getSessionSnapshot, subscribeSession } from "../../lib/session-store";
@@ -22,11 +22,9 @@ import { useTransport } from "../../lib/transport-context";
 import { usePracticeModeChange } from "../PracticeModeBridge";
 import { PlayerBar } from "../PlayerBar/PlayerBar";
 import { PianoStage } from "../PianoStage/PianoStage";
+import { ScoreStrip } from "../ScoreStrip/ScoreStrip";
 import styles from "./PlaybackArea.module.css";
 import type { PlaybackAreaProps } from "./PlaybackArea.types";
-
-/** Pieza demo hasta B-008/B-012 (aún no hay sesión con pieza elegida). */
-const DEMO_PIECE_ID = "p01";
 
 /** Título de la barra mientras no hay pieza elegida: el de la demo, para que
  *  lo que se anuncia y lo que suena no puedan desentonar. */
@@ -66,7 +64,7 @@ export function PlaybackArea({ octaves = ["C1", "C2", "C3"] }: PlaybackAreaProps
   // B-032.2: en una ruta de sesión no se carga la demo mientras la pieza de la
   // sesión viaja al almacén; antes se veía `p01` un instante en cada F5.
   const inSession = SESSION_PATH.test(pathname ?? "");
-  const { load, play, pause, seek, stop, setAudible, setGateOptions, setPreroll, setTempoFactor } =
+  const { load, play, pause, seek, stop, setAudible, setGateOptions, setTempoFactor } =
     player;
   // La pieza llega por el almacén: quien la elige puede estar en la Library y,
   // tras navegar, el transporte la encuentra ya puesta.
@@ -214,7 +212,9 @@ export function PlaybackArea({ octaves = ["C1", "C2", "C3"] }: PlaybackAreaProps
             void play().catch(() => undefined);
             localDemoTimerRef.current = window.setTimeout(
               () => restoreFromLocalDemo(score.notes),
-              sub.duration_s * 1000 + 250,
+              // B-038: la cuenta atrás estándar retrasa el arranque del sub-score
+            // (posición 0 tras la carga), así que el temporizador lo incluye.
+            sub.duration_s * 1000 + START_LEAD_S * 1000 + 250,
             );
             return;
           }
@@ -240,7 +240,8 @@ export function PlaybackArea({ octaves = ["C1", "C2", "C3"] }: PlaybackAreaProps
             pause();
             seek(start / factor);
             restoreStudentMode(score.notes);
-          }, ((end - start) / factor) * 1000 + 250);
+          // B-038: el seek parado arranca con la cuenta atrás estándar.
+          }, ((end - start) / factor) * 1000 + START_LEAD_S * 1000 + 250);
         })
         .catch(() => {
           // Sin partitura no hay compás que demostrar; el modo vuelve igual.
@@ -356,21 +357,22 @@ export function PlaybackArea({ octaves = ["C1", "C2", "C3"] }: PlaybackAreaProps
   }, [practiceMode, studentHand, piece, setAudible, reloadKey]);
 
   /**
-   * B-032.5: activa los gates en modos de práctica. En «observar» se desactivan
-   * y no hay preroll. La duración del preroll es un compás (o 2 s sin tempo).
+   * B-032.5: activa los gates en modos de práctica. En «observar» se desactivan.
+   * B-038: el margen de arranque ya no se fija aquí — lo manda el motor
+   * (START_LEAD_S, igual en todos los modos).
    */
   useEffect(() => {
+    // B-038: el margen de arranque lo manda el motor (START_LEAD_S para todos
+    // los modos); aquí solo se configuran los gates por modo.
     if (practiceMode === null || practiceMode === "observe") {
       setGateOptions({ enabled: false, hand: "both" });
-      setPreroll(0);
       return;
     }
     const hand = evaluatedHand(practiceMode, studentHand) ?? "both";
     // B-033.2: el switch «Modo espera» multiplica aquí — apagarlo quita la
     // espera (el transporte no se congela en los gates) sin tocar el modo.
     setGateOptions({ enabled: waitMode.enabled, hand });
-    setPreroll(defaultPreroll_s(player.tempo_bpm));
-  }, [practiceMode, studentHand, setGateOptions, setPreroll, player.tempo_bpm, player.engineEpoch, waitMode.enabled]);
+  }, [practiceMode, studentHand, setGateOptions, player.engineEpoch, waitMode.enabled]);
 
   // Las intervenciones del agente (B-012.5/B-012.7): la demostración recorta la
   // ventana de compases; el acompañamiento deja sonando solo la mano de la IA
@@ -469,9 +471,11 @@ export function PlaybackArea({ octaves = ["C1", "C2", "C3"] }: PlaybackAreaProps
 
           // La sección acaba y la IA deja de sonar: vuelve la pieza normal.
           const factor = event.plan.tempoFactor ?? 1;
+          // B-038: el seek parado del acompañamiento arranca con la cuenta
+          // atrás estándar, y el corta al acabar la sección la incluye.
           accompanyTimerRef.current = window.setTimeout(
             restorePiece,
-            (event.plan.duration_s / factor) * 1000 + 250,
+            (event.plan.duration_s / factor) * 1000 + START_LEAD_S * 1000 + 250,
           );
         })
         .catch(() => {
@@ -551,6 +555,9 @@ export function PlaybackArea({ octaves = ["C1", "C2", "C3"] }: PlaybackAreaProps
         agentHand={agentHand}
         dimmedHand={dimmed}
       />
+      {/* B-037.2: la franja de partitura grabada, colapsada por defecto. Es
+          una vista de estudio del mismo reloj: no toca la cascada ni la práctica. */}
+      <ScoreStrip player={player} />
     </div>
   );
 }

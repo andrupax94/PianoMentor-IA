@@ -8,7 +8,7 @@ import {
   eventsInWindow,
   type ScheduledEvent,
 } from "./playback-schedule";
-import { assignMeasure, CHORD_TOLERANCE_S, defaultPreroll_s, gatesForSchedule, type Gate, type GateHand } from "./practice-gate";
+import { assignMeasure, CHORD_TOLERANCE_S, START_LEAD_S, gatesForSchedule, type Gate, type GateHand } from "./practice-gate";
 import { decayOffset_s, gateOvershoot_s, waitingGateOffset_s } from "./gate-display";
 import type { PieceMeasures, PlayableNote } from "./api-client";
 import { audioTrace } from "./audio-trace";
@@ -154,9 +154,16 @@ export class PlaybackEngine {
    * caer las barras.
    */
   private preroll_s = 0;
-  /** ¿Fijó el llamador (setPreroll) el objetivo? Si no, manda el tempómetro por defecto. */
+  /** ¿Fijó el llamador (setPreroll) el objetivo? Si no, manda el estándar B-038. */
   private prerollExplicit = false;
   private prerollElapsed_s = 0;
+  /**
+   * B-038: posición donde AERRIZA la cuenta atrás (el arranque recortado o el
+   * punto seekado). El display va de `prerollStartPos_s − preroll` a esa
+   * posición; para el caso clásico (arranque en 0) es el comportamiento de
+   * siempre (display de −preroll a 0).
+   */
+  private prerollStartPos_s = 0;
   /**
    * B-032.6: inicios de compás de la pieza en segundos de partitura sin
    * escalar, para que los gates reporten el compás al backend (las reglas de
@@ -247,30 +254,58 @@ export class PlaybackEngine {
       this.scheduledUpto_s = -CHORD_TOLERANCE_S;
     }
 
-    // Margen al empezar SIEMPRE (2026-11-07, petición del usuario): el Stop
-    // dejaba los gates apagados y el play arrancaba en la primera tecla sin
-    // tiempo para ver caer las barras. El preroll ya no depende de los
-    // gates: es la diferencia entre el margen objetivo (el valor explícito
-    // de setPreroll, o un compás/2 s a falta de tempo) y la demora que la
-    // pieza ya trae en su silencio inicial — la que ya arranca tarde no
-    // gana margen extra. Reanudar de mitad de pieza nunca cuenta atrás.
-    const target = this.prerollExplicit ? this.preroll_s : defaultPreroll_s(this.baseTempo_bpm);
-    const preroll = Math.max(0, target - this.firstNoteScaled_s());
-    if (this.position_s === 0 && preroll > 0) {
+    // B-038: estándar de arranque (petición del usuario, 2026-12-03): SIEMPRE
+    // `lead` segundos de aire antes de lo que va a sonar, en todos los ámbitos.
+    // - Reanudar tras pausa: sin cuenta atrás (el estándar es de ARRANQUE).
+    // - Desde el inicio (carga/stop/fin de pieza): el silencio propio del MIDI
+    //   se RECORTA (una primera nota a 5 s arranca la posición en 5 − lead) y
+    //   la primera nota suena exactamente `lead` después del play.
+    // - Desde un seek parado (demo/acompañamiento/retorno): `lead` de aire en
+    //   el punto de partida.
+    // La fórmula heredada (target = compás o 2 s, restando la demora propia)
+    // daba márgenes distintos por pieza y modo. setPreroll sigue como override
+    // explícito (el harness de tests lo usa).
+    if (this.status === "paused") {
+      this.status = "playing";
+      this.anchorWall_s = this.clock.now();
+      this.anchorPos_s = this.position_s;
+      this.voice.silence(SILENCE_KEEP_AUDITION);
+      return;
+    }
+    if (this.position_s >= this.duration_s) {
+      this.position_s = 0;
+      // Antes del inicio: la nota del segundo 0 vuelve a ser programable.
+      this.scheduledUpto_s = -CHORD_TOLERANCE_S;
+    }
+    const lead = this.prerollExplicit ? this.preroll_s : START_LEAD_S;
+    const firstNote = this.firstNoteScaled_s();
+    let startAt = this.position_s;
+    let preroll = lead;
+    if (this.position_s === 0) {
+      if (firstNote > lead && lead > 0) {
+        // Recorte del silencio propio: la primera nota a `lead` del play.
+        startAt = firstNote - lead;
+        this.position_s = startAt;
+        this.scheduledUpto_s = startAt - CHORD_TOLERANCE_S;
+      } else {
+        // Sin silencio propio que recortar: cuenta atrás de lo que falta.
+        preroll = Math.max(0, lead - firstNote);
+      }
+    }
+    this.prerollStartPos_s = startAt;
+    if (preroll > 0) {
       this.status = "preroll";
-      // La duración activa del preroll es el margen RESULTANTE: del tick y
-      // del display de cuenta atrás viejo del sobreajunte (target completo).
       this.preroll_s = preroll;
       this.prerollElapsed_s = 0;
       this.anchorWall_s = this.clock.now();
-      this.anchorPos_s = 0;
+      this.anchorPos_s = startAt;
       this.voice.silence(SILENCE_KEEP_AUDITION);
       return;
     }
 
     this.status = "playing";
     this.anchorWall_s = this.clock.now();
-    this.anchorPos_s = this.position_s;
+    this.anchorPos_s = startAt;
   }
 
   pause(): void {
@@ -515,7 +550,7 @@ export class PlaybackEngine {
    */
   displayPosition_s(): number {
     if (this.status === "preroll") {
-      return -(this.preroll_s - this.prerollElapsed_s);
+      return this.prerollStartPos_s - (this.preroll_s - this.prerollElapsed_s);
     }
     // B-032.8: en espera la cascada rebota — sobrepasa la línea, rebobina
     // suave y queda quieta en el punto de pulsación; una tecla errónea pega
@@ -625,15 +660,15 @@ export class PlaybackEngine {
   }
 
   private finishPreroll(): void {
-    this.position_s = 0;
-    this.scheduledUpto_s = -CHORD_TOLERANCE_S;
+    this.position_s = this.prerollStartPos_s;
+    this.scheduledUpto_s = this.prerollStartPos_s - CHORD_TOLERANCE_S;
     this.prerollElapsed_s = this.preroll_s;
     // B-032.5: al acabar la cuenta el transporte toca; si el primer gate está
     // en el segundo 0 congela al llegar, como cualquier otro (el caso especial
     // que congelaba siempre hacía saltarse el arranque audible).
     this.status = "playing";
     this.anchorWall_s = this.clock.now();
-    this.anchorPos_s = 0;
+    this.anchorPos_s = this.prerollStartPos_s;
   }
 
   private currentPosition(): number {

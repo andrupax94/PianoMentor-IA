@@ -79,13 +79,46 @@ describe("PlaybackEngine", () => {
     expect(harness.engine.snapshot().position_s).toBeCloseTo(0, 9);
   });
 
-  it("la pieza que ya trae demora no gana margen extra (se ajusta, no se dobla)", () => {
-    // El silencio inicial de la obra ya es el margen: si la primera nota
-    // cae en el 4.9, el objetivo 2 s no añade ni un milisegundo.
+  it("la pieza que trae demora de más se RECORTA al estándar (B-038)", () => {
+    // La primera nota cae en el 4.9: el transporte arranca en 2.9 (4.9 − 2 s)
+    // y cuenta atrás 2 s → la primera nota suena exactamente 2 s tras el play.
     const harness = makeHarness(0.1, true);
     harness.engine.load([note({ start_seconds: 4.9 }), note({ start_seconds: 6.0 })]);
     harness.engine.play();
+    expect(harness.engine.snapshot().status).toBe("preroll");
+    expect(harness.engine.snapshot().prerollRemaining_s).toBeCloseTo(2, 6);
+    expect(harness.engine.displayPosition_s()).toBeCloseTo(0.9, 6);
+
+    harness.advance(2.0);
+    harness.engine.tick(); // fin de la cuenta: suena la primera nota
     expect(harness.engine.snapshot().status).toBe("playing");
+    expect(harness.engine.snapshot().position_s).toBeCloseTo(2.9, 6);
+  });
+
+  it("seek parado + play: cuenta atrás del estándar y continúa desde el punto (B-038)", () => {
+    const harness = makeHarness(0.1, true);
+    harness.engine.load(SCORE);
+    harness.engine.seek(1.5);
+    harness.engine.play();
+    expect(harness.engine.snapshot().status).toBe("preroll");
+    expect(harness.engine.snapshot().prerollRemaining_s).toBeCloseTo(2, 6);
+
+    harness.advance(2);
+    harness.engine.tick();
+    expect(harness.engine.snapshot().status).toBe("playing");
+    expect(harness.engine.snapshot().position_s).toBeCloseTo(1.5, 6);
+  });
+
+  it("pausa → play reanuda sin cuenta atrás (B-038)", () => {
+    const harness = makeHarness(0.1, true);
+    harness.engine.load(SCORE);
+    harness.engine.play();
+    harness.advance(0.5);
+    harness.engine.tick();
+    harness.engine.pause();
+    harness.engine.play();
+    expect(harness.engine.snapshot().status).toBe("playing");
+    expect(harness.engine.snapshot().prerollRemaining_s).toBeNull();
   });
 
   it("stop→play reinicia la cuenta atrás aunque el modo espera esté apagado", () => {
