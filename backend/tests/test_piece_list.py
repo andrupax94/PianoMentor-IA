@@ -65,7 +65,7 @@ class TestPieceList:
         assert response.status_code == 200
         pieces = response.json()
         # Sin sesión solo se muestran las piezas de principiante (sin p16) (U-008.2).
-        assert len(pieces) == 2
+        assert len(pieces) == 18
         by_id = {piece["id"]: piece for piece in pieces}
         assert by_id["p01"]["cover"] == "/assets/covers/bach.jpg"
         assert by_id["p15"]["cover"] is not None
@@ -85,8 +85,8 @@ class TestPieceList:
 
         pieces = client.get("/api/v1/pieces").json()
 
-        # Sin sesión: 2 principiante + 1 subida (las subidas siempre se muestran).
-        assert len(pieces) == 3
+        # Sin sesión: 18 principiante + 1 subida (las subidas siempre se muestran).
+        assert len(pieces) == 19
         assert pieces[0]["source"] == "corpus"
         assert pieces[-1]["source"] == "upload"
         # Las subidas no tienen portada hasta que exista una generada.
@@ -123,21 +123,21 @@ class TestCatalogSeeding:
         response = client.get("/api/v1/pieces", params={"source": "corpus"})
 
         assert response.status_code == 200
-        # Sin sesión solo se muestran las 2 principiante (sin p16) (U-008.2).
-        assert len(response.json()) == 2
+        # Sin sesión solo se muestran las 18 principiante (sin p16) (U-008.2).
+        assert len(response.json()) == 18
         assert _piece_count() == CATALOG_PIECES
 
     def test_seeding_happens_once_and_not_on_every_request(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _point_to_corpus(monkeypatch)
-        assert len(client.get("/api/v1/pieces").json()) == 2
+        assert len(client.get("/api/v1/pieces").json()) == 18
 
         # Aunque el catálogo desaparezca, la base ya sembrada se sirve tal cual:
         # la segunda petición no vuelve a leer ni a vaciar la tabla.
         monkeypatch.setattr(settings, "midi_storage_path", str(tmp_path))
 
-        assert len(client.get("/api/v1/pieces").json()) == 2
+        assert len(client.get("/api/v1/pieces").json()) == 18
 
     def test_uploads_do_not_block_corpus_seeding(
         self, isolated_storage: LocalPieceStorage, monkeypatch: pytest.MonkeyPatch
@@ -151,8 +151,8 @@ class TestCatalogSeeding:
 
         pieces = client.get("/api/v1/pieces").json()
 
-        # Sin sesión: 2 principiante + 1 subida (las subidas siempre se muestran).
-        assert len(pieces) == 3
+        # Sin sesión: 18 principiante + 1 subida (las subidas siempre se muestran).
+        assert len(pieces) == 19
         assert pieces[0]["source"] == "corpus"
 
 

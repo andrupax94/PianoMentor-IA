@@ -634,7 +634,7 @@ El frontend debe consumir estos contratos a través de `api-client.ts` y `websoc
 
 `POST /api/v1/pieces` deduplica por SHA-256 del contenido: si la pieza ya existe (incluido el corpus) devuelve la fila existente con `deduplicated: true` en lugar de crear un archivo o una fila nueva. La procedencia se marca en `source` (`corpus` o `upload`) y `owner_id` (reservado para autenticación; `NULL` = anónimo). Corpus y subidas comparten la tabla `pieces` y se separan por columnas, no por tablas, para no fragmentar las consultas de sesiones y evaluación.
 
-`GET /api/v1/pieces` alimenta el selector de piezas (la Library): devuelve el catálogo ordenado con el corpus primero y admite `?source=corpus|upload` para separar el repertorio incluido de las piezas subidas. El catálogo mezcla las 17 piezas de terceros (Mutopia) con una **pieza propia de práctica** (`p16`, CC0, 4 compases, sin fuente externa ni portada) que aporta material determinista a los tests de sesión y evaluación y que, por eso, es el único `.mid` del corpus que viaja en git. Como la base no está versionada, antes de listar siembra el corpus del repositorio cuando no hay ninguna pieza suya (`ensure_catalog_loaded`, B-027.4): un arranque limpio ya sirve la Library en la primera petición y las siguientes no vuelven a leer el catálogo. Si el catálogo o los MIDI del corpus faltan en el host, se avisa por el log y el listado responde vacío en vez de fallar.
+`GET /api/v1/pieces` alimenta el selector de piezas (la Library): devuelve el catálogo ordenado con el corpus primero y admite `?source=corpus|upload` para separar el repertorio incluido de las piezas subidas. El catálogo mezcla las 63 piezas de terceros (Mutopia y Pianovera) con una **pieza propia de práctica** (`p16`, CC0, 4 compases, sin fuente externa ni portada) que aporta material determinista a los tests de sesión y evaluación. Desde la política revisada de 2026-10 todo el corpus `.mid` viaja en git (licencias redistribuibles con atribución), no solo p16, para que el despliegue sirva la Library completa. Como la base no está versionada, antes de listar siembra el corpus del repositorio cuando no hay ninguna pieza suya (`ensure_catalog_loaded`, B-027.4): un arranque limpio ya sirve la Library en la primera petición y las siguientes no vuelven a leer el catálogo. Si el catálogo o los MIDI del corpus faltan en el host, se avisa por el log y el listado responde vacío en vez de fallar.
 
 `POST /api/v1/pieces/preview` es la **única ruta de carga que no persiste**: valida el MIDI igual que `POST /api/v1/pieces`, lo lee en un directorio temporal y devuelve la partitura para poder escucharla, pero no escribe en el almacén ni en la tabla `pieces`. Así, subir un archivo a mano para probarlo no ensucia el catálogo; lo persistente sigue siendo el corpus del repositorio. La subida persistente (`POST /api/v1/pieces` y `uploadPiece` en el cliente) se conserva en el código aunque hoy la interfaz use la efímera.
 
@@ -781,7 +781,7 @@ El script nunca modifica `architecture_base.md` ni `files.csv`; solo lee y escri
 
 ---
 
-> Anexo generado automáticamente el 2026-11-15 19:43 UTC por `docs/architecture/generate_architecture.py`. No editar a mano.
+> Anexo generado automáticamente el 2026-12-03 19:17 UTC por `docs/architecture/generate_architecture.py`. No editar a mano.
 
 ## Anexo A — Filetree real del repositorio
 
@@ -858,6 +858,7 @@ piano-mentor-ai/
 ├── .agents/skills/piano-mentor-add-piece/scripts/
 ├── .agents/skills/piano-mentor-add-piece/scripts/analyze_piece.py
 ├── .agents/skills/piano-mentor-add-piece/scripts/cover_from_commons.py
+├── .agents/skills/piano-mentor-add-piece/scripts/cover_search.py
 ├── .agents/skills/piano-mentor-add-piece/SKILL.md
 ├── .agents/skills/piano-mentor-ai-development/
 ├── .agents/skills/piano-mentor-ai-development/SKILL.md
@@ -872,21 +873,8 @@ piano-mentor-ai/
 ├── .agents/skills/piano-mentor-github-projects/
 ├── .agents/skills/piano-mentor-github-projects/SKILL.md
 ├── .agents/skills/rgpd/
-├── .agents/skills/rgpd/.github/
-├── .agents/skills/rgpd/.github/ISSUE_TEMPLATE/
-├── .agents/skills/rgpd/.github/ISSUE_TEMPLATE/bug_report.md
-├── .agents/skills/rgpd/.github/ISSUE_TEMPLATE/improvement.md
-├── .agents/skills/rgpd/.github/workflows/
-├── .agents/skills/rgpd/.github/workflows/validate-skill.yml
-├── .agents/skills/rgpd/.gitignore
-├── .agents/skills/rgpd/CHANGELOG.md
-├── .agents/skills/rgpd/CONTRIBUTING.md
-├── .agents/skills/rgpd/LICENSE
-├── .agents/skills/rgpd/PUBLISHING.md
-├── .agents/skills/rgpd/README.md
 ├── .agents/skills/rgpd/references/
 ├── .agents/skills/rgpd/references/rgpd-checklists.md
-├── .agents/skills/rgpd/SECURITY.md
 ├── .agents/skills/rgpd/SKILL.md
 ├── .agents/skills/terms-of-service/
 ├── .agents/skills/terms-of-service/SKILL.md
@@ -899,6 +887,9 @@ piano-mentor-ai/
 ├── .drawcms/decision.json
 ├── .env.example
 ├── .gitattributes
+├── .github/
+├── .github/workflows/
+├── .github/workflows/deploy.yml
 ├── .github_projects/
 ├── .github_projects/project-backlog.csv
 ├── .github_projects/project-backup.json
@@ -911,18 +902,12 @@ piano-mentor-ai/
 ├── .gitignore
 ├── .impeccable/
 ├── .impeccable/design.json
-├── .vscode/
-├── .vscode/extensions.json
-├── .vscode/launch.json
-├── .vscode/settings.json
-├── .vscode/tasks.json
 ├── AGENTS.md
 ├── backend/
 ├── backend/data/
 ├── backend/data/piano_mentor.db
 ├── backend/Dockerfile
 ├── backend/pyproject.toml
-├── backend/scratchpad/
 ├── backend/scripts/
 ├── backend/scripts/build_midi_fixtures.py
 ├── backend/scripts/create_user.py
@@ -971,12 +956,6 @@ piano-mentor-ai/
 ├── backend/src/piano_mentor/storage.py
 ├── backend/src/piano_mentor/tools.py
 ├── backend/src/piano_mentor/validators.py
-├── backend/src/piano_mentor_backend.egg-info/
-├── backend/src/piano_mentor_backend.egg-info/dependency_links.txt
-├── backend/src/piano_mentor_backend.egg-info/PKG-INFO
-├── backend/src/piano_mentor_backend.egg-info/requires.txt
-├── backend/src/piano_mentor_backend.egg-info/SOURCES.txt
-├── backend/src/piano_mentor_backend.egg-info/top_level.txt
 ├── backend/tests/
 ├── backend/tests/conftest.py
 ├── backend/tests/fixtures/
@@ -1029,6 +1008,8 @@ piano-mentor-ai/
 ├── backend/tests/test_sessions.py
 ├── backend/tests/test_storage.py
 ├── backend/tests/test_validators.py
+├── broll/
+├── broll/config.yaml
 ├── data/
 ├── data/midi/
 ├── data/midi/.gitkeep
@@ -1038,6 +1019,46 @@ piano-mentor-ai/
 ├── data/sessions/.gitkeep
 ├── data/uploads/
 ├── data/uploads/.gitkeep
+├── deploy/
+├── deploy/.env.example
+├── deploy/ddns/
+├── deploy/ddns/diagnose-token.sh
+├── deploy/ddns/install.sh
+├── deploy/ddns/pm-ddns.env.example
+├── deploy/ddns/pm-ddns.py
+├── deploy/ddns/pm-ddns.service
+├── deploy/ddns/pm-ddns.timer
+├── deploy/docker-compose.yml
+├── deploy/hardening/
+├── deploy/hardening/ssh-hardening.sh
+├── deploy/host/
+├── deploy/host/install-night-cycle.sh
+├── deploy/host/pm-night-suspend.timer
+├── deploy/host/pm-night-wake.service
+├── deploy/host/pm-night-wake.timer
+├── deploy/host/power-optimize.sh
+├── deploy/nginx/
+├── deploy/nginx/conf.d/
+├── deploy/nginx/conf.d/00-default.conf
+├── deploy/nginx/conf.d/_plantilla.conf.example
+├── deploy/nginx/conf.d/mivia.conf.example
+├── deploy/nginx/conf.d/pianomentor.conf
+├── deploy/nginx/nginx.conf
+├── deploy/README.md
+├── deploy/scripts/
+├── deploy/scripts/deploy.sh
+├── deploy/usb-tunnel/
+├── deploy/usb-tunnel/.gitignore
+├── deploy/usb-tunnel/autorun.inf
+├── deploy/usb-tunnel/launch.bat
+├── deploy/usb-tunnel/launch.ps1
+├── deploy/usb-tunnel/pianomentor.rdp
+├── deploy/usb-tunnel/protect-key.ps1
+├── deploy/usb-tunnel/README.txt
+├── deploy/usb-tunnel/ssh/
+├── deploy/usb-tunnel/ssh/.gitkeep
+├── deploy/usb-tunnel/tunnel-only.bat
+├── deploy/usb-tunnel/tunnel-only.ps1
 ├── DESIGN.md
 ├── docker-compose.debug.yml
 ├── docker-compose.yml
@@ -1046,6 +1067,7 @@ piano-mentor-ai/
 ├── docs/architecture/architecture_base.md
 ├── docs/architecture/files.csv
 ├── docs/architecture/generate_architecture.py
+├── docs/CANDIDATAS_CORPUS.md
 ├── docs/decisions/
 ├── docs/decisions/0001-monorepo.md
 ├── docs/decisions/0002-deterministic-music-engine.md
@@ -1229,22 +1251,15 @@ piano-mentor-ai/
 ├── docs/issues/U-008/U-008.3.md
 ├── docs/issues/U-008/U-008.md
 ├── docs/TROUBLESHOOTING.md
+├── docs/VideoDemo/
+├── docs/VideoDemo/Proyecto sin título2.osp
+├── docs/VideoDemo/video2-ES-EN-color.ass
 ├── entrypoint.sh
 ├── frontend/
-├── frontend/.cache/
-├── frontend/.cache/piano-samples/
-├── frontend/.cache/piano-samples/SalamanderGrandPianoV3_OggVorbis/
-├── frontend/.cache/piano-samples/SalamanderGrandPianoV3_OggVorbis/ogg/
-├── frontend/.cache/piano-samples/SalamanderGrandPianoV3_OggVorbis/ogg/A0v13.ogg
-├── frontend/.cache/piano-samples/SalamanderGrandPianoV3_OggVorbis/ogg/A4v8.ogg
-├── frontend/.cache/piano-samples/SalamanderGrandPianoV3_OggVorbis/ogg/C4v13.ogg
-├── frontend/.cache/piano-samples/SalamanderGrandPianoV3_OggVorbis/ogg/C4v4.ogg
-├── frontend/.cache/piano-samples/SalamanderGrandPianoV3_OggVorbis/ogg/C8v13.ogg
-├── frontend/.cache/piano-samples/SalamanderGrandPianoV3_OggVorbis.tar.bz2
 ├── frontend/.dockerignore
 ├── frontend/AGENTS.md
 ├── frontend/Dockerfile
-├── frontend/next-env.d.ts
+├── frontend/Dockerfile.prod
 ├── frontend/next.config.ts
 ├── frontend/package-lock.json
 ├── frontend/package.json
@@ -1254,9 +1269,20 @@ piano-mentor-ai/
 ├── frontend/public/assets/covers/
 ├── frontend/public/assets/covers/bach.jpg
 ├── frontend/public/assets/covers/beethoven.jpg
+├── frontend/public/assets/covers/bizet.jpg
+├── frontend/public/assets/covers/brahms.jpg
+├── frontend/public/assets/covers/burgmuller.jpg
 ├── frontend/public/assets/covers/chopin.jpg
 ├── frontend/public/assets/covers/CREDITS.md
+├── frontend/public/assets/covers/debussy.jpg
+├── frontend/public/assets/covers/grieg.jpg
+├── frontend/public/assets/covers/joplin.jpg
+├── frontend/public/assets/covers/mendelssohn.jpg
 ├── frontend/public/assets/covers/mozart.jpg
+├── frontend/public/assets/covers/satie.jpg
+├── frontend/public/assets/covers/schubert.jpg
+├── frontend/public/assets/covers/schumann.jpg
+├── frontend/public/assets/covers/tchaikovsky.jpg
 ├── frontend/public/assets/icons/
 ├── frontend/public/assets/icons/back.svg
 ├── frontend/public/assets/icons/bot.svg
@@ -1672,7 +1698,6 @@ piano-mentor-ai/
 ├── frontend/src/lib/zip.ts
 ├── frontend/tailwind.config.js
 ├── frontend/tsconfig.json
-├── frontend/tsconfig.tsbuildinfo
 ├── frontend/vitest.config.ts
 ├── GLOSSARY.md
 ├── LICENSE
@@ -1683,7 +1708,6 @@ piano-mentor-ai/
 ├── shared/
 ├── shared/schemas/
 ├── shared/schemas/action.schema.json
-├── skills-lock.json
 ├── THIRD_PARTY_NOTICES.md
 ├── U-007_summary.md
 ```
@@ -1717,6 +1741,7 @@ piano-mentor-ai/
 | `backend/src/piano_mentor/validators.py` | Validación de uploads MIDI: nombre, extensión, tamaño y contenido. | Rechaza archivos inválidos antes de guardarlos. |
 | `backend/src/piano_mentor/storage.py` | Guardado local de piezas MIDI en filesystem, con delete() para limpiar huérfanos y content_hash() (SHA-256) como base de la deduplicación. | Persistencia MVP de bytes MIDI; delete() lo usa B-005.4 para no dejar archivos huérfanos y content_hash() decide si una subida es nueva. |
 | `backend/src/piano_mentor/midi.py` | Motor MIDI determinista: lectura de metadatos con Mido (tracks, tempo inicial, notas, duración y canales), mapa de tempo inmutable `TempoMap` que convierte ticks a segundos, nota normalizada `NormalizedNote` (pitch, inicio, duración, velocity, canal y pista en segundos), rejilla de compases inmutable `MeasureGrid` (inicios en ticks/segundos, firma por compás, measure_at/bounds_s/resolve_range), agrupación de notas simultáneas en acordes (`Chord` inmutable con ancla temporal y notas ordenadas de grave a agudo, y `group_chords(notes, tolerance_seconds)`), análisis de pistas (`hand_by_track`, `describe_tracks`, `TrackInfo` con notas, canales, rango, mediana y mano) y MidiService.resolve_measure_range/play_section. | Núcleo musical; no decide pedagogía ni responde HTTP. Errores con código estable vía MidiParseError; TempoMap y NormalizedNote son el contrato de tiempo y de nota, MeasureGrid el de compás, Chord el de acorde y Hand el de mano, para reproducción (B-006), compases (B-008), polifonía (B-009) y evaluación (B-013). group_chords es puro y determinista: tolerancia de 1 ms por defecto, borde incluido, un acorde puede cruzar canales y pistas y cada nota conserva velocity, canal y pista. hand_by_track también es puro: decide por mediana de alturas por pista (izquierda la más grave), deja unknown con una sola pista, con pistas intermedias o con empate, y no cambia la salida mezclada por defecto (decisión merge de B-009.2). |
+| `backend/src/piano_mentor/score_xml.py` | Partitura grabada (B-037.1): conversión determinista del motor a MusicXML con music21. Lee el MIDI con el motor (filtro de canales de B-029), empareja notas en ticks (`PairedNoteEvent`), cuantiza a rejilla de 24 divisiones por pulso, decide los compases desde `MeasureGrid` (no `makeMeasures`), asigna pentagramas con `hand_by_track` (sol la mano derecha, fa la izquierda), trocea y liga las notas que cruzan compás, agrupa acordes por (inicio, figura, ligadura), reparte voces por solape para la polifonía intra-mano, inserta las armaduras del propio MIDI (`key_signature`) resueltos becuadros compás a compás con contexto, y escribe firmas solo cuando cambian. `build_musicxml` lanza MidiParseError estable (`score_unsupported` sin dos manos etiquetables, `score_conversion_failed` si el grabado falla) y `musicxml_for_piece` cachea el XML en disco por content_hash + metadatos (JSON, escritura atómica en `<midi_storage_path>/../scores`). | Capa del motor determinista (ADR 0002): music21 solo graba, nunca releerá el MIDI; la fuente única de emparejamiento es `_pair_note_events` de midi.py. Determinista: misma pieza produce el mismo XML byte a byte (los tests lo comprueban, incluidos los ids estables de parte e instrumento que music21 genera de memoria). Fuera del camino de reproducción: solo lo llama GET /pieces/{id}/score bajo demanda del front. |
 | `backend/src/piano_mentor/evaluation.py` | Evaluador determinista (B-012.2): PerformanceEvaluator compara partitura e interpretación con tolerancia por nota (±100 ms por defecto, configurable de 1 a 1000), clasifica cada nota esperada en correct/early/late/wrong_pitch/omitted/extra y calcula notes_score, timing_score, accuracy_pct, timing_ms, drift_ms y score_total; EvaluationService es el caso de uso que resuelve sesión, pieza, ventana (por segundos o por compases) y log de eventos antes de comparar. | Mide la interpretación sin LLM ni UI. El matching va en tres pasadas y determinista: misma altura dentro de la tolerancia, misma altura fuera de ella pero dentro de la ventana de detección de 500 ms (early/late en vez de omitida + extra) y altura equivocada en el momento justo (wrong_pitch); los eventos se ordenan antes de comparar y los desempates son por distancia y por instante, así que el resultado no depende del orden de llegada. Un acorde (B-009) es una unidad: si falta una tecla, el acorde entero cuenta como omitido, y una altura repetida por dos pistas se compara una sola vez. La ventana acota también las sobras: tocar más allá del trozo pedido no es un error del estudiante y no penaliza. |
 | `backend/src/piano_mentor/accompaniment.py` | Acompañamiento determinista del agente (B-012.7): la IA toca una mano y el estudiante la otra. | Filtra por mano (B-009.2) y recorta la sección de la rejilla (B-008); no usa LLM ni toca MIDI. build_accompaniment desplaza los tiempos al inicio de la sección y AccompanimentService resuelve sesión, pieza y compases con dependencias inyectadas; la API lo valida y lo difunde por WS, y el front decide si degrada a demostración por latencia. |
 | `backend/src/piano_mentor/practice.py` | Casos de uso de sesión de práctica: crear sesión, estado, eventos MIDI, posición del transporte, modos de práctica (B-032.4) y eventos de práctica del modo espera (B-032.5: validación `_validate_practice_event` y persistencia en `practice_signals`). Con B-032.6 arma el contexto de strikes (build_strike_context: señales desde el baseline de la última decisión, dedup por gate y límites ya consumidos) y con B-032.7 el recuento de ofertas del compás (offers_in_measure). B-033.8: SESSION_STATUSES gana el estado terminal finished (TERMINAL_STATUSES) con finish_session (idempotente, POST /sessions/{id}/finish) y start_new_run (POST /sessions/{id}/runs; solo el reinicio explícito abre pasada); receive_event ya no resucita sesiones terminadas y receive_practice_event persiste la señal con el run_id vigente. B-033.9: _validate_practice_event acepta la bandera anticipated (bool opcional, no bool → invalid_event_payload) y la persiste con la señal. | Coordina pieza + interpretación + estado persistido en SQLite (B-012.1); las señales de práctica no se mezclan con session_events porque el evaluador solo mira note_on/note_off. |
@@ -1735,8 +1760,9 @@ piano-mentor-ai/
 | `backend/src/piano_mentor/llm_aplazados.py` | Worker de la cola de respuestas aplazadas del chat (B-036.3): `procesar_pendientes` recoge los pendientes vencidos (next_attempt_at pasado), reintenta el turno GUARDADO con la cadena LLM, guarda la redacción lograda como mensaje del mentor en el historial del chat y la manda por correo si hay dirección asociada (status enviada; sin correo queda lista para asociarse en B-036.4). El fallo reprograma con backoff exponencial (1 min → 5 → 15 → 1 h) y el tope de intentos cierra en fallida. `iniciar_worker` arranca el bucle en un hilo daemon (config llm_retry_worker/llm_retry_worker_intervalo_s). | La cola vive en pending_llm_replies (migración 0015); el encolado lo hace api.py vía el callback `aplazar` de ChatService cuando el FallbackProvider reporta saturación. Sin clave de Resend el envío queda en el log (patrón del mailer) y el estado queda 'lista', sin romper. Tests: llaman a procesar_pendientes con proveedor/envío/fecha inyectados (reloj falso); el hilo real no corre en la suite (conftest apaga llm_retry_worker). |
 | `backend/tests/test_health.py` | Verifica que la API arranca y /health responde. | Humo del backend. |
 | `backend/tests/test_midi.py` | MIDI válido, inválido, metadatos (tracks, tempo, notas, duración, canales), conversión ticks→segundos con TempoMap, nota normalizada (emparejamiento, acordes, orden estable y notas sin cerrar) y la especificación de la frase de práctica de B-012.1 (22 notas, 8 s, dos manos separadas por registro). | Confianza en el parsing, el mapa de tempo y el normalizador. |
+| `backend/tests/test_score_xml.py` | Tests de la partitura grabada B-037.1: dos pentagramas con claves sol/fa, número de compases igual al de la rejilla del motor, fidelidad de notas (ni perdidas ni duplicadas, comparando alturas por mano), mano derecha en el pentagrama superior, determinismo byte a byte, armadura declarada conservada, score_unsupported con una sola pista, invalid_midi_content con contenido corrupto, caché en disco por content_hash (segundo pase sin MIDI), clave de caché sensible a metadatos y endpoint GET /pieces/{id}/score (200 con MusicXML, 400 score_unsupported, 404 piece_not_found, caché entre peticiones). | Confianza en que el pentagrama cuenta la misma historia que suena y se evalúa; la suite no requiere red y usa los fixtures MIDI del repo más el corpus. |
 | `backend/tests/test_chords.py` | Agrupación en acordes (B-009.1): notas que empiezan juntas, detalle de cada nota (velocity, canal y pista), orden de grave a agudo, bordes de la tolerancia, arpegio que no se agrupa, determinismo e invariancia del corpus. | Confianza en el contrato de acorde que consumirán la evaluación y la UI; lee el catálogo para localizar las piezas reales. |
-| `backend/tests/test_hands.py` | Etiquetado de manos (B-009.2): pista grave como izquierda, pista única, pistas intermedias y empate en unknown, independencia del orden de las pistas y del canal, canales de cada pista, merge por defecto y solape de rangos en las 17 piezas de terceros (la p16 propia queda fuera: sus manos están separadas a propósito). | Confianza en que la mano sale de la altura de la pista y no del canal ni del orden; el corpus se normaliza una vez y queda en caché para que los tests sigan rápidos. |
+| `backend/tests/test_hands.py` | Etiquetado de manos (B-009.2): pista grave como izquierda, pista única, pistas intermedias y empate en unknown, independencia del orden de las pistas y del canal, canales de cada pista, merge por defecto y solape de rangos en las 63 piezas de terceros (la p16 propia queda fuera: sus manos están separadas a propósito). | Confianza en que la mano sale de la altura de la pista y no del canal ni del orden; el corpus se normaliza una vez y queda en caché para que los tests sigan rápidos. |
 | `backend/tests/test_evaluation.py` | Matching del evaluador (B-012.2): notas exactas, dentro de tolerancia, adelantadas, retrasadas, de altura equivocada, omitidas y extras; acordes completos, parciales y con tecla equivocada; repetición de la misma tecla; tolerancia configurable y sus límites; pieza de tempo variable; ventanas por segundos y por compases (con su resolución); errores estables del caso de uso; y el endpoint /sessions/{id}/evaluation con la frase de práctica entera (12 acordes, score_total 100), sus 400 y sus 404. | Confianza en el evaluador determinista. |
 | `backend/tests/test_accompaniment.py` | Acompañamiento del agente (B-012.7): recorte por mano y sección, plan, difusión WS y medida de latencia. | La IA toca una mano mientras el estudiante la otra; cubre el motor puro, el servicio con dependencias inyectadas y el endpoint (control intacto, notas relativas, ping/pong y rechazos). |
 | `backend/tests/test_agent.py` | Agente determinista: reglas, lista blanca (con offer_demo/offer_dismiss/repeat_demo y el tope del «otra vez»), validación de acciones y devolución del control. | Confianza en el agente determinista. |
@@ -1750,11 +1776,11 @@ piano-mentor-ai/
 | `backend/tests/test_piece_preview.py` | Subida efímera POST /pieces/preview: devuelve la partitura ordenada sin dejar fila en pieces ni archivo en el almacén, y rechaza extensión, contenido vacío e ilegible. | Confianza en que escuchar un MIDI a mano no ensucia el catálogo (B-027.3). |
 | `backend/tests/test_piece_polyphony.py` | Contrato de acordes y manos de B-009.3 en /notes y /preview: sin los parámetros la respuesta trae exactamente las claves de antes, con with_hands llegan la mano por nota y el resumen de pistas (la ventana no vuelve unknown una sola mano) y con with_chords los acordes de las notas devueltas. | Confianza en que lo que ya sonaba no cambia y en que la información nueva es aditiva y opcional. |
 | `backend/tests/test_piece_contract.py` | Contrato de metadatos de pieza del MVP. | Evita rupturas del formato de pieza. |
-| `backend/tests/test_catalog.py` | Integridad de data/midi/catalog.json: número y orden de los ids, campos obligatorios, dificultad, licencia, notas reales de cada MIDI y portadas. Separa las 17 piezas de terceros (con source_url y portada obligatorias) de la pieza propia de práctica p16. | B-027.2; detecta catálogos incompletos o metadatos que no cuadran con el MIDI. |
+| `backend/tests/test_catalog.py` | Integridad de data/midi/catalog.json: número y orden de los ids, campos obligatorios, dificultad, licencia, notas reales de cada MIDI y portadas. Separa las 63 piezas de terceros (con source_url y portada obligatorias) de la pieza propia de práctica p16. | B-027.2; detecta catálogos incompletos o metadatos que no cuadran con el MIDI. |
 | `backend/tests/test_database.py` | Conexión SQLite, carga de sqlite-vec, WAL + busy_timeout, esquemas de pieces y de sesiones (sessions y session_events, con sus valores por defecto) e idempotencia de migraciones. | Confianza en la persistencia de metadatos y de sesiones de práctica. |
 | `backend/tests/conftest.py` | Fixtures globales que aíslan la base de datos y el almacén MIDI de cada test. | Evita escribir data/*.db y, sobre todo, dejar archivos MIDI fuera del repo: la ruta del almacén depende del directorio desde el que se lanza pytest. |
 | `backend/tests/test_piece_persistence.py` | Persistencia de POST /pieces: carga válida guardada, inválida sin escrituras y error de BD → 500. | Confianza en la persistencia del endpoint (B-003.2). |
-| `backend/tests/test_catalog_load.py` | Carga del catálogo: 18 piezas (17 de terceros más la propia de práctica), idempotencia, licencia/fuente, metadatos de p16 y fallo si falta algún MIDI. | Confianza en el corpus cargado en SQLite (B-003.3); p16 es la pieza propia de B-012.1. |
+| `backend/tests/test_catalog_load.py` | Carga del catálogo: 64 piezas (63 de terceros más la propia de práctica), idempotencia, licencia/fuente, metadatos de p16 y fallo si falta algún MIDI. | Confianza en el corpus cargado en SQLite (B-003.3); p16 es la pieza propia de B-012.1. |
 | `backend/tests/test_measure_grid.py` | Rejilla de compases (B-008.1): 4/4 por defecto, cambios de firma y de tempo, measure_at/bounds_s/signature_at y validaciones con código estable. | Confianza en el cálculo de compases del motor. |
 | `backend/tests/test_measure_range.py` | Rango de compases a ventana temporal (B-008.2/B-008.3): resolve_range y validaciones, endpoint /notes con from_measure/to_measure y la rejilla measures servida (con cambio de firma 3/4 -> 4/4). | Confianza en la reproducción por tramos y en la rejilla que consume el PlayerBar. |
 | `backend/tests/test_sessions.py` | Sesiones de práctica: creación, estado, eventos y WebSocket en tiempo real (B-012.1), con el bucle de strikes del modo espera (B-032.6) y la oferta de demostración por consentimiento con «Sí, muéstralo»/«Sigo yo»/«Otra vez» (B-032.7). | Contrato REST y push por WS sin evaluación ni agente todavía; el bucle y la oferta se prueban con el WebSocket de TestClient, y las decisiones se comprueban leyendo agent_decisions. |
@@ -1851,7 +1877,7 @@ piano-mentor-ai/
 | `frontend/src/lib/websocket-client.ts` | Cliente WebSocket de la sesión de práctica (B-012.1/B-012.5/B-012.7/B-032.1/B-032.2/B-032.7): SessionSocket abre la conexión, envía note_on/note_off con el sobre {type, pitch, velocity, t_s} y la posición del transporte con {type: "position", t_s, measure}, avisa del estado de conexión, de los mensajes state/error y de las acciones del agente (sobre agent_action con demonstrate/return_control/accompany/offer_demo, su ventana, su mano y sus notas), manda la respuesta del alumno a la oferta (offer_accept/offer_dismiss/offer_repeat, sobres sin parámetros), mide la latencia del canal con ping/pong y reconecta con backoff exponencial (el contador solo se reinicia cuando llega un mensaje, no al abrir). Incluye las piezas puras sessionSocketUrl, reconnectDelay, roundSeconds, encodeNoteEvent, encodePosition y parseServerMessage. Desde B-032.5 añade sendPracticeEvent, el sobre {type: "practice", gate, measure, outcome, wait_ms, hand} del modo espera, y desde B-032.6 el sobre agent_action también trae el `reason` de las reglas de strikes. | Mismo sobre que el backend; se escribe sin DOM, así que el WebSocket y el reloj se inyectan en los tests. Un cierre pedido con close() no reconecta, y si el socket aún está en CONNECTING el cierre se aplaza a onopen para no disparar el aviso del navegador (B-032.1). La RTT medida decide si el acompañamiento se degrada a demostración (B-012.7). |
 | `frontend/src/lib/websocket-client.test.ts` | Tests del cliente WebSocket con socket falso: composición de la URL (barra final, escapado y variable vacía), backoff exponencial con tope, redondeo del reloj, forma de note_on/note_off, normalización del sobre del servidor, estados de conexión, envío solo con el socket abierto, entrega de estado, errores y acciones del agente (B-012.5/B-012.7, incluido el acompañamiento con su mano y sus notas), medida de la latencia con ping/pong (B-012.7), reconexión con retardo creciente, reinicio del contador cuando la sesión vuelve a estar viva, ausencia de reconexión al cerrar a propósito y cierre aplazado de un socket en CONNECTING (B-032.1). | Criterio de B-012.1/B-012.5/B-012.7/B-032.1; se ejecutan con `npm run test` (Vitest) sin DOM. |
 | `data/midi/.gitkeep` | Mantiene la carpeta de MIDI de demo en git. | Piezas de prueba con licencia compatible. |
-| `data/midi/catalog.json` | Catálogo versionado con las 18 piezas: las 17 de terceros (título, compositor, opus, licencia, source_url, portada, dificultad y métricas) más p16, la pieza propia de práctica (CC0, sin fuente externa ni portada). La pieza por defecto de la portada la fija el front (DEMO_PIECE_ID en PlaybackArea; p01, el Minuet in G major, desde 2026-11-02), no el catálogo. | Metadatos cargados por B-003.3; su formato lo define B-027.2 y no lo toca el backend. Desde la política revisada de 2026-10 todo el corpus .mid sí se versiona (licencias redistribuibles con atribución) para que el despliegue en Render sirva la Library completa. |
+| `data/midi/catalog.json` | Catálogo versionado con las 64 piezas: las 63 de terceros (título, compositor, opus, licencia, source_url, portada, dificultad y métricas; 40 de Mutopia y 23 de Pianovera en total) más p16, la pieza propia de práctica (CC0, sin fuente externa ni portada). La pieza por defecto de la portada la fija el front (DEMO_PIECE_ID en PlaybackArea; p01, el Minuet in G major, desde 2026-11-02), no el catálogo. | Metadatos cargados por B-003.3; su formato lo define B-027.2 y no lo toca el backend. Desde la política revisada de 2026-10 todo el corpus .mid sí se versiona (licencias redistribuibles con atribución) para que el despliegue en Render sirva la Library completa. |
 | `data/uploads/.gitkeep` | Mantiene la carpeta de uploads locales en git. | MIDI subidos durante el desarrollo (privados). |
 | `data/sessions/.gitkeep` | Mantiene la carpeta de sesiones locales en git. | Datos temporales o exportaciones de sesión. |
 | `shared/schemas/action.schema.json` | Contrato JSON de acciones permitidas del agente. | Valida wait/give_hint/slow_down/demonstrate/accompany/return_control. |
@@ -1873,6 +1899,7 @@ piano-mentor-ai/
 | `.agents/skills/piano-mentor-add-piece/SKILL.md` | Skill de altas de piezas: fuente, MIDI, portada, catálogo, tests y base. | Cargar al añadir una canción nueva al corpus o al elegir pieza por defecto. |
 | `.agents/skills/piano-mentor-add-piece/scripts/analyze_piece.py` | Analiza un MIDI antes de meterlo en el corpus y emite el veredicto de aceptación. | Soporte de la skill piano-mentor-add-piece; se lanza desde la raíz del repo sobre un MIDI candidato. |
 | `.agents/skills/piano-mentor-add-piece/scripts/cover_from_commons.py` | Busca, verifica y descarga portadas de dominio público desde Wikimedia Commons. | Soporte de la skill piano-mentor-add-piece; consulta la API de Commons y guarda en frontend/public/assets/covers. |
+| `.agents/skills/piano-mentor-add-piece/scripts/cover_search.py` | Buscador multi-fuente de portadas (Commons, Openverse, MusicBrainz, Cover Art Archive, iTunes, Internet Archive) con filtro PD, caché de 24 h y reintentos. | Soporte de la skill piano-mentor-add-piece; amplía cover_from_commons.py con más fuentes y descarga redimensionada a 960 px. |
 | `.agents/skills/piano-mentor-ai-development/SKILL.md` | Skill de desarrollo: separación determinista/API/UI/agente, contratos y checklist. | Cargar al modificar MIDI, evaluación, frontend o agente. |
 | `.agents/skills/piano-mentor-github-projects/SKILL.md` | Skill de GitHub Projects: importar issues, sincronizar Priority/Target date y respaldar. | Cargar al operar backlog e issues B-xxx. |
 | `.agents/skills/piano-mentor-css/SKILL.md` | Skill de CSS: regla de Bootstrap, módulos, tokens, orden y verificación. | Cargar antes de tocar cualquier fichero .css o un className. |
@@ -1910,6 +1937,10 @@ piano-mentor-ai/
 | `frontend/src/components/PlaybackArea/PlaybackArea.module.css` | Estilos de la columna principal (reproductor + piano). | B-007.3; la regla .main baja aquí desde page.module.css. |
 | `frontend/src/components/PlaybackArea/PlaybackArea.types.ts` | Props de la columna (octaves, reenviadas a PianoStage). | B-007.3. |
 | `frontend/src/components/PlaybackArea/PlaybackArea.test.ts` | Tests de coverForPiece: qué portada anuncia la barra según la pieza vigente. | Criterio del arreglo de SongInfo; sin DOM, igual que AgentDock: se prueba la decisión pura (demo, catálogo o subida), con el stub del SVG pesado de turno. |
+| `frontend/src/components/ScoreStrip/ScoreStrip.tsx` | Franja de partitura grabada (B-037.2): pentagrama de Verovio que fluye de derecha a izquierda bajo una aguja fija al centro, colapsable tipo Flowkey, montada en PlaybackArea bajo PianoStage. Consumidor de GET /pieces/{id}/score (B-037.1) con caché en memoria (score-xml): solo pide y renderiza (verovio-loader) al desplegarse. La aguja es presentación pura: un rAF local deriva la x con musicalPosition + scoreXAt sobre la rejilla del transporte (player.measures) y traslada el canvas por transform, sin tocar el motor ni re-renderizar el árbol. Mide las cajas de compás de los <g class=measure> del SVG inyectado (innerHTML: contenido del backend validado), SIN saturar el translate (decisión del usuario: en 0 % la aguja apunta al primer compás, como en Flowkey) y escribe html[data-immersive] al desplegarse o en tablet para activar el modo inmersivo del layout (footer oculto y header burbuja en AppHeader.module.css). Sin barra de título (petición del usuario): el toggle colapsado es un botón flotante (opacity 0.5→1, icono partitura.svg) anclado con ResizeObserver a la esquina inferior derecha de la cascada, sobre el teclado, y el desplegado vive en la esquina superior derecha de la franja (partitura-ocultar.svg). Exporta los helpers puros stripTarget (la franja solo sirve piezas con id; las subidas efímeras se declaran no disponibles) y stripErrorMessage (códigos estables del backend a mensaje). | Vista de estudio del mismo reloj (B-032.2): la sincronía la dan los tests de score-scroll; el DOM y los efectos viven aquí y nada más. Al desmontar limpia el atributo inmersivo. A11y: aria-label/aria-expanded en los toggles; el SVG es contenido validado del backend, nunca una fuente externa. |
+| `frontend/src/components/ScoreStrip/ScoreStrip.module.css` | Estilos de la franja: viewport de 210 px con overflow hidden, canvas con width max-content y will-change transform (la tirada se traslada por GPU como la cascada), aguja dorada vertical fija al 50 % (var(--gold)), pentagrama sobre FONDO BLANCO (petición del usuario: notación clásica dentro de la franja navy) con hover de nota en oro (g.note:hover), botón flotante circular (opacity 0.5, hover 1) y botón de ocultar en la esquina superior derecha. Identidad navy+oro; CSS Modules, sin frameworks nuevos. | B-037.2; los estados de carga y error se pintan como texto de placeholder y el modo inmersivo vive en AppHeader.module.css y en el layout (home), no aquí. |
+| `frontend/src/components/ScoreStrip/ScoreStrip.types.ts` | Props de ScoreStrip: solo el transporte (player: PlaybackHandle), la misma forma que PianoStage.types, porque la aguja y la cascada son hermanos del mismo reloj. | B-037.2; el trío .tsx/.module.css/.types.ts de la casa. |
+| `frontend/src/components/ScoreStrip/ScoreStrip.test.ts` | Tests de los helpers puros de la franja: stripTarget (sin pieza → demo del catálogo; catálogo → su id; subida → no disponible) y stripErrorMessage (score_unsupported, score_conversion_failed y fallo de red a mensajes comprensibles). | La suite es sin DOM; la aguja (score-scroll) y la caché (score-xml) tienen su propio test. |
 | `frontend/src/components/PlayerBar/PlayerBar.tsx` | Franja del reproductor cableada al transporte: play/pausa (botón único que alterna ▶/⏸), parar, Atrás al inicio, Adelante +5 s, tempo real editable (el BPM pedido se convierte en factor con tempoFactorFor), compás actual real (derivado de la rejilla con measureIndexAt), progreso redondeado y desde B-033.2 el switch «Modo espera» junto a la firma (WaitModeSwitch). | B-007.3/B-008.3/B-027.3; B-006.4 la dejó solo HTML/CSS. El título y la portada llegan por props (la demo, el nombre del archivo subido o la ficha del catálogo) y nunca son un marcador: siempre nombran la pieza que suena. |
 | `frontend/src/components/PlayerBar/PlayerBar.module.css` | Estilos de la franja del reproductor. | B-006.4; simplicidad primero. |
 | `frontend/src/components/PlayerBar/PlayerBar.types.ts` | Props de la franja (player, título, portada, arreglo); el compás ya no es una prop, se deriva del transporte. | B-007.3/B-008.3; tempo, compás y progreso se derivan del transporte, no se pasan por props. |
@@ -2079,6 +2110,14 @@ piano-mentor-ai/
 | `frontend/src/lib/practice-report.ts` | Lógica pura del informe de práctica (B-033.3, dev-only): texto de error amable por código (session_not_found → «no hay señales aún»), formateo del JSON con sangría legible y el nombre de archivo. La descarga vive en snapshot-pack desde B-033.5: baja el paquete .zip (informe + registro + grabación + LÉEME), no el JSON suelto. | El informe (trío PracticeReport) vive en el panel« Depurar» de SessionDebug y solo se empaqueta en dev; lo puro y testeable de él (errores, formato, nombre) vive aquí al estilo de lib, así los tests de Vitest en entorno node lo cubren sin DOM. |
 | `frontend/src/lib/practice-report.test.ts` | Tests de los helpers puros del informe de práctica (B-033.3): texto de error amable del 404 estable (session_not_found describe la sesión sin señales), paso del mensaje del ApiError, genérico fuera de ApiError y formateo con sangría de 2. La descarga del paquete .zip (B-033.5) se prueba en snapshot-pack.test.ts. | Puro y sin DOM, al estilo de los demás tests de lib; la descarga (blob + ancla) nace en snapshot-pack y no se toca aquí. |
 | `frontend/src/lib/wait-mode-store.test.ts` | Tests del almacén del modo espera (B-033.2): default activado, avisos solo al cambiar y reset del estado de módulo. | Puro y sin DOM, como los demás tests de almacenes. |
+| `frontend/src/lib/score-strip-store.ts` | Estado de la franja de partitura (B-037.2): expanded (colapsada por defecto) con setScoreStripExpanded y toggleScoreStrip, mismo patrón que wait-mode-store (useSyncExternalStore, snapshot inmutable). Vive en memoria: al recargar vuelve colapsada. | B-037.2; lo consumen ScoreStrip (toggles y cuerpo) y el modo inmersivo, que ScoreStrip aplica escribiendo html[data-immersive]. |
+| `frontend/src/lib/score-xml.ts` | MusicXML en memoria (B-037.2): getScoreXml(pieceId) pide GET /pieces/{id}/score una vez y cachea por pieza mientras dura la visita; isScoreUnsupported reconoce el código estable del backend y resetScoreXmlCache limpia la caché (tests). | B-037.2; la respuesta es pesada (la pieza entera en XML) y la franja no debe repetir la petición en cada despliegue. Un error no deja caché caliente. |
+| `frontend/src/lib/score-scroll.ts` | Aguja de la franja (B-037.2): scoreXAt interpola linealmente DENTRO del compás (starts_s de la rejilla contra cajas de compás medidas en píxeles del SVG; el último compás usa end_s o dura lo que el anterior) y scrollTranslate devuelve ancla − x SIN saturación (decisión del usuario del 2026-12-03: en el 0 % la aguja apunta al primer compás y queda hueco a la izquierda, como en Flowkey; la saturación a ≤0 hacía que la aguja señalase unos segundos por delante del motor hasta que este la alcanzaba). Puro y sin DOM, con NEEDLE_ANCHOR_RATIO 0.5. | B-037.2; misma conversión de tiempo que measures.ts/musicalPosition: la posición llega ya en segundos de partitura y se compara contra los inicios originales. Los tests fijan bordes, interpolación y anclas. |
+| `frontend/src/lib/verovio-loader.ts` | Cargador de Verovio (B-037.2/B-037.3): singleton de la visita que importa dinámicamente verovio/wasm (fábrica Emscripten con el wasm embebido) y verovio/esm (clase VerovioToolkit), crea el toolkit una vez y renderiza el MusicXML a un SVG de tirada continua con stripOptions (breaks none, header/footer none, adjustPageHeight, STRIP_SCALE 40). Tras cargar construye el timemap (renderToMIDI) y expone soundingNoteIdsAt(ms): los xml:id de las notas que suenan en un instante, para el resaltado en oro de B-037.3 (vacío ante fallo, nunca lanza). | B-037.2/B-037.3; los dos import() son dinámicos para no pagar bundle ni WASM hasta abrir la franja y nunca en SSR. El toolkit no se destruye al cerrar la franja: recrear el módulo WASM es caro y se reutiliza al reabrir. El timemap comparte reloj con el motor porque score_xml exporta los cambios de tempo (B-037.3). Dependencia verovio@6.x (LGPL-3.0, avisada en THIRD_PARTY_NOTICES). |
+| `frontend/src/lib/score-highlight.ts` | Resaltado de notas sonando en la partitura (B-037.3): diffSounding(current, next) devuelve {add, remove} con dedup del timemap; el rAF de ScoreStrip lo usa para tocar el DOM lo mínimo (classList add/remove), sin re-render de React. Puro y sin DOM, testeado en score-highlight.test.ts. | B-037.3; el timemap vive en verovio-loader (soundingNoteIdsAt) y el color es CSS (g.note.sounding → fill var(--gold)); aquí solo la matemática del diff mínimo. |
+| `frontend/src/lib/score-highlight.test.ts` | Tests del diff de resaltado (B-037.3): añade las que empiezan a sonar y quita las que cesan, no toca nada si el conjunto repite, vacío quita todo (stop), desde vacío añade todo e ignora duplicados del timemap. | Confianza en que el DOM del pentagrama solo se toca cuando cambia el conjunto de notas sonando. |
+| `frontend/src/lib/score-scroll.test.ts` | Tests de la aguja: bordes de compás en el borde izquierdo de la caja, interpolación lineal, último compás con end_s y sin él, saturación fuera de rango, cajas de más, y scrollTranslate SIN saturación (en 0 % la aguja apunta al primer compás), sin scroll si la pieza cabe y anclas distintas del centro. | B-037.2; fija el contrato de la sincronía partitura ↔ transporte (misma rejilla que la cascada y el compás de la barra). |
+| `frontend/src/lib/score-xml.test.ts` | Tests de la caché de MusicXML y del estado de la franja: pide una vez y cachea por pieza (misma referencia), un error no deja caché caliente, isScoreUnsupported, y el almacén de la franja (arranca colapsada, toggle alterna, avisa solo al cambiar). | B-037.2; api-client se dobla con vi.mock, sin red. |
 | `frontend/src/components/PlayerBar/WaitModeSwitch/WaitModeSwitch.tsx` | Switch «Modo espera» (B-033.2, petición del usuario): role=switch junto al tempo/firma del PlayerBar, activado por defecto; lee y escribe wait-mode-store. | PlaybackArea multiplica el estado con el modo de práctica al configurar los gates del motor. Sin sesión el switch no cambia nada (los gates solo existen en práctica). |
 | `frontend/src/components/PlayerBar/WaitModeSwitch/WaitModeSwitch.module.css` | Estilos del switch «Modo espera» (B-033.2): píldora con pista y tirador, acento dorado activado y tono apagado inactivo. | Dev tanto como el PlayerBar; convive con el indicador de espera del panel de estado (B-032.5). |
 | `frontend/src/lib/key-shadows.ts` | Sombras de teclas que pinta el reproductor (B-032.9): qué schedule ilumina el teclado según el modo — observar/demo la pieza entera, una mano la contraria del transporte, dos manos nada — y solo mientras suena de verdad (shadowsActive: solo playing). | Puro y sin DOM; lo consume Keyboard. La tecla del alumno se hunde solo por su entrada (el puerto de nota), nunca por el schedule: reutiliza el audible de B-032.4 y no duplica el filtro. La cascada no cambia (sigue con la pieza entera). |

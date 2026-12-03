@@ -83,18 +83,35 @@ título y el compositor los pinta la interfaz).
    `frontend/public/assets/covers/`: hoy `bach.jpg`, `mozart.jpg`, `beethoven.jpg`,
    `chopin.jpg`. Se reutiliza por slug `<compositor en minúsculas sin espacios>.jpg`
    y solo hay que añadir el id a la lista de asignación. No dupliques retratos.
-2. **Si no existe, búscalo y verifícalo:**
+2. **Si no existe, búscalo y verifícalo.** Hay dos scripts:
 
    ```powershell
+   # Opcion rapida: solo Wikimedia Commons
    python .agents/skills/piano-mentor-add-piece/scripts/cover_from_commons.py --search "<compositor> portrait"
    python .agents/skills/piano-mentor-add-piece/scripts/cover_from_commons.py --file "File:<nombre elegido>" --save <slug>
+
+   # Buscador multi-fuente (Commons + Openverse + MusicBrainz + Internet Archive;
+   # Cover Art Archive e iTunes solo con --license any porque son (c) del sello)
+   python .agents/skills/piano-mentor-add-piece/scripts/cover_search.py --search "<compositor> portrait"
+   python .agents/skills/piano-mentor-add-piece/scripts/cover_search.py --pick "commons:1" --save <slug>
    ```
 
-   Lista candidatos de Wikimedia Commons con dimensiones y licencia en una sola
-   llamada, marca `PD OK` / `REVISAR` / `NO APTA`, descarga a 960 px (Commons no
-   amplía: por eso avisa de las estrechas) y imprime la fila de `CREDITS.md` lista
-   para pegar. Solo acepta PD/CC0; el CC BY-SA queda fuera porque CREDITS.md
-   guarda solo dominio público y meterías ShareAlike en el repo.
+   `cover_from_commons.py` lista candidatos de Commons con dimensiones y licencia
+   en una sola llamada, marca `PD OK` / `REVISAR` / `NO APTA`, descarga a 960 px
+   (Commons no amplía: por eso avisa de las estrechas) y imprime la fila de
+   `CREDITS.md` lista para pegar.
+
+   `cover_search.py` amplía eso a 6 fuentes con la misma convención: por defecto
+   solo PD/CC0 (`--license any` muestra el material (c) marcado como NO APTA),
+   caché de 24 h en `.cache/cover-search.json` (gitignorada) para no repetir
+   consultas ni violar los límites de cada API, reintentos con backoff ante 429,
+   MusicBrainz a ≤1 petición/s, y descarga con redimensionado a 960 px. Los
+   índices `--pick "fuente:indice"` son de la última búsqueda mostrada. Si una
+   fuente está caída sigue funcionando el resto. TheAudioDB quedó fuera: su
+   clave de prueba responde 404.
+
+   Solo acepta PD/CC0; el CC BY-SA queda fuera porque CREDITS.md guarda solo
+   dominio público y meterías ShareAlike en el repo.
 3. **Completa la fila** de la tabla de `CREDITS.md` con `Retratado` y `Obra`
    (los dos huecos que deja el script) y añade el id en la lista
    `Asignacion a las piezas`. `CREDITS.md` está en ASCII sin acentos: mantenlo.
@@ -125,6 +142,7 @@ Al cambiar el número de piezas hay que mover todos a la vez:
 | `backend/tests/test_catalog.py` | `THIRD_PARTY_PIECES` y el comentario "las N piezas de terceros" |
 | `backend/tests/test_catalog_load.py` | `CATALOG_PIECES` (terceros + propia), su comentario y la cabecera `description:` |
 | `backend/tests/test_hands.py` | `assert len(third_party_pieces()) == N` y el comentario de la misma función |
+| `backend/tests/test_piece_list.py` | los `assert len(pieces) == N` del filtro sin sesión: solo se listan las piezas `principiante` (sin p16) y las subidas; cambian con cada ampliación del corpus |
 | `backend/scripts/describe_corpus_tracks.py` | `EXPECTED_LEFT_TRACK["pNN"]` con el índice de la pista grave; sin esa entrada el script imprime **no** en la comprobación |
 
 **No** se tocan `docs/issues/**` ni `.github_projects/**`: son el histórico de issues

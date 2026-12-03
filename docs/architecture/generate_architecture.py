@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import csv
 import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -65,12 +66,35 @@ SKIP_DIRS = {
     "out",
     "dist",
     "build",
+    # Trabajo local que nunca se versiona (ver .gitignore y la política de issues):
+    "scratchpad",
+    ".cache",
 }
 
 SKIP_SUFFIXES = {".pyc", ".pyo", ".bak", ".skill"}
 # Archivos locales que no son parte del proyecto (están en .gitignore): no se
 # documentan aunque existan en disco, porque no los recibirá nadie al clonar.
 SKIP_NAMES = {"opencode.exe", "nota.txt"}
+
+
+def tracked_paths() -> set[str] | None:
+    """Rutas que git conoce (indexadas o confirmadas). None si git falla.
+
+    El filetree documenta lo que alguien recibe al clonar: los ficheros
+    todavía sin `git add` (trabajo local en curso de otra sesión, por ejemplo)
+    no aparecen hasta que se versionan.
+    """
+    try:
+        result = subprocess.run(
+            ["git", "ls-files", "-z"],
+            cwd=ROOT,
+            capture_output=True,
+            check=True,
+            timeout=60,
+        )
+    except Exception:  # noqa: BLE001 - sin git se documenta el disco tal cual
+        return None
+    return {p for p in result.stdout.decode("utf-8", "replace").split("\0") if p}
 # Ficheros locales con secretos (.env, .env.local, .env.production…): sus
 # nombres no se documentan aunque existan en disco. La excepción es
 # .env.example, versionado y solo con placeholders.
@@ -207,6 +231,13 @@ def apply_header(path: Path, description: str, context: str, dry_run: bool) -> s
 def iter_tree_lines() -> list[str]:
     """Devuelve el filetree como lista de líneas `path/` o `path` ordenadas."""
     entries: list[str] = []
+    tracked = tracked_paths()
+    tracked_dirs: set[str] = set()
+    if tracked is not None:
+        for item in tracked:
+            parts = item.split("/")
+            for index in range(1, len(parts)):
+                tracked_dirs.add("/".join(parts[:index]))
     for path in sorted(ROOT.rglob("*")):
         try:
             rel = path.relative_to(ROOT)
@@ -215,6 +246,14 @@ def iter_tree_lines() -> list[str]:
         parts = rel.parts
         if any(p in SKIP_DIRS for p in parts):
             continue
+        # Solo se documentan ficheros que git conoce (staged o confirmados).
+        if tracked is not None:
+            posix = rel.as_posix()
+            if path.is_file():
+                if posix not in tracked:
+                    continue
+            elif posix not in tracked_dirs:
+                continue
         name = path.name
         if name in SKIP_NAMES:
             continue
@@ -347,7 +386,7 @@ def main() -> None:
     # Solo avisar de archivos fuente relevantes, no de carpetas genéricas
     relevant_missing = [m for m in missing if not m.startswith("docs/issues/")]
     if relevant_missing:
-        print("[WARN] En files.csv pero no existen en disco:")
+        print("[WARN] En files.csv pero fuera del filetree (no versionados en git o no existen):")
         for m in relevant_missing:
             print(f"  - {m}")
 

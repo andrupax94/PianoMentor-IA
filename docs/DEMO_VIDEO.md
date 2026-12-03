@@ -38,7 +38,7 @@ Leída a ~135 palabras por minuto. `[CARA]`, `[PANTALLA]` y `[OFF]` indican el p
 
 ### 0:45–1:20 · [PANTALLA: biblioteca y reproducción]
 
-> Empiezo por la biblioteca: dieciocho piezas con licencia compatible, con portada, compositor y metadatos. Elijo el Minueto de Bach y lo mando al piano. La cascada marca lo que viene y el teclado se ilumina justo cuando suena la nota, no antes: el piano y el marcador de compás avanzan con el mismo reloj.
+> Empiezo por la biblioteca: sesenta y cuatro piezas con licencia compatible, con portada, compositor y metadatos. Elijo el Minueto de Bach y lo mando al piano. La cascada marca lo que viene y el teclado se ilumina justo cuando suena la nota, no antes: el piano y el marcador de compás avanzan con el mismo reloj.
 
 ### 1:20–2:10 · [PANTALLA: práctica]
 
@@ -66,7 +66,7 @@ Leída a ~135 palabras por minuto. `[CARA]`, `[PANTALLA]` y `[OFF]` indican el p
 
 ### Cortes si se pasa de tiempo
 
-- «…con portada, compositor y metadatos» → queda «dieciocho piezas con licencia compatible».
+- «…con portada, compositor y metadatos» → queda «sesenta y cuatro piezas con licencia compatible».
 - El detalle del reloj en la biblioteca → se entiende igual sin nombrarlo; si sobra tiempo, cae la última frase.
 
 ## 3. Shot list
@@ -219,7 +219,7 @@ sincroniza.
 
 | Claim del vídeo | Evidencia |
 |---|---|
-| 18 piezas con licencia compatible | `data/midi/catalog.json` (18 entradas) |
+| 64 piezas con licencia compatible | `data/midi/catalog.json` (64 entradas) |
 | Cascada, teclado y modos | `PlaybackArea`, `Keyboard`, B-007.3/B-032.9 |
 | Piano y compás avanzan con el mismo reloj | `TransportProvider`, `useTransport`, B-032.2 |
 | El modo espera no avanza sin la tecla | `playback-engine.ts`, B-032.5 |

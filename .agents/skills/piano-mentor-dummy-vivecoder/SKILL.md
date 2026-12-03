@@ -125,7 +125,7 @@ Lo bien o mal que **de a tiempo** tocas cada nota. En el panel del mentor aparec
 ### A) Desde que eliges una pieza hasta que la ves caer
 
 ```
- 1. Library (/library): eliges una pieza del catálogo (18 piezas: 17 de Mutopia + p16, propia)
+ 1. Library (/library): eliges una pieza del catálogo (64 piezas: 63 de terceros de Mutopia y Pianovera + p16, propia)
         │   — o subes tu propio .mid (se previsualiza, NO se guarda: POST /pieces/preview)
         ▼
  2. Backend: lee el MIDI con Mido  ──►  midi.py

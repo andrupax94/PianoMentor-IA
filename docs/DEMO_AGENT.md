@@ -131,7 +131,7 @@ Con `LLM_PROVIDER=mock` (o sin `.env`) el mismo guion funciona, con respuestas d
 | `pon el minueto de Bach` | `reproducir_pieza(p01, auto_play)` | `Reproduciendo «Minuet in G major».` |
 | `abre práctica del minueto de Bach` | `abrir_practica(p01)` | `Abro la práctica de «Minuet in G major».` |
 | `abre práctica` | — | `¿Sobre qué pieza? Di el título, por ejemplo «abre práctica del minueto de Bach».` |
-| `lista las piezas` | — | `18 piezas en el catálogo: «Prelude in E minor», «Prelude in A major», «Waltz in D-flat major Minute», «Fantaisie-Impromptu», «Invention No. 1 in C major» y otras 13 más. Di «reproduce <título>» para escuchar alguna.` |
+| `lista las piezas` | — | `64 piezas en el catálogo: «Prelude in E minor», «Prelude in A major», «Waltz in D-flat major Minute», «Fantaisie-Impromptu», «Invention No. 1 in C major» y otras 59 más. Di «reproduce <título>» para escuchar alguna.` |
 | `enséñame a tocar el violín` | — | `Eso todavía no sé hacerlo. Puedo buscar piezas, reproducir, pausar, reanudar, parar y abrir una sesión de práctica.` |
 | `reproduce el bolero de Ravel` | — | `No he encontrado ninguna pieza con «bolero ravel». Prueba con otra palabra (título o compositor) o di «lista las piezas» para ver el catálogo.` |
 

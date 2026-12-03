@@ -18,6 +18,7 @@ env/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.cache/
 .coverage
 htmlcov/
 .pyre/
@@ -38,6 +39,9 @@ data/*.sqlite3
 data/midi/*
 data/uploads/*
 data/sessions/*
+data/scores/*
+# Borradores y diagnósticos locales de las sesiones de trabajo: nunca se versionan.
+backend/scratchpad/
 !data/midi/.gitkeep
 !data/uploads/.gitkeep
 !data/sessions/.gitkeep
