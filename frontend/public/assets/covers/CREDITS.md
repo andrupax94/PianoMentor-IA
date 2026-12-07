@@ -1,5 +1,5 @@
-<!-- description: Procedencia y licencia de los retratos usados como portadas del corpus. -->
-<!-- context: Activos preparados para B-027.3 (selector de piezas); todas las imagenes son de dominio publico. -->
+<!-- description: Procedencia y licencia de cada portada del catálogo. -->
+<!-- context: B-027.3; requisito de atribución de las imágenes de dominio público. -->
 
 # Creditos de las portadas del corpus
 
@@ -26,6 +26,21 @@ imagen.
 | `schumann.jpg` | Robert Schumann | Retrato litografico | Josef Kriehuber | 1839 | Public domain | https://commons.wikimedia.org/wiki/File:Robert_Schumann_1839.jpg |
 | `tchaikovsky.jpg` | Pyotr Ilyich Tchaikovsky | Retrato al oleo | Nikolai Kuznetsov | 1906 | Public domain | https://commons.wikimedia.org/wiki/File:Portr%C3%A4t_des_Komponisten_Pjotr_I._Tschaikowski_(1840-1893).jpg |
 
+## Portadas de edicion (no partituras sueltas)
+
+Solo se admiten como portada de pieza las **portadas originales de edicion**
+(cubiertas litografiadas de la partitura impresa), nunca paginas interiores de
+partitura ni manuscritos sueltos: la portada debe lucir como una portada.
+
+| Archivo | Pieza | Obra | Autor | Fecha | Licencia | Fuente (Wikimedia Commons) |
+|---|---|---|---|---|---|---|
+| `joplin_the_entertainer.jpg` | p23 - The Entertainer | The Entertainer - portada de la partitura | Scott Joplin | 1902 | Public domain | https://commons.wikimedia.org/wiki/File:Entertainer_1.jpg |
+| `maple_leaf_rag.jpg` | p24 - Maple Leaf Rag | Maple Leaf Rag - portada de la 1a edicion | Scott Joplin | 1899 | Public domain | https://commons.wikimedia.org/wiki/File:Maple_Leaf_Rag_1st_ed.jpg |
+| `joplin_peacherine_rag.jpg` | p58 - Peacherine Rag | Peacherine Rag - portada de la partitura | Scott Joplin | 1901 | Public domain | https://commons.wikimedia.org/wiki/File:PeacherineRagCover.jpg |
+| `joplin_elite_syncopations.jpg` | p59 - Elite Syncopations | Elite Syncopations - portada de la partitura | Scott Joplin | 1903 | Public domain | https://commons.wikimedia.org/wiki/File:Elite_Syncopations_1.jpg |
+| `joplin_pineapple_rag.jpg` | p60 - Pineapple Rag | Pine Apple Rag - portada de la partitura | Scott Joplin | 1908 | Public domain | https://commons.wikimedia.org/wiki/File:PineAppleRagCover08.jpg |
+| `beethoven_sonata14_title.jpg` | p11 - Sonata Op. 27 No. 2 Moonlight | Portada de la 1a edicion de la Sonata No. 14 | Ludwig van Beethoven | 1802 | Public domain | https://commons.wikimedia.org/wiki/File:Beethoven_Piano_Sonata_14_-_title_page_1802.jpg |
+
 ## Asignacion a las piezas
 
 Las 64 piezas del corpus pertenecen a 15 compositores de terceros (mas p16, la
@@ -34,11 +49,17 @@ compositor (minusculas, sin espacios):
 
 - `bach.jpg` → p01, p02, p03, p04, p36, p37
 - `mozart.jpg` → p05, p06, p07, p49, p50, p51
-- `beethoven.jpg` → p08, p09, p10, p11, p17, p18, p63
+- `beethoven.jpg` → p08, p09, p10, p17, p18, p63
+- `beethoven_sonata14_title.jpg` → p11
 - `chopin.jpg` → p12, p13, p14, p15, p28, p29, p30, p52, p53, p54, p55, p64
 - `debussy.jpg` → p19, p20
 - `satie.jpg` → p21, p22
-- `joplin.jpg` → p23, p24, p58, p59, p60, p61, p62
+- `joplin.jpg` → p61, p62
+- `joplin_the_entertainer.jpg` → p23
+- `maple_leaf_rag.jpg` → p24
+- `joplin_peacherine_rag.jpg` → p58
+- `joplin_elite_syncopations.jpg` → p59
+- `joplin_pineapple_rag.jpg` → p60
 - `schumann.jpg` → p25, p42, p43, p44, p45
 - `grieg.jpg` → p26, p27, p46
 - `brahms.jpg` → p31, p32
@@ -57,3 +78,6 @@ compositor (minusculas, sin espacios):
 - Las portadas nuevas se buscaron con el buscador multi-fuente de la skill
   `piano-mentor-add-piece` (`cover_search.py`): por defecto solo acepta
   dominio publico/CC0 y guarda la procedencia de cada imagen.
+- Una revision de 2026-12 descarto manuscritos y paginas de partitura como
+  portada (el usuario quiere que luzcan como portadas): solo quedan las
+  cubiertas de edicion de Joplin.

@@ -145,7 +145,7 @@
     },
     {
       "id": "p11",
-      "cover": "/assets/covers/beethoven.jpg",
+      "cover": "/assets/covers/beethoven_sonata14_title.jpg",
       "title": "Piano Sonata Op. 27 No. 2 Moonlight, 1st movement",
       "composer": "Ludwig van Beethoven",
       "opus": "Op. 27 No. 2",
@@ -309,7 +309,7 @@
     },
     {
       "id": "p23",
-      "cover": "/assets/covers/joplin.jpg",
+      "cover": "/assets/covers/joplin_the_entertainer.jpg",
       "title": "The Entertainer",
       "composer": "Scott Joplin",
       "file": "corpus/joplin_the_entertainer.mid",
@@ -322,7 +322,7 @@
     },
     {
       "id": "p24",
-      "cover": "/assets/covers/joplin.jpg",
+      "cover": "/assets/covers/maple_leaf_rag.jpg",
       "title": "Maple Leaf Rag",
       "composer": "Scott Joplin",
       "file": "corpus/joplin_maple_leaf_rag.mid",
@@ -796,7 +796,7 @@
     },
     {
       "id": "p58",
-      "cover": "/assets/covers/joplin.jpg",
+      "cover": "/assets/covers/joplin_peacherine_rag.jpg",
       "title": "Peacherine Rag",
       "composer": "Scott Joplin",
       "file": "corpus/joplin_peacherine_rag.mid",
@@ -809,7 +809,7 @@
     },
     {
       "id": "p59",
-      "cover": "/assets/covers/joplin.jpg",
+      "cover": "/assets/covers/joplin_elite_syncopations.jpg",
       "title": "Elite Syncopations",
       "composer": "Scott Joplin",
       "file": "corpus/joplin_elite_syncopations.mid",
@@ -822,7 +822,7 @@
     },
     {
       "id": "p60",
-      "cover": "/assets/covers/joplin.jpg",
+      "cover": "/assets/covers/joplin_pineapple_rag.jpg",
       "title": "Pineapple Rag",
       "composer": "Scott Joplin",
       "file": "corpus/joplin_pineapple_rag.mid",
