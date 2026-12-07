@@ -192,12 +192,29 @@ def apply_header(path: Path, description: str, context: str, dry_run: bool) -> s
 
     lines = text.splitlines()
     key_re = header_key_re(style)
-    # Quitar cabeceras previas dentro de las primeras líneas (evita duplicados)
+    # Quitar cabeceras previas dentro de las primeras líneas (evita duplicados).
+    # En css/html la cabecera puede ocupar VARIAS líneas (el comentario abre en
+    # `/* context: …` y cierra `*/` más abajo): la continuación hay que TRAGARSELA,
+    # porque si no queda suelta fuera del comentario nuevo de una línea y rompe
+    # la sintaxis del fichero (ocurrió con PlaybackArea.module.css y
+    # ChatSpotlight.module.css: «Parsing CSS source code failed» en el build).
     kept: list[str] = []
     removed = 0
+    # Token de cierre del comentario según estilo: `*/` en CSS, `-->` en HTML.
+    # (Con el cierre mal puesto, el consumido se comía el cuerpo entero del
+    # fichero: ocurrió con 34 .md/.svg el 2026-12-07.)
+    close_token = "*/" if style == "css" else "-->"
+    consuming_block = False
     for i, line in enumerate(lines):
+        if consuming_block:
+            if close_token in line:
+                consuming_block = False
+                removed += 1  # la línea del cierre también era cabecera
+            continue
         if i < SCAN_LINES and key_re.match(line):
             removed += 1
+            if style in ("css", "html") and close_token not in line:
+                consuming_block = True
             continue
         kept.append(line)
 
@@ -207,6 +224,11 @@ def apply_header(path: Path, description: str, context: str, dry_run: bool) -> s
         kept.pop(0)
     insert_at = 0
     if kept and kept[0].startswith("#!"):
+        insert_at = 1
+    elif kept and kept[0].startswith("<?xml"):
+        # SVG/XML con declaración: debe seguir siendo el primer byte del
+        # documento (un comentario antes la invalida y el icono se rompe),
+        # así que la cabecera va justo después de ella.
         insert_at = 1
     elif kept and kept[0].strip() == "---":
         # Frontmatter YAML (SKILL.md): la cabecera va después del bloque ---...---

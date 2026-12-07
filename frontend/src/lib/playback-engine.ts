@@ -1,5 +1,5 @@
-// description: Motor de transporte sin framework (play/pausa/stop/seek) con reloj y voz inyectados; con `audible` (B-012.7) la cascada sigue midiendo la pieza entera pero el audio sale solo de una parte (la mano de la IA). En modo espera el gate congela cuando la posición LLEGA a su tiempo (no en horizonte), el audio no se programa más allá del gate y las notas de su instante suenan al reanudar (B-032.5/B-032.8).
-// context: B-006.2/B-012.7/B-032.5/B-032.8; testeable con tiempo falso. usePlayback lo viste con React+WebAudio. La reprogramación tras silence() parte de scheduledUpto, que nace antes del t=0 para que la primera nota entre en la ventana.
+// description: Motor de transporte sin framework (play/pausa/stop/seek) con reloj y voz inyectados; con audible (B-012.7) la cascada sigue midiendo la pieza entera pero el audio sale solo de una parte (la mano de la IA). En modo espera el gate congela cuando la posición LLEGA a su tiempo (no en horizonte), el audio no se programa más allá del gate y las notas de su instante suenan al reanudar (B-032.5/B-032.8). El snapshot expone desde B-033.2 también `upcomingGate` — el primer gate sin tocar a la posición en curso, incluso con los gates apagados — para que el robot de depuración pueda conducirse en flujo (sin espera, no hay currentGate). Ajuste 2026-11-07: markGatePlayed(time_s) marca como tocado el gate satisfecho por anticipación y el transporte lo cruza sonando, sin congelar. Segundo ajuste del día (petición del usuario): margen al empezar SIEMPRE — el preroll ya no depende de los gates: play() desde el 0 cuenta atrás (objetivo = valor explícito de setPreroll o un compás/2 s por defecto, menos la demora que la pieza ya trae en su silencio inicial) así el Stop→play y el relanzamiento del robot también muestran las barras cayendo; reanudar de mitad de pieza no cuenta atrás.
+// context: B-006.2/B-012.7/B-032.5/B-032.8/B-033.2/B-037.4; testeable con tiempo falso. usePlayback lo viste con React+WebAudio. La reprogramación tras silence() parte de scheduledUpto, que nace antes del t=0 para que la primera nota entre en la ventana de eventos (from, upto]. B-038: el arranque es estándar en los tres casos (desde el inicio con RECORTE del silencio propio — s0 = max(0, primeraNota − START_LEAD); desde un seek parado con lead de aire; reanudar tras pausa sin cuenta atrás POR DEFECTO — play(true) la pide), con prerollStartPos_s como posición de aterrizaje de la cuenta (display de s0−preroll a s0). B-037.4 (bug del usuario, 2026-12-07): en el arranque SEEKADO —y en la reanudación de pausa con cuenta (play(true)) a posición > 0— el display NO retrocede durante la cuenta (viajar de T−lead a T mostraba caer en silencio las barras del tramo saltado): se queda congelado en el punto y la música arranca ahí sin salto; la cuenta desde el PRINCIPIO conserva su viaje. setPreroll(null) retira el override y devuelve el estándar (la política por sesión vive en usePlayback: el aire y el contador 3-2-1 son exclusivos de la práctica con sesión).
 
 import {
   buildSchedule,
@@ -49,6 +49,12 @@ export interface PlaybackSnapshot {
   upcomingGate: Gate | null;
   /** Tiempo restante de preroll en segundos; null fuera del preroll (B-032.5). */
   prerollRemaining_s: number | null;
+  /**
+   * Cuenta atrás de un arranque SEEKADO (B-037.4): el display espera congelado
+   * en el punto (sin retroceder al tramo saltado). Es la que pinta la cuenta
+   * 3-2-1 en la cascada; la del arranque desde el principio viaja y no la lleva.
+   */
+  prerollSeeked: boolean;
   /** Instante de reloj en que entró en waiting; null si no espera (B-032.5). */
   waitingSince_wall_s: number | null;
 }
@@ -75,6 +81,7 @@ const INITIAL_SNAPSHOT: PlaybackSnapshot = {
   currentGate: null,
   upcomingGate: null,
   prerollRemaining_s: null,
+  prerollSeeked: false,
   waitingSince_wall_s: null,
 };
 
@@ -165,6 +172,15 @@ export class PlaybackEngine {
    */
   private prerollStartPos_s = 0;
   /**
+   * B-037.4 (bug del usuario, 2026-12-07): cuenta atrás de un arranque SEEKADO
+   * (stop → adelantar → play). El display NO retrocede: viajar de T−lead a T
+   * mostraba caer en silencio las barras del tramo saltado (notas previas al
+   * punto que ya no suenan). El aire se queda en el punto y la música arranca
+   * ahí. El arranque desde el PRINCIPIO conserva su cuenta viajera (la
+   * petición del usuario es solo quitar el retroceso del adelanto).
+   */
+  private prerollSeeked = false;
+  /**
    * B-032.6: inicios de compás de la pieza en segundos de partitura sin
    * escalar, para que los gates reporten el compás al backend (las reglas de
    * strikes cuentan por compás).
@@ -235,6 +251,7 @@ export class PlaybackEngine {
     // (from, upto], y con from=0 quedaba fuera la nota que empieza en el
     // segundo 0 (el primer MI del Prelude en A nunca sonaba).
     this.scheduledUpto_s = -CHORD_TOLERANCE_S;
+    this.prerollSeeked = false;
     this.currentGate = null;
     this.waitingSince_wall_s = null;
     this.waitingOvershoot_s = 0;
@@ -246,7 +263,7 @@ export class PlaybackEngine {
     this.prerollElapsed_s = 0;
   }
 
-  play(): void {
+  play(countdownOnResume = false): void {
     if (this.status === "playing" || this.status === "preroll" || this.status === "waiting" || this.notes.length === 0) return;
     if (this.position_s >= this.duration_s) {
       this.position_s = 0;
@@ -256,7 +273,10 @@ export class PlaybackEngine {
 
     // B-038: estándar de arranque (petición del usuario, 2026-12-03): SIEMPRE
     // `lead` segundos de aire antes de lo que va a sonar, en todos los ámbitos.
-    // - Reanudar tras pausa: sin cuenta atrás (el estándar es de ARRANQUE).
+    // - Reanudar tras pausa: sin cuenta atrás por defecto; `countdownOnResume`
+    //   (B-037.4, 2026-12-07, EN SESIÓN) la pide también al volver de pausa:
+    //   la pausa se trata como un arranque en el punto pausado (congelado si
+    //   es > 0, viajero si 0 — mismo trato que un seek a ese punto).
     // - Desde el inicio (carga/stop/fin de pieza): el silencio propio del MIDI
     //   se RECORTA (una primera nota a 5 s arranca la posición en 5 − lead) y
     //   la primera nota suena exactamente `lead` después del play.
@@ -265,7 +285,7 @@ export class PlaybackEngine {
     // La fórmula heredada (target = compás o 2 s, restando la demora propia)
     // daba márgenes distintos por pieza y modo. setPreroll sigue como override
     // explícito (el harness de tests lo usa).
-    if (this.status === "paused") {
+    if (this.status === "paused" && !countdownOnResume) {
       this.status = "playing";
       this.anchorWall_s = this.clock.now();
       this.anchorPos_s = this.position_s;
@@ -279,6 +299,9 @@ export class PlaybackEngine {
     }
     const lead = this.prerollExplicit ? this.preroll_s : START_LEAD_S;
     const firstNote = this.firstNoteScaled_s();
+    // ¿arranque seekado? (posición > 0 al pulsar play): la cuenta atrás se
+    // queda EN el punto; desde el principio la cuenta viaja como siempre
+    this.prerollSeeked = this.position_s > 0;
     let startAt = this.position_s;
     let preroll = lead;
     if (this.position_s === 0) {
@@ -336,6 +359,7 @@ export class PlaybackEngine {
     // Antes del inicio: ver load() — el t=0 debe poder programarse al volver.
     this.scheduledUpto_s = -CHORD_TOLERANCE_S;
     this.prerollElapsed_s = 0;
+    this.prerollSeeked = false;
     this.currentGate = null;
     this.waitingSince_wall_s = null;
     this.waitingOvershoot_s = 0;
@@ -399,8 +423,15 @@ export class PlaybackEngine {
     }
   }
 
-  /** Duración de la cuenta atrás antes del primer gate (B-032.5). */
-  setPreroll(seconds: number): void {
+  /**
+   * Duración de la cuenta atrás antes del primer gate (B-032.5). Con `null`
+   * se retira el override y vuelve a mandar el estándar B-038 (START_LEAD_S).
+   */
+  setPreroll(seconds: number | null): void {
+    if (seconds === null) {
+      this.prerollExplicit = false;
+      return;
+    }
     this.preroll_s = Math.max(0, seconds);
     this.prerollExplicit = true;
   }
@@ -536,6 +567,7 @@ export class PlaybackEngine {
       currentGate: this.currentGate,
       upcomingGate,
       prerollRemaining_s: this.status === "preroll" ? this.preroll_s - this.prerollElapsed_s : null,
+      prerollSeeked: this.status === "preroll" && this.prerollSeeked,
       waitingSince_wall_s: this.waitingSince_wall_s,
     };
     if (this.status === "playing") {
@@ -550,6 +582,11 @@ export class PlaybackEngine {
    */
   displayPosition_s(): number {
     if (this.status === "preroll") {
+      // Arranque seekado: el display se queda en el punto durante el aire
+      // (sin retroceder al tramo saltado — bug B-037.4). Desde el principio
+      // sigue viajando: posición negativa, aguja en el borde y las primeras
+      // barras acercándose antes de la primera tecla (B-032.5).
+      if (this.prerollSeeked) return this.prerollStartPos_s;
       return this.prerollStartPos_s - (this.preroll_s - this.prerollElapsed_s);
     }
     // B-032.8: en espera la cascada rebota — sobrepasa la línea, rebobina

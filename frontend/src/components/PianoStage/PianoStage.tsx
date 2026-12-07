@@ -1,6 +1,7 @@
+// description: Estanque del escenario: compone NoteFallGrid (la cascada con el schedule de la pieza entera como referencia de estudio) y Keyboard (la verdad del sonido, que desde B-032.9 compone su schedule de sombras audible por modo). B-037.4: pasa a la cascada la cuenta atrás del arranque seekado (countdown_s = prerollRemaining_s solo en preroll de un adelanto; la del inicio viaja y no la lleva).
+// context: El schedule se reconstruye al cambiar de pieza o de factor; la cascada y el teclado beben de fuentes distintas a propósito desde B-032.9: la primera pinta la pieza entera, el segundo el audible del modo.
+
 "use client";
-// description: Contenedor del piano completo (cuadrícula + teclado), con la mano de la IA del acompañamiento teñida en la cascada (B-012.7) y la mano que no se practica atenuada (B-032.4).
-// context: B-007.3; es una vista del transporte que nace en PlaybackArea: sus dos
 // hijos son hermanos y por eso comparten posición y schedule por props.
 
 import { useMemo } from "react";
@@ -32,6 +33,9 @@ export function PianoStage({
         getPosition={player.getDisplayPosition}
         agentHand={agentHand}
         dimmedHand={dimmedHand}
+        // B-037.4: cuenta atrás 3-2-1 SOLO del arranque seekado (la pantalla
+        // espera quieta); la del inicio viaja por su región vacía y no la lleva.
+        countdown_s={player.status === "preroll" && player.prerollSeeked ? player.prerollRemaining_s : null}
       />
       {/* B-032.9: el teclado compone su schedule de sombras según el modo (el
           audible que suena de verdad), no el de la pieza entera de la cascada. */}

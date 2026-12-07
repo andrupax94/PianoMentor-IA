@@ -1,5 +1,5 @@
-// description: Cargador de Verovio (B-037.2): módulo WASM + toolkit como singleton con carga dinámica, y render de una tirada continua.
-// context: El paquete npm `verovio` 6.x separa el toolkit (`verovio/esm`) del módulo Emscripten (`verovio/wasm`, wasm embebido): ambos entran por `import()` dinámico para no pagar el bundle ni el WASM hasta que el usuario abre la franja, y nunca en SSR (el componente es client-only). El toolkit se crea una vez por visita y se reutiliza al cerrar y abrir la franja: recrear el módulo WASM es caro y el destructor solo tiene sentido al apagar la app.
+// description: Cargador de Verovio (B-037.2/B-037.3): singleton de la visita que importa dinamicamente verovio/wasm y verovio/esm, crea el toolkit una vez y renderiza el MusicXML a un SVG de tirada continua con stripOptions (breaks none, header/footer none, adjustPageHeight, STRIP_SCALE 48 = zoom 1.2x pedido por el usuario y margenes de pagina a 0 para que el grabado llene la franja sin blanco sobrante). Tras cargar construye el timemap (renderToMIDI) y expone notesStartingBetween(ms): los xml:id de las notas que EMPIEZAN en la ventana, para el resaltado en oro de B-037.3; y notePitchFor(xmlId) de B-037.4: el pitch MIDI de una nota pulsada en la partitura (getMIDIValuesForElement, exige el renderToMIDI previo) para dispararla en el teclado.
+// context: B-037.2/B-037.3/B-037.4; los dos import() son dinamicos para no pagar bundle ni WASM hasta abrir la franja y nunca en SSR. El toolkit no se destruye al cerrar la franja: recrear el modulo WASM es caro y se reutiliza al reabrir. El timemap comparte reloj con el motor porque score_xml exporta los cambios de tempo (B-037.3). Dependencia verovio@6.x (LGPL-3.0, avisada en THIRD_PARTY_NOTICES).
 
 // Los tipos viven en exports distintos del runtime: el módulo en el paquete
 // principal y el toolkit en `verovio/esm` (los dos son solo tipos, sin runtime).
@@ -10,11 +10,14 @@ import { idsStartingBetween } from "./score-highlight";
 
 let toolkitPromise: Promise<VerovioToolkit> | null = null;
 
-/** Escala del grabado (Verovio, %): 40 deja el pentagrama legible en una franja de ~200 px. */
-export const STRIP_SCALE = 40;
+/** Escala del grabado (Verovio, %): 48 = zoom 1.2× sobre el 40 original (petición
+ *  del usuario, B-037.4) para que los pentagramas llenen la franja. */
+export const STRIP_SCALE = 48;
 
 /** Opciones de la tirada continua: sin saltos de sistema, sin cabecera ni pie,
- *  sin márgenes laterales (el relleno de pautas conecta con el grabado). */
+ *  sin márgenes laterales (el relleno de pautas conecta con el grabado) y sin
+ *  márgenes verticales: el blanco que sobraba arriba y abajo era la página de
+ *  Verovio; con adjustPageHeight el SVG abraza al grabado (B-037.4). */
 export function stripOptions(scale: number) {
   return {
     breaks: "none" as const, // una sola tirada horizontal (la aguja la recorre)
@@ -24,6 +27,8 @@ export function stripOptions(scale: number) {
     footer: "none" as const, // sin pie de atribución en la franja
     pageMarginLeft: 0, // sin margen interno: el relleno pega con la partitura
     pageMarginRight: 0,
+    pageMarginTop: 0,
+    pageMarginBottom: 0,
     scale,
   };
 }
@@ -38,8 +43,12 @@ async function createToolkit(): Promise<VerovioToolkit> {
   const verovioModule: VerovioModule = await createVerovioModule();
   const toolkit = new VerovioToolkit(verovioModule);
   toolkit.setOptions(stripOptions(STRIP_SCALE));
+  toolkitInstance = toolkit;
   return toolkit;
 }
+
+/** El toolkit vivo de la visita (null hasta el primer render). */
+let toolkitInstance: VerovioToolkit | null = null;
 
 /** Toolkit compartido de la visita; crea el WASM solo la primera vez. */
 export function getStripToolkit(): Promise<VerovioToolkit> {
@@ -84,4 +93,21 @@ export function notesStartingBetween(fromMs: number, toMs: number): string[] {
   const entries = timemapEntries;
   if (entries === null || !Number.isFinite(fromMs) || !Number.isFinite(toMs)) return [];
   return idsStartingBetween(entries, fromMs, toMs);
+}
+
+/**
+ * Pitch MIDI de la nota con ese xml:id, para la audición al PULSAR una nota
+ * de la partitura (B-037.4: un clic en una nota la dispara en el teclado).
+ * Requiere un render previo (`renderToMIDI`, que `renderStripSvg` ya hace);
+ * sin toolkit o sin valores devuelve null.
+ */
+export function notePitchFor(xmlId: string): number | null {
+  const toolkit = toolkitInstance;
+  if (toolkit === null || xmlId === "") return null;
+  try {
+    const values = toolkit.getMIDIValuesForElement(xmlId);
+    return Number.isFinite(values?.pitch) ? values.pitch : null;
+  } catch {
+    return null;
+  }
 }

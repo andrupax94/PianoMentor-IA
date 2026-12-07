@@ -5,55 +5,6 @@ description: Mantenimiento de la arquitectura de PianoMentor AI. Usar al documen
 <!-- description: Skill de arquitectura: regenerar ARCHITECTURE.md desde base + CSV + filetree. -->
 <!-- context: Cargar al documentar archivos o estructura; ejecuta el script. -->
 
-# PianoMentor Architecture
-
-## Objetivo
-
-Mantener `ARCHITECTURE.md` sincronizado con el código real sin reescribirlo a mano y dar a cualquier agente el contexto de cada archivo en un solo CSV.
-
-## Fuentes de verdad
-
-- `docs/architecture/architecture_base.md`: contenido manual (principios, capas, contratos, evolución). **Sí se edita.**
-- `docs/architecture/files.csv`: contexto por archivo (`path,description,context`). **Sí se edita.**
-- `docs/architecture/generate_architecture.py`: script generador. Solo se toca si cambia el formato.
-- `ARCHITECTURE.md`: salida generada en la raíz (base + Anexo A filetree + Anexo B tabla CSV). **No editar a mano.**
-
-## Mapa de documentación
-
-- Raíz: `README.md`, `PLAN.md`, `GLOSSARY.md`, `AGENTS.md` y `ARCHITECTURE.md` (generado).
-- `docs/architecture/`: fuentes de `ARCHITECTURE.md` (base, CSV y generador).
-- `docs/decisions/`: un ADR por decisión de arquitectura.
-- `docs/issues/`: especificación versionada de cada Issue y Sub-issue.
-- `docs/design/`: referencias visuales de la interfaz.
-- `docs/`: guías operativas (`GETTING_STARTED.md`, `TROUBLESHOOTING.md`, `DEMO_AGENT.md`).
-
-Todo lo narrativo vive bajo `docs/`; la raíz solo conserva los documentos que se leen primero.
-
-## Decisiones de arquitectura (ADR)
-
-- Formato: `docs/decisions/000N-titulo-corto.md` con estado, fecha, contexto, opciones consideradas, decisión y consecuencias.
-- Un ADR **aceptado no se edita**: si la decisión cambia, se crea el número siguiente y el anterior se marca como `sustituida por 000N`.
-- Si un cambio altera capas, contratos, persistencia o el papel del LLM, se escribe o sustituye el ADR **antes** de tocar código.
-- ADR vigentes: `0001` monorepo, `0002` motor determinista, `0003` interfaz web, `0004` acciones estructuradas, `0005` SQLite + sqlite-vec.
-- Los ADR son archivos como cualquier otro: fila en `files.csv` y regeneración.
-
-## Flujo obligatorio
-
-1. Leer `docs/architecture/files.csv` para localizar el contexto de cada archivo.
-2. Si el cambio es arquitectónico, escribir o sustituir el ADR en `docs/decisions/` y editar `docs/architecture/architecture_base.md`, nunca `ARCHITECTURE.md`.
-3. Si se crea, mueve o elimina un archivo relevante, añadir/actualizar su fila en `docs/architecture/files.csv` (`path,description,context` en una línea, sin saltos).
-4. Regenerar (el script localiza la raíz del repo por `.git`; vale desde cualquier carpeta):
-
-```powershell
-python docs/architecture/generate_architecture.py
-```
-
-5. Revisar el diff de `ARCHITECTURE.md` (Anexo A y Anexo B) antes de commitear.
-
-## Escritura de cabeceras en archivos (`--write`)
-
-El CSV es la fuente de verdad; con `--write` el script propaga `description` y `context` como comentario de cabecera en cada archivo (estilo según extensión: `#` en Python/Dockerfile/YAML, `//` en TS/JS, `<!-- -->` en Markdown tras el frontmatter, `/* */` en CSS). Reemplaza la cabecera anterior sin duplicar.
-
 ```powershell
 python docs/architecture/generate_architecture.py --write --dry-run  # previsualizar
 python docs/architecture/generate_architecture.py --write            # aplicar + regenerar
@@ -62,6 +13,13 @@ python docs/architecture/generate_architecture.py --write            # aplicar +
 Omitidos automáticamente: `*.json` (rompería contratos), `.gitkeep`, `LICENSE`, `files.csv`, `ARCHITECTURE.md` (generado) y rutas inexistentes. Tras aplicar, ejecutar los tests del área tocada y revisar el diff (debe ser +2 líneas de cabecera por archivo).
 
 > **Deriva conocida (2026-10-23):** `--write --dry-run` marca ~184 ficheros porque las descripciones del CSV evolucionaron sin re-propagarse. No lanzar `--write` global dentro de un cambio funcional: hacerlo en un commit propio, con el árbol limpio, y comprobar que el diff solo toca cabeceras.
+
+> **Lección dura (2026-12-07, cabeceras multilínea):** `--write` sustituye SOLO las líneas que matchean `description:`/`context:`; si la cabecera original era multilínea (comentario `/* … */` de CSS que continúa en las líneas siguientes), las líneas de continuación quedaban **sueltas fuera del comentario nuevo** y el build moría con `Parsing CSS source code failed` (ocurrió en `PlaybackArea.module.css`, `NoteFallGrid.module.css`, `ChatSpotlight.module.css` — este último sin git de donde recuperar). El script HOY traga la continuación hasta el `*/` (fix en `apply_header`), pero queda la disciplina:
+>
+> 1. Antes de `--write` global: `--write --dry-run` y mirar SIEMPRE el diff de los ficheros con `git diff` antes de aceptarlo; cualquier línea colgada que empiece por texto suelto = cabecera multilínea mal tragada.
+> 2. Nunca lanzar `--write` global con ficheros SIN TRACKER en el árbol (p. ej. la vertical de otro chat): si rompe su cabecera no hay `git checkout` que los recupere. Excluirlos a mano o esperar al commit del otro chat.
+> 3. Tras `--write`: `npm run build` (o `python -m compileall`) SIEMPRE, porque la rotura solo se detecta al compilar.
+> 4. En CSS Modules: las clases del selector de cabecera no aplican (es comentario), pero el resto del selector de REGLAS con `:global()` debe llevar DENTRO de `:global()` todo lo que nombra clases del DOM ajeno (Verovio), o CSS Modules las renombra y la regla nunca matchea (ocurrió con `g.chord:has(g.note:hover) g.note`).
 
 ## Reglas del script
 

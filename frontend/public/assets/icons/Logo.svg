@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- description: Logo en SVG servido desde public/. -->
+<!-- context: B-006.4; hoy no lo referencia ningún componente del front. -->
+
 <svg id="Capa_2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45.74 32">
   <defs>
     <style>

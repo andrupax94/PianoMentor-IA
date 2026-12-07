@@ -1,7 +1,7 @@
-// description: Hook React del transporte (B-006.2): snapshot, notas, rejilla de compases (measures), acciones, audición y getPosition; load acepta `audible` para el acompañamiento (B-012.7). B-033.5: al montar el motor publica el tap del limitador para la grabación rec del modo depuración.
-// context: B-006.2/B-007.5/B-012.7; la lógica testeable vive en playback-engine.ts, aquí solo el cableado: cadena master → limitador → destino y el sampler de muestras con su voz de reserva. `audible` deja el audio en la mano de la IA sin borrar la pieza de la cascada (B-012.7).
+// description: Hook React del transporte (B-006.2): snapshot, notas, rejilla de compases (measures), acciones, audición y getPosition; load acepta `audible` para el acompañamiento (B-012.7). B-033.5: al montar el motor publica el tap del limitador para la grabación rec del modo depuración. B-037.4: el aire de arranque (preroll) es EXCLUSIVO de la práctica con sesión abierta — en escucha libre el play suena de inmediato.
+// context: B-006.2/B-007.5/B-012.7/B-037.4; la lógica testeable vive en playback-engine.ts, aquí solo el cableado: cadena master → limitador → destino y el sampler de muestras con su voz de reserva. `audible` deja el audio en la mano de la IA sin borrar la pieza de la cascada (B-012.7). La política de preroll se aplica al crear el motor y al entrar/salir de sesión (setPreroll(null) devuelve el estándar B-038; setPreroll(0) en escucha libre), sin carreras porque se lee la sesión a la hora de aplicar. B-037.4: en sesión, el play desde pausa pide play(true) — vuelve de pausa o detención SIEMPRE con aire y cuenta (el contador 3-2-1 congelado a posición > 0, viajero desde el inicio).
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import {
   INITIAL_SNAPSHOT,
@@ -13,6 +13,7 @@ import type { PieceMeasures, PlayableNote } from "./api-client";
 import { createPianoSampler, type PianoSampler } from "./piano-samples";
 import { createPolySynth } from "./synth";
 import { publishAudioTap } from "./practice-recorder";
+import { getSessionSnapshot, subscribeSession } from "./session-store";
 
 /** Voz del motor sobre el sampler compartido (reutilizado en audición). */
 function createEngineVoice(sampler: PianoSampler): NoteVoice {
@@ -68,6 +69,21 @@ export function usePlayback(tickMs = 25) {
    * efecto de carga del piano a volver a ejecutarse contra el motor vigente.
    */
   const [engineEpoch, setEngineEpoch] = useState(1);
+
+  // Sesión de práctica abierta (B-037.4): gobierna la política de preroll.
+  const session = useSyncExternalStore(subscribeSession, getSessionSnapshot, getSessionSnapshot);
+  const inSession = session.sessionId !== null;
+
+  /** El aire de arranque es de la PRÁCTICA: con sesión manda el estándar B-038; en escucha libre el play suena de inmediato. Se lee la sesión a la hora de aplicar (sin carreras). */
+  const applyPrerollPolicyRef = useRef<() => void>(() => {});
+  applyPrerollPolicyRef.current = () => {
+    engineRef.current?.setPreroll(inSession ? null : 0);
+  };
+
+  // La política se re-aplica al entrar/salir de sesión y al nacer un motor.
+  useEffect(() => {
+    applyPrerollPolicyRef.current();
+  }, [inSession, engineEpoch]);
 
   const sync = useCallback(() => {
     if (engineRef.current) setSnapshot(engineRef.current.snapshot());
@@ -127,6 +143,10 @@ export function usePlayback(tickMs = 25) {
         { now: () => ctx.currentTime },
         createEngineVoice(sampler),
       );
+      // B-037.4: política de preroll en la CREACIÓN (la primera jugada no pasa
+      // por el efecto): con sesión de práctica abierta manda el estándar B-038;
+      // en escucha libre el play es inmediato.
+      applyPrerollPolicyRef.current();
       // Motor nuevo: se notifica a los consumidores para que la partitura se
       // cargue aquí también (los consumers del contexto se re-renderizan).
       setEngineEpoch((epoch) => epoch + 1);
@@ -236,7 +256,10 @@ export function usePlayback(tickMs = 25) {
     if (ctxRef.current && ctxRef.current.state === "suspended") {
       await ctxRef.current.resume();
     }
-    engine.play();
+    // B-037.4: EN SESIÓN, volver de una pausa también lleva su aire y su
+    // cuenta (la pausa se trata como arranque en el punto pausado); fuera de
+    // sesión, inmediato. La sesión se lee a la hora de reproducir (sin carreras).
+    engine.play(getSessionSnapshot().sessionId !== null);
     sync();
   }, [ensureEngine, sync]);
 

@@ -1,5 +1,5 @@
-// description: Props de la franja de partitura (B-037.2).
-// context: Misma forma que PianoStage.types: el transporte viaja por props desde PlaybackArea, porque la aguja y la cascada son hermanos del mismo reloj.
+// description: Props de ScoreStrip: solo el transporte (player: PlaybackHandle), la misma forma que PianoStage.types, porque la aguja y la cascada son hermanos del mismo reloj.
+// context: B-037.2; el trío .tsx/.module.css/.types.ts de la casa.
 
 import type { PlaybackHandle } from "../../lib/usePlayback";
 

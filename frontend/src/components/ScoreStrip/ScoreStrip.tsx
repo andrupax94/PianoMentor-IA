@@ -1,28 +1,55 @@
-"use client";
-// description: Franja de partitura grabada (B-037.2): pentagrama de Verovio que fluye de derecha a izquierda bajo una aguja fija al centro, sincronizado con el transporte (mismo reloj que la cascada). Sin barra de título: el toggle vive en un botón flotante (colapsada, esquina inferior derecha de la cascada) y en la esquina superior derecha de la propia franja (desplegada); al desplegarse (o en tablet) activa el modo inmersivo del layout.
-// context: Vive en PlaybackArea bajo PianoStage y consume GET /pieces/{id}/score (B-037.1) con caché en memoria. La aguja es presentación pura: deriva x de la posición del transporte con la rejilla del motor (musicalPosition + scoreXAt, la misma conversión de measures.ts) y no toca el motor. El SVG de Verovio entra por innerHTML: es contenido generado por NUESTRO backend a partir de los MIDIs validados, nunca de una fuente externa. La lógica situable vive en src/lib (score-scroll, score-xml, verovio-loader); aquí solo queda el DOM y los efectos.
+// description: Franja de partitura grabada (B-037.2): pentagrama de Verovio que fluye bajo una aguja, colapsable tipo Flowkey, montada en PlaybackArea bajo PianoStage. B-037.4: la partitura es INTERACTIVA — doble clic situa el motor en el punto pulsado (el dibujo viaja con easing exponencial de constante FOLLOW_TAU_MS y el motor hace seek via player.seek(t/factor)), un clic sobre una nota (o sobre un ACORDE entero: las g.note de su g.chord) la dispara por el puerto note-input (emitNoteOn/off source screen: TransportProvider la suena y Keyboard hunde la tecla, como el teclado del PC) y el arrastre hace scrub visual (scrubX = x inicial − dx, saturada a la partitura) cuyo cambio del motor se aplica SOLO al soltar; todo gesto se ignora mientras el dibujo no haya asentido en la posicion del motor (lockedRef, liberado al converger el easing) y en estados preroll/waiting (seekAllowed exportado y testeado: en preroll el seek se perderia, en waiting hay un gate). El oro de las notas sigue a la x PINTADA durante la interaccion (timeAtX).
+// context: Vista de estudio del mismo reloj (B-032.2). La interaccion usa Pointer Events con captura (try/catch para eventos sinteticos) y touch-action pan-y en CSS; las notas bajo el puntero se leen en el POINTERDOWN (con captura activa el pointerup apunta al viewport, no a la nota) y los extremos los satura timeAtX (ni antes del inicio ni despues del fin). Las notas pulsadas nunca quedan colgadas (pluckRef apaga el pluck anterior antes de re-disparar). Sin barra de titulo: toggle flotante anclado con ResizeObserver y toggle en la esquina de la franja; html[data-immersive] al desplegarse o en tablet. Exporta stripTarget, stripErrorMessage y seekAllowed.
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+"use client";
+
+import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 
 import { ApiError } from "../../lib/api-client";
+import { emitNoteOff, emitNoteOn } from "../../lib/note-input";
 import { DEMO_PIECE_ID, getPianoPiece, subscribePianoPiece } from "../../lib/piece-store";
 import type { PianoPiece } from "../../lib/piece-store";
 import { musicalPosition } from "../../lib/playback-schedule";
+import { AUDITION_VELOCITY } from "../../lib/pc-keyboard";
 import { diffSounding } from "../../lib/score-highlight";
 import type { MeasureBox } from "../../lib/score-scroll";
-import { needleXAt, scoreXAt, scrollTranslate } from "../../lib/score-scroll";
+import { needleXAt, scoreXAt, scrollTranslate, timeAtX } from "../../lib/score-scroll";
 import {
   getScoreStripSnapshot,
   setScoreStripExpanded,
   subscribeScoreStrip,
 } from "../../lib/score-strip-store";
 import { getScoreXml, isScoreUnsupported } from "../../lib/score-xml";
-import { notesStartingBetween, renderStripSvg } from "../../lib/verovio-loader";
+import { notePitchFor, notesStartingBetween, renderStripSvg } from "../../lib/verovio-loader";
 import styles from "./ScoreStrip.module.css";
 import type { ScoreStripProps } from "./ScoreStrip.types";
 
 /** Franja a partir de esta anchura de viewport: el modo inmersivo es suyo (petición del usuario, B-037). */
 const TABLET_MAX_WIDTH_PX = 900;
+
+/** Umbral (px) que separa un clic de un arrastre (B-037.4). */
+const DRAG_THRESHOLD_PX = 6;
+
+/** Constante temporal (ms) del easing con que el dibujo alcanza la posición del motor tras un clic/drop. */
+const FOLLOW_TAU_MS = 110;
+
+/** Convergencia del easing (px): por debajo, el motor manda directo y se desbloquea (B-037.4). */
+const FOLLOW_EPS_PX = 0.5;
+
+/** Delta mínimo (s) para que un clic/drop cuente como cambio de posición (anti-no-op). */
+const SEEK_MIN_DELTA_S = 0.05;
+
+/** Cuánto suena una nota pulsada en la partitura (audición, ms). */
+const NOTE_PLUCK_MS = 350;
+
+/**
+ * Estados del motor que admiten situar la partitura (B-037.4). En `preroll`
+ * un seek se perdería (el anclaje del final de la cuenta restaura la posición
+ * de partida) y en `waiting` el alumno está clavado en un gate: bloqueado.
+ */
+export function seekAllowed(status: string): boolean {
+  return status === "stopped" || status === "paused" || status === "playing";
+}
 
 /** La subida a mano es efímera: sin fila en el backend, no hay MusicXML que pedir. */
 const UPLOAD_MESSAGE = "La partitura grabada solo está disponible para las piezas del catálogo.";
@@ -77,6 +104,7 @@ export function ScoreStrip({ player }: ScoreStripProps) {
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const needleRef = useRef<HTMLDivElement | null>(null);
   const floatRef = useRef<HTMLButtonElement | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
   const boxesRef = useRef<MeasureBox[]>([]);
   const totalWidthRef = useRef(0);
   const startsRef = useRef<readonly number[]>([]);
@@ -85,6 +113,30 @@ export function ScoreStrip({ player }: ScoreStripProps) {
   const highlightBucketRef = useRef(-1);
   startsRef.current = player.measures?.starts_s ?? [];
   endRef.current = player.measures?.end_s;
+
+  // Interacción con la partitura (B-037.4). El rAF guarda la última x pintada
+  // (lastXRef); el arrastre vive en dragRef (scrubX = x bajo la aguja); el
+  // easing hacia el motor en followRef; y lockedRef cierra la puerta a nuevos
+  // gestos hasta que el dibujo asienta en la posición del motor.
+  const lastXRef = useRef<number | null>(null);
+  const followRef = useRef<{ x: number; at: number } | null>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startScoreX: number;
+    moved: boolean;
+    scrubX: number;
+    /** Notas bajo el puntero AL BAJAR (el acorde entero si es un conjunto):
+     * la captura del puntero hace que el `pointerup` apunte al viewport. */
+    downNotes: string[];
+  } | null>(null);
+  const lockedRef = useRef(false);
+  const [grabbing, setGrabbing] = useState(false);
+  // Audición de notas pulsadas (B-037.4): qué teclas están pujadas ahora
+  // mismo y su timeout de apagado, para que un clic rápido nunca deje nota
+  // colgada. Va por el puerto note-input (no directo al sampler): así el
+  // golpe SONA y además HUNDE la tecla en el teclado del escenario.
+  const pluckRef = useRef<{ pitches: number[]; timeout: number } | null>(null);
 
   // 1) MusicXML + render de Verovio: solo con la franja abierta (lazy en dos
   //    niveles) y con cancelación si la pieza o el estado cambian mientras.
@@ -125,6 +177,12 @@ export function ScoreStrip({ player }: ScoreStripProps) {
   //    B-037.2 modelo Flowkey: SIN relleno a la izquierda — la partitura va
   //    pegada al borde y la aguja viaja sobre ella hasta el centro.
   useEffect(() => {
+    // dibujo nuevo (o franja cerrada): todo gesto en curso queda sin sentido
+    dragRef.current = null;
+    followRef.current = null;
+    lockedRef.current = false;
+    stopPluck();
+    setGrabbing(false);
     if (!svg || !expanded) {
       boxesRef.current = [];
       totalWidthRef.current = 0;
@@ -168,9 +226,9 @@ export function ScoreStrip({ player }: ScoreStripProps) {
 
     // rellenos de renders previos fuera (React solo reescribe su innerHTML)
     canvas.querySelectorAll("svg[data-score-filler]").forEach((el) => el.remove());
+    const NS = "http://www.w3.org/2000/svg";
     if (padWidth > 0 && lines.length >= 10) {
       const svgHeight = svgRect.height;
-      const NS = "http://www.w3.org/2000/svg";
       // SOLO lado derecho: al final la partitura corre hacia la izquierda y el
       // hueco que deja la cola lo cubre este relleno (el izquierdo no existe).
       const filler = document.createElementNS(NS, "svg");
@@ -179,7 +237,9 @@ export function ScoreStrip({ player }: ScoreStripProps) {
       filler.setAttribute("height", String(svgHeight));
       filler.dataset.scoreFiller = "right";
       filler.style.position = "absolute";
-      filler.style.top = "0";
+      // el SVG queda centrado en vertical dentro del canvas (zoom, B-037.4):
+      // el relleno sigue su top real, no el del canvas
+      filler.style.top = `${svgRect.top - canvasRect.top}px`;
       filler.style.right = "0";
       filler.style.pointerEvents = "none";
       filler.style.overflow = "visible";
@@ -195,6 +255,28 @@ export function ScoreStrip({ player }: ScoreStripProps) {
         filler.appendChild(line);
       }
       canvas.appendChild(filler);
+    }
+
+    // Áreas de golpe (B-037.4): las cabezas huecas (blancas, punteadas…) son
+    // anillos — el agujero no pinta y con `visiblePainted` el puntero lo
+    // atraviesa: ni hover dorado ni clic. Un rect invisible por nota, cubriendo
+    // su caja entera (bbox local del grupo), lo captura: hueco incluido.
+    // `fill="none"` (atributo) + el :not(.note-hit) de las reglas de oro lo
+    // mantiene siempre invisible; `pointer-events: all` lo hace pulsable.
+    for (const note of Array.from(canvas.querySelectorAll("g.note"))) {
+      if (note.querySelector(".note-hit")) continue;
+      const bbox = (note as SVGGraphicsElement).getBBox();
+      if (bbox.width <= 0 || bbox.height <= 0) continue;
+      const hit = document.createElementNS(NS, "rect");
+      hit.setAttribute("class", "note-hit");
+      hit.setAttribute("x", String(bbox.x));
+      hit.setAttribute("y", String(bbox.y));
+      hit.setAttribute("width", String(bbox.width));
+      hit.setAttribute("height", String(bbox.height));
+      hit.setAttribute("fill", "none");
+      hit.setAttribute("stroke", "none");
+      hit.setAttribute("pointer-events", "all");
+      note.appendChild(hit);
     }
 
     const boxes: MeasureBox[] = [];
@@ -217,25 +299,54 @@ export function ScoreStrip({ player }: ScoreStripProps) {
     const canvas = canvasRef.current;
     if (!canvas) return;
     let frame = 0;
-    const step = () => {
+    const step = (ts: number) => {
       const boxes = boxesRef.current;
       const starts = startsRef.current;
       const scoreSeconds = musicalPosition(player.getDisplayPosition(), player.tempoFactor);
-      const x = scoreXAt(scoreSeconds, starts, boxes, endRef.current);
+      let x = scoreXAt(scoreSeconds, starts, boxes, endRef.current);
       if (x !== null) {
+        // B-037.4: durante el arrastre manda el scrub (el motor no se toca
+        // hasta el drop); tras un clic/drop, el dibujo alcanza con easing la
+        // posición del motor — objetivo en movimiento si está sonando — y al
+        // converger se desbloquea la interacción.
+        const drag = dragRef.current;
+        const follow = followRef.current;
+        if (drag !== null && drag.moved) {
+          x = drag.scrubX;
+        } else if (follow !== null) {
+          const rate = 1 - Math.exp(-(ts - follow.at) / FOLLOW_TAU_MS);
+          const next = follow.x + (x - follow.x) * rate;
+          if (Math.abs(next - x) < FOLLOW_EPS_PX) {
+            followRef.current = null;
+            lockedRef.current = false; // el motor está en posición
+          } else {
+            followRef.current = { x: next, at: ts };
+            x = next;
+          }
+        }
+        lastXRef.current = x;
         // Modelo Flowkey (B-037.2): la aguja viaja hasta el ancla y desde ahí
         // se planta mientras corre la partitura.
         const viewportWidth = canvas.parentElement?.clientWidth ?? 0;
         canvas.style.transform = `translateX(${scrollTranslate(x, viewportWidth)}px)`;
         const needle = needleRef.current;
         if (needle) needle.style.left = `${needleXAt(x, viewportWidth)}px`;
+      } else {
+        lastXRef.current = null;
       }
       // B-037.3: notas en oro, EN LA AGUJA. Onsets del timemap con ventana
       // corta (350 ms por detrás para que el golpe quede encendido un
       // instante, 80 ms de anticipación): las notas sostenidas ya no quedan
       // encendidas lejos de la aguja. Throttled por cubo de 120 ms: el DOM
-      // solo se toca cuando cambia el conjunto.
-      const ms = scoreSeconds * 1000;
+      // solo se toca cuando cambia el conjunto. Con interacción en curso el
+      // oro sigue a la x PINTADA (timeAtX la devuelve a tiempo), no al motor.
+      const interacting =
+        (dragRef.current !== null && dragRef.current.moved) || followRef.current !== null;
+      const needleSeconds =
+        x !== null && interacting
+          ? (timeAtX(x, starts, boxes, endRef.current) ?? scoreSeconds)
+          : scoreSeconds;
+      const ms = needleSeconds * 1000;
       const bucket = Math.floor(ms / 120);
       if (bucket !== highlightBucketRef.current) {
         highlightBucketRef.current = bucket;
@@ -309,6 +420,163 @@ export function ScoreStrip({ player }: ScoreStripProps) {
 
   const placeholder = target.kind === "upload" ? UPLOAD_MESSAGE : error;
 
+  // --- Interacción con la partitura (B-037.4) ---
+
+  /** Sitúa el motor en el instante de la x dada (ya saturada por timeAtX a [inicio, fin]). */
+  const seekFromScoreX = (scoreX: number) => {
+    const target = timeAtX(scoreX, startsRef.current, boxesRef.current, endRef.current);
+    if (target === null) return;
+    const factor = player.tempoFactor || 1;
+    const current = musicalPosition(player.getDisplayPosition(), player.tempoFactor);
+    if (Math.abs(target - current) < SEEK_MIN_DELTA_S) return; // ya está el motor ahí
+    // el motor se ubica (clamp a duración y preroll del siguiente play, dentro del engine)
+    player.seek(target / factor);
+    // bloqueado hasta que el dibujo asiente en la posición nueva (clics repetidos)
+    lockedRef.current = true;
+    if (lastXRef.current !== null) {
+      followRef.current = { x: lastXRef.current, at: performance.now() };
+    }
+  };
+
+  /** Apaga las notas pujadas, si las hay (nunca una tecla colgada). */
+  const stopPluck = () => {
+    const pluck = pluckRef.current;
+    if (pluck !== null) {
+      window.clearTimeout(pluck.timeout);
+      for (const pitch of pluck.pitches) {
+        emitNoteOff({ pitch, velocity: 0, source: "screen" });
+      }
+      pluckRef.current = null;
+    }
+  };
+
+  /**
+   * PULSAR notas (B-037.4): suenan y se hunden, no trasladan. Un acorde
+   * entero si la nota cae dentro de un `g.chord` (todas sus `g.note` a la
+   * vez). Por el puerto note-input: TransportProvider la suena y Keyboard
+   * hunde la tecla — el mismo camino que el teclado del PC o el piano
+   * en pantalla.
+   */
+  const auditionNotes = (noteIds: string[]) => {
+    const pitches = noteIds
+      .map((id) => notePitchFor(id))
+      .filter((pitch): pitch is number => pitch !== null);
+    if (pitches.length === 0) return;
+    stopPluck();
+    pluckRef.current = {
+      pitches,
+      timeout: window.setTimeout(() => {
+        pluckRef.current = null;
+        for (const pitch of pitches) {
+          emitNoteOff({ pitch, velocity: 0, source: "screen" });
+        }
+      }, NOTE_PLUCK_MS),
+    };
+    for (const pitch of pitches) {
+      emitNoteOn({ pitch, velocity: AUDITION_VELOCITY, source: "screen" });
+    }
+  };
+
+  /** Notas bajo un target: la nota pulsada, o TODAS las del acorde si cuelga
+   *  de un `g.chord` (Verovio agrupa así los conjuntos). */
+  const notesAt = (target: EventTarget | null): string[] => {
+    if (!(target instanceof Element)) return [];
+    const note = target.closest("g.note");
+    if (note === null || note.id === "") return [];
+    const chord = note.closest("g.chord");
+    if (chord !== null) {
+      return Array.from(chord.querySelectorAll("g.note"))
+        .map((element) => element.id)
+        .filter((id) => id !== "");
+    }
+    return [note.id];
+  };
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (lockedRef.current) return; // un gesto cada vez: nada de tormentas de clics
+    if (!seekAllowed(player.status)) return; // preroll/espera: el motor no está en posición
+    if (event.target instanceof Element && event.target.closest("button")) return;
+    if (!expanded || svg === null || boxesRef.current.length === 0 || startsRef.current.length === 0) {
+      return;
+    }
+    const startScoreX = lastXRef.current;
+    if (startScoreX === null) return;
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startScoreX,
+      moved: false,
+      scrubX: startScoreX,
+      // las notas se leen AQUÍ: con captura activa, el pointerup ya no las ve
+      downNotes: notesAt(event.target),
+    };
+    // punteros reales siempre capturan; un evento sintético (tests, devtools)
+    // no tiene pointerId activo y lanzaría NotFoundError
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* sin captura: el gesto sigue funcionando en la misma pestaña */
+    }
+  };
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (drag === null || event.pointerId !== drag.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    if (!drag.moved && Math.abs(dx) > DRAG_THRESHOLD_PX) {
+      drag.moved = true;
+      setGrabbing(true);
+    }
+    if (drag.moved) {
+      // arrastrar = scrub: la x bajo la aguja sigue al gesto, saturada a la
+      // partitura grabada (ni antes del inicio ni después del final)
+      const boxes = boxesRef.current;
+      const lastIndex = Math.min(startsRef.current.length, boxes.length) - 1;
+      const minX = boxes[0]?.left ?? 0;
+      const maxX = (boxes[lastIndex]?.left ?? 0) + (boxes[lastIndex]?.width ?? 0);
+      drag.scrubX = Math.min(Math.max(drag.startScoreX - dx, minX), maxX);
+    }
+  };
+
+  const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (drag === null || event.pointerId !== drag.pointerId) return;
+    dragRef.current = null;
+    setGrabbing(false);
+    if (drag.moved) {
+      // drop: AHORA se aplica el cambio al motor (petición del usuario)
+      seekFromScoreX(drag.scrubX);
+    } else if (drag.downNotes.length > 0) {
+      // clic sencillo sobre nota(s): suenan y se hunden; NO trasladan
+      auditionNotes(drag.downNotes);
+    }
+  };
+
+  /** DOBLE clic: el punto pulsado viaja suavemente hasta la aguja y el motor
+   *  se sitúa en ese instante (el easing lo hace el rAF). */
+  const onDoubleClick = (event: ReactMouseEvent<HTMLDivElement>) => {
+    if (lockedRef.current) return; // un gesto cada vez
+    if (!seekAllowed(player.status)) return; // preroll/espera: el motor no está en posición
+    if (event.target instanceof Element && event.target.closest("button")) return;
+    if (!expanded || svg === null || boxesRef.current.length === 0 || startsRef.current.length === 0) {
+      return;
+    }
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    seekFromScoreX(event.clientX - canvas.getBoundingClientRect().left);
+  };
+
+  const onPointerCancel = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (drag === null || event.pointerId !== drag.pointerId) return;
+    dragRef.current = null;
+    setGrabbing(false);
+    if (drag.moved) {
+      // cancelado: sin seek — el dibujo vuelve suavemente a la posición del motor
+      followRef.current = { x: drag.scrubX, at: performance.now() };
+    }
+  };
+
   return (
     <section className={styles.strip} aria-label="Partitura grabada">
       {!expanded && (
@@ -337,7 +605,16 @@ export function ScoreStrip({ player }: ScoreStripProps) {
         </button>
       )}
       {expanded && (
-        <div className={styles.viewport} id="score-strip-body">
+        <div
+          ref={viewportRef}
+          id="score-strip-body"
+          className={`${styles.viewport} ${grabbing ? styles.grabbing : ""}`}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
+          onDoubleClick={onDoubleClick}
+        >
           <button
             type="button"
             className={styles.hideToggle}

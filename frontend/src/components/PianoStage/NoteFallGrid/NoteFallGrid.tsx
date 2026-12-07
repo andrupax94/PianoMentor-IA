@@ -1,11 +1,12 @@
+// description: Cuadrícula con las notas cayendo: una columna por tecla blanca visible y bloques movidos por un rAF local, sin re-render por frame; la mano que toca la IA se pinta con su color (B-012.7). B-037.4: con countdown_s (preroll de un arranque seekado) monta el 3-2-1 centrado — tres números que aparecen pequeños, crecen y se desvanecen, uno por tercio del aire (ciclo capturado al entrar en preroll, animación CSS pura); se desmonta solo al arrancar la música.
+// context: B-007.3/B-012.7/B-037.4; alinea líneas y bloques con key-geometry (desfase residual 0.15 px), se congela en pausa y se limpia en stop. agentHand se lee por ref en cada frame para no reiniciar el bucle.
+
 "use client";
-// description: Cuadrícula con las notas cayendo, con la mano que toca la IA pintada en su color durante el acompañamiento (B-012.7).
-// context: B-007.3; React pinta solo el chrome estático (líneas y etiquetas). Las
 // notas las mueve un bucle rAF local escribiendo transform directamente en el DOM,
 // así no se re-renderiza el árbol por frame. La velocidad deriva de la posición del
 // transporte: pausar congela la cascada y el factor de tempo la escala que el sonido.
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type CSSProperties } from "react";
 
 import { fallingNotes, type FallingNote } from "../../../lib/falling-notes";
 import { handColor, handOpacity, type AgentHand } from "../../../lib/hand-color";
@@ -78,6 +79,7 @@ export function NoteFallGrid({
   getPosition = () => 0,
   agentHand = null,
   dimmedHand = null,
+  countdown_s = null,
 }: NoteFallGridProps) {
   const { fromKey, toKey } = useVisibleRange();
   const columns = Math.max(MIN_COLUMNS, countWhiteKeys(fromKey, toKey));
@@ -103,6 +105,15 @@ export function NoteFallGrid({
   // La mano atenuada del modo de práctica (B-032.4) también se lee por frame.
   const dimmedHandRef = useRef<"left" | "right" | null>(dimmedHand);
   dimmedHandRef.current = dimmedHand;
+
+  // Cuenta atrás 3-2-1 del arranque seekado (B-037.4): el ciclo de cada número
+  // se captura al ENTRAR en preroll (el primer valor no nulo de countdown_s),
+  // de modo que los tres números cubran el aire entero aunque el tick lo
+  // recorte por detrás. Se reinicia al salir de la cuenta.
+  const cycleRef = useRef(0);
+  if (countdown_s !== null && cycleRef.current <= 0) cycleRef.current = countdown_s / 3;
+  if (countdown_s === null) cycleRef.current = 0;
+  const cycleMs = Math.round(cycleRef.current * 1000);
 
   // Altura del lienzo: los bloques se desplazan en píxeles (transform va por GPU).
   useEffect(() => {
@@ -190,6 +201,17 @@ export function NoteFallGrid({
         ))}
       </div>
       <div ref={layerRef} className={styles.notes} aria-hidden="true" />
+      {/* Cuenta atrás 3-2-1 (B-037.4): número pequeño que crece desvaneciéndose,
+          uno tras otro, mientras la pantalla espera quieta el aire del arranque. */}
+      {countdown_s !== null && cycleMs > 0 && (
+        <div className={styles.countdown} aria-hidden="true" style={{ "--countdown-cycle": `${cycleMs}ms` } as CSSProperties}>
+          {["3", "2", "1"].map((label, index) => (
+            <span key={label} style={{ animationDelay: `${index * cycleMs}ms` }}>
+              {label}
+            </span>
+          ))}
+        </div>
+      )}
       <div className={styles.side}>
         {octaves.map((octave) => (
           <span key={`left-${octave}`}>{octave}</span>

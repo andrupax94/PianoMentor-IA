@@ -1,5 +1,5 @@
-// description: Tests del gate-controller: hit, wrong, timeout y deduplicación de señales; desde B-033.9, los gates que el transporte deja atrás sin congelarse (el bot toca con el modo espera auto-apagado) también emiten su señal — hit anticipated si sus teclas fueron pulsadas en la ventana razonable, miss si nadie las pulsó — sin duplicar con el ANTICIPADO ni interferir con la vía de espera.
-// context: B-032.5; puro y sin DOM.
+// description: Tests del gate-controller: hit, wrong, timeout y deduplicación de señales, con onWrong por transición (B-032.8).
+// context: B-032.5/B-032.8; puro y sin DOM.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -31,6 +31,7 @@ function snapshot(
       measure: 0,
     },
     prerollRemaining_s: null,
+    prerollSeeked: false,
     waitingSince_wall_s: null,
     upcomingGate: null,
     ...overrides,

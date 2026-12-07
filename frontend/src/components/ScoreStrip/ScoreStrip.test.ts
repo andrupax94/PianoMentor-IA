@@ -1,10 +1,10 @@
-// description: Tests de la franja ScoreStrip (B-037.2): el objetivo de la pieza y los mensajes de error.
-// context: La suite es sin DOM; aquí van los helpers puros exportados del componente. La aguja (score-scroll) y la caché (score-xml) tienen su propio test.
+// description: Tests de los helpers puros de la franja: stripTarget (sin pieza → demo del catalogo; catalogo → su id; subida → no disponible), stripErrorMessage (codigos estables a mensajes) y seekAllowed de B-037.4 (stopped/paused/playing admiten situar la partitura; preroll y waiting bloquean).
+// context: La suite es sin DOM; la aguja (score-scroll) y la cache (score-xml) tienen su propio test.
 
 import { describe, expect, it } from "vitest";
 
 import type { PianoPiece } from "../../lib/piece-store";
-import { stripErrorMessage, stripTarget } from "./ScoreStrip";
+import { seekAllowed, stripErrorMessage, stripTarget } from "./ScoreStrip";
 
 const DEMO = "p01";
 
@@ -37,5 +37,18 @@ describe("stripErrorMessage", () => {
     expect(stripErrorMessage("score_conversion_failed")).toContain("grabar");
     expect(stripErrorMessage("network_error")).toContain("No se pudo");
     expect(stripErrorMessage(undefined)).toContain("No se pudo");
+  });
+});
+
+describe("seekAllowed (interacción B-037.4)", () => {
+  it("parado, pausado y sonando admiten situar la partitura", () => {
+    expect(seekAllowed("stopped")).toBe(true);
+    expect(seekAllowed("paused")).toBe(true);
+    expect(seekAllowed("playing")).toBe(true);
+  });
+
+  it("preroll y espera bloquean (el seek se perdería o pisa un gate)", () => {
+    expect(seekAllowed("preroll")).toBe(false);
+    expect(seekAllowed("waiting")).toBe(false);
   });
 });

@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- description: Icono de candado de las pestañas bloqueadas (Progress y Settings). -->
+<!-- context: B-006.4; MainNav lo pide como Lock.svg (mayúscula) en Linux/Docker. -->
+
 <svg id="Capa_2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12.19 16.45">
   <defs>
     <style>

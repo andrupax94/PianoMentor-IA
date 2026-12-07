@@ -1,5 +1,5 @@
-/* description: Estilos de la franja de partitura (B-037.2). */
-/* context: Franja colapsable bajo el PianoStage dentro de PlaybackArea; identidad navy+oro. La aguja es una línea vertical absoluta al centro del viewport; la tirada se traslada por transform (GPU) como la cascada. Sin barra de título (petición del usuario): el toggle colapsado es un botón flotante en la esquina inferior derecha de la cascada y el desplegado vive en la esquina superior derecha de la franja. */
+/* description: Estilos de la franja: viewport de 210 px con overflow hidden y BORDER-RADIUS 14 px (peticion del usuario, B-037.4), cursor grab/grabbing segun arrastre, cursor pointer sobre las notas (pulsables, B-037.4), touch-action pan-y (el gesto horizontal es de la partitura, el scroll vertical de pagina sigue), user-select none; canvas flex con el SVG CENTRADO en vertical (con los margenes de Verovio a 0 el grabado llena la franja), fondo blanco, aguja dorada, hover de nota en oro (y ACORDES enteros via g.chord:has(g.note:hover): notas conjuntas, peticion del usuario) excluyendo el area de golpe con :not(.note-hit) (los rects invisibles que permiten pulsar el hueco de las blancas), nota sonando en oro, boton flotante circular y boton de ocultar. */
+/* context: B-037.2/B-037.4; identidad navy+oro, CSS Modules sin frameworks nuevos. Los estados de carga y error se pintan como texto de placeholder y el modo inmersivo vive en AppHeader.module.css y en el layout (home), no aqui. */
 
 .strip {
   display: flex;
@@ -38,15 +38,33 @@
   position: relative;
   height: 210px;
   overflow: hidden;
+  /* B-037.4: contenedor con radio (el overflow lo recorta en la aguja y el
+     canvas) y affordance de interacción. pan-y deja el scroll vertical de
+     página intacto y nos reserva el gesto horizontal para el scrub. */
+  border-radius: 14px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   background: linear-gradient(180deg, rgba(245, 166, 35, 0.04), transparent 30%);
 }
 
-/* La tirada: el SVG de Verovio tal cual, trasladado en X por el rAF. */
+/* Arrastre en curso (la clase la pone el componente al superar el umbral). */
+.grabbing {
+  cursor: grabbing;
+}
+
+/* La tirada: el SVG de Verovio tal cual, trasladado en X por el rAF. Centrado
+   en vertical: con los márgenes de página a 0 (zoom B-037.4) el grabado llena
+   la franja y ni sobra blanco arriba/abajo ni queda banda oscura. */
 .canvas {
   position: absolute;
   inset: 0 auto 0 0;
   width: max-content;
   will-change: transform;
+  display: flex;
+  align-items: center;
   /* Modelo Flowkey (B-037.2): SIN padding izquierdo — la partitura nace en el
      borde y la aguja viaja sobre ella hasta el centro. El padding derecho
      aloja el relleno clonado que cubre el hueco del final. */
@@ -61,16 +79,33 @@
 
 /* La nota bajo el cursor se tiñe de oro (petición del usuario). Verovio pinta
    con atributos fill y cabezas como <use> sobre glifos SMuFL, así que la regla
-   apunta a todo el descendiente del grupo de nota y con !important. */
+   apunta a todo el descendiente del grupo de nota y con !important — excepto
+   el área de golpe (nota-hit), que es un rect invisible por construcción. */
 .canvas :global(g.note:hover),
-.canvas :global(g.note:hover *) {
+.canvas :global(g.note:hover *:not(.note-hit)) {
   fill: var(--gold) !important;
+}
+
+/* B-037.4: notas conjuntas en un acorde — el hover sobre una ilumina el
+   conjunto entero (el padre g.chord queda cubierto con :has). TODO el
+   selector dentro de :global(): CSS Modules renombra las clases sueltas
+   (g.note fuera de :global se convertía en g.hash__note y no matcheaba
+   nunca el SVG de Verovio). */
+.canvas :global(g.chord:has(g.note:hover) g.note),
+.canvas :global(g.chord:has(g.note:hover) g.note *:not(.note-hit)) {
+  fill: var(--gold) !important;
+}
+
+/* B-037.4: una nota es PULSABLE (el clic la dispara en el teclado); el resto
+   de la partitura sigue con el cursor de agarrar (el drag vive en el viewport). */
+.canvas :global(g.note) {
+  cursor: pointer;
 }
 
 /* B-037.3: las notas que SUENAN en este instante van en oro. La clase
    `sounding` la aplica el rAF de ScoreStrip desde el timemap de Verovio. */
 .canvas :global(g.note.sounding),
-.canvas :global(g.note.sounding *) {
+.canvas :global(g.note.sounding *:not(.note-hit)) {
   fill: var(--gold) !important;
 }
 

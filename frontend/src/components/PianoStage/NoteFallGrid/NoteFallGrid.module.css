@@ -1,8 +1,5 @@
-/* description: Estilos de la cuadrícula de notas. */
-/* context: B-007.3; las líneas verticales siguen las teclas visibles del teclado
-   y los bloques de nota los coloca el bucle rAF en línea (posiciones por frame).
-   D-002.1: el color de cada bloque lo escribe placeNote() según su mano.
-   D-002.2: la máscara de .notes atenúa las barras por posición (arriba invisible). */
+/* description: Estilos de la cuadrícula: líneas verticales por tecla, carriles horizontales fijos y capa de bloques que recorta lo que aún no ha entrado; y la cuenta atrás 3-2-1 (B-037.4): overlay centrado sin punteros con el número en oro que aparece pequeño, crece y se desvanece (keyframes countdown-pop, ciclo por la variable --countdown-cycle y retardo calc por nth-child). */
+/* context: B-007.3/B-037.4; las líneas verticales siguen las teclas visibles del teclado y los bloques de nota los coloca el bucle rAF en línea (posiciones por frame). D-002.1: el color de cada bloque lo escribe placeNote() según su mano. D-002.2: la máscara de .notes atenúa las barras por posición (arriba invisible). */
 
 .grid {
   position: relative;
@@ -39,6 +36,53 @@
 
 .line:last-child {
   border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* --- Cuenta atrás 3-2-1 del arranque seekado (B-037.4) ---
+   Cubre toda la cascada, centrada, sin capturar punteros. Cada número aparece
+   pequeño, crece y se desvanece mientras se hace grande: el clásico 3, 2, 1
+   del aire de arranque. El ciclo (un tercio del preroll) llega por la variable
+   --countdown-cycle que escribe el componente. */
+.countdown {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.countdown span {
+  position: absolute;
+  font-size: 72px;
+  font-weight: 800;
+  color: var(--gold);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+  animation: countdown-pop var(--countdown-cycle) ease-out both;
+}
+
+.countdown span:nth-child(2) {
+  animation-delay: var(--countdown-cycle);
+}
+
+.countdown span:nth-child(3) {
+  animation-delay: calc(var(--countdown-cycle) * 2);
+}
+
+@keyframes countdown-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
 }
 
 /* Lienzo de las notas: recorta lo que aún no ha entrado por arriba. */

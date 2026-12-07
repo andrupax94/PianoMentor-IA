@@ -1,5 +1,6 @@
-// description: Props de la cuadrícula de notas cayendo.
-// context: B-007.3/B-012.7/B-032.4; el transporte lo reparte PianoStage con el teclado. Las
+// description: Props de la cuadrícula (octaves, schedule, status, horizon_s, getPosition, agentHand, dimmedHand y countdown_s de B-037.4: segundos restantes de la cuenta atrás del arranque seekado, null = sin ella).
+// context: B-007.3/B-012.7/B-037.4; el rango no llega por props sino del almacén compartido (useVisibleRange).
+
 // líneas se derivan del rango compartido (useVisibleRange), no de props; `agentHand`
 // marca la mano que toca la IA en el acompañamiento y `dimmedHand` la que se atenúa
 // porque el alumno está practicando la otra (B-032.4).
@@ -26,4 +27,10 @@ export interface NoteFallGridProps {
    * «una mano». Se atenúa, no se borra: la pieza entera sigue viéndose.
    */
   dimmedHand?: "left" | "right" | null;
+  /**
+   * Segundos restantes de la cuenta atrás de un arranque seekado (B-037.4);
+   * null = sin cuenta atrás. Es la que pinta el 3-2-1 centrado: la pantalla
+   * espera quieta esos dos segundos y la música arranca en el punto seekado.
+   */
+  countdown_s?: number | null;
 }

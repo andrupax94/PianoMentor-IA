@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- description: Icono de la pestaña Library de la navegación principal. -->
+<!-- context: B-006.4; MainNav lo pide como Library.svg (mayúscula) en Linux/Docker. -->
+
 <svg id="Capa_2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 17.65 13.81">
   <defs>
     <style>

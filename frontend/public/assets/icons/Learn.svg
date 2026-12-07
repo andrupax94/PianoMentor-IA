@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- description: Icono de la pestaña Learn de la navegación principal. -->
+<!-- context: B-006.4; Next lo sirve desde public/ como /assets/icons/Learn.svg. -->
+
 <svg id="Capa_2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.99 15.99">
   <defs>
     <style>

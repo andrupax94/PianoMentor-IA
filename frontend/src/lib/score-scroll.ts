@@ -1,5 +1,5 @@
-// description: Aguja de la franja de partitura (B-037.2): de la posición del transporte a la x del compás y al desplazamiento del scroll.
-// context: B-008.3/B-032.2; puro y sin DOM, como measures.ts. La posición llega en segundos de partitura (position_s escalado por el factor de tempo, la misma conversión que musicalPosition ya aplicó aguas arriba) y se compara contra los inicios originales de la rejilla. Las cajas de compás llegan en píxeles del SVG tal como se pinta (bounding rects relativos al propio SVG), así que la x resultante es directamente la del transform del scroll.
+// description: Aguja de la franja (B-037.2) e interaccion (B-037.4): scoreXAt interpola linealmente DENTRO del compas (starts_s de la rejilla contra cajas de compas medidas en pixeles del SVG; el ultimo compas usa end_s o dura lo que el anterior) y scrollTranslate devuelve ancla − x SIN saturacion (modelo Flowkey: la aguja viaja hasta el ancla y ahi se planta); needleXAt satura la aguja a [0, ancla]. timeAtX es la INVERSA para la interaccion: de la x del canvas al instante de partitura por biseccion de bordes derechos, con la x saturada al tramo grabado (un clic antes del inicio o pasado el fin cae en el primer/ultimo instante).
+// context: B-037.2/B-037.4; puro y sin DOM. Misma conversion de tiempo que measures.ts/musicalPosition. Posiciones negativas (cuenta atras del preroll) extrapolan hacia la izquierda con la velocidad del compas 1 (B-038). Los tests fijan bordes, interpolacion, anclas, la inversa y el roundtrip scoreXAt∘timeAtX.
 
 /** Caja de un compás dentro del SVG, en píxeles del SVG tal como se pinta. */
 export interface MeasureBox {
@@ -114,4 +114,50 @@ export function needleXAt(
 ): number {
   const anchor = Math.min(Math.max(anchorRatio, 0), 1) * viewportWidth;
   return Math.min(Math.max(x, 0), anchor);
+}
+
+/**
+ * Inversa de scoreXAt (interacción con la partitura, B-037.4): de la x del
+ * canvas al instante de partitura. Localiza por bisección la caja que contiene
+ * la x y aplica la misma interpolación lineal que scoreXAt recorre en el otro
+ * sentido (el último compás usa end_s, o dura lo que el anterior, con las
+ * mismas convenciones de fallback). La x se satura al tramo grabado: un clic
+ * en el blanco de la izquierda o pasado el fin cae en el primer/último
+ * instante — ni antes del inicio ni después del final. Sin cajas o sin
+ * rejilla devuelve null.
+ */
+export function timeAtX(
+  x: number,
+  starts_s: readonly number[],
+  boxes: readonly MeasureBox[],
+  end_s?: number,
+): number | null {
+  if (boxes.length === 0 || starts_s.length === 0 || !Number.isFinite(x)) return null;
+  const lastIndex = Math.min(starts_s.length, boxes.length) - 1;
+  const last = boxes[lastIndex];
+  const clamped = Math.min(Math.max(x, boxes[0].left), last.left + last.width);
+  // bisección sobre bordes derechos: primera caja cuyo borde derecho supera la x
+  let lo = 0;
+  let hi = lastIndex;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (clamped >= boxes[mid].left + boxes[mid].width) lo = mid + 1;
+    else hi = mid;
+  }
+  const box = boxes[lo];
+  const start = starts_s[lo];
+  const next = lo + 1 < starts_s.length ? starts_s[lo + 1] : null;
+  const previousStart = starts_s[starts_s.length - 2];
+  const fallbackSpan =
+    lo === lastIndex && previousStart !== undefined && previousStart < start
+      ? start - previousStart
+      : Math.max(box.width, 1e-6);
+  const span =
+    next !== null && next > start
+      ? next - start
+      : end_s !== undefined && end_s > start
+        ? end_s - start
+        : fallbackSpan;
+  const fraction = Math.min(Math.max((clamped - box.left) / Math.max(box.width, 1e-6), 0), 1);
+  return start + fraction * span;
 }

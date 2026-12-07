@@ -1,5 +1,5 @@
-// description: Tests del runner de escenarios sintéticos (B-033.1): qué teclas pulsa el robot en cada escenario, cuándo (reloj falso), la suspensión con la IA al piano y la reproducibilidad de `mezcla`.
-// context: B-033.1; puro y sin DOM, con `submit` apuntado a un registro local en vez del puerto real (el contrato del runner no cambia).
+// description: Tests del runner de escenarios (B-033.1): qué teclas pulsa cada escenario y cuándo (reloj falso), no repite gesto, suelta al cambiar de gate, silencio con la IA al control y fuera del modo espera, stop y relanzado limpios, sostén natural de la nota (y el gesto corto de teclas_rapidas) y determinismo exacto de `mezcla` por semilla.
+// context: Puro y sin DOM; el `submit` apunta a un registro local en vez del puerto real (el contrato no cambia), a la altura de los tests del gate-controller.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -26,6 +26,7 @@ function snapshot(overrides: Partial<PlaybackSnapshot> = {}): PlaybackSnapshot {
     },
     upcomingGate: null,
     prerollRemaining_s: null,
+    prerollSeeked: false,
     waitingSince_wall_s: null,
     ...overrides,
   };
