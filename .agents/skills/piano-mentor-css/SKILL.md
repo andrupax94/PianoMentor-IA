@@ -2,76 +2,9 @@
 name: piano-mentor-css
 description: Cualquier operación CSS en PianoMentor AI: Tailwind v4 (tema de Stitch conectado) y CSS Modules, tokens del diseño, estilos inline, orden de importaciones, verificación del CSS compilado y sincronización con la arquitectura. Usar al escribir o modificar estilos, clases o classNames.
 ---
-<!-- description: Skill de CSS: Tailwind v4 + CSS Modules, tokens, orden y verificación. -->
+<!-- description: Skill de CSS: regla de Bootstrap, módulos, tokens, orden y verificación. -->
 <!-- context: Cargar antes de tocar cualquier fichero .css o un className. -->
 
-# PianoMentor CSS
-
-## Cambio de stack (2026-11-12): de Bootstrap a Tailwind
-
-Historia del cambio, para que nadie vuelva a luchar contra esto:
-
-- **Antes**: Bootstrap 5.3 importado **solo como grid** (`bootstrap-grid.css` +
-  extensión propia `grid-fractions.css`), con CSS Modules para el resto. Los
-  diseños que Stitch genera (HTML con Tailwind o con Bootstrap completo) no se
-  podían pegar: sus clases de componente (`.btn`, `.card`, `.bg-*`, `.text-*`)
-  no existían en el grid y quedaban sin estilo.
-- **Por qué se retiró**: además de bloquear los diseños de Stitch, el orden de
-  capas causaba conflictos reales — las reglas del proyecto sin capa (`h1`,
-  `button`, `input[type=number]`, `.grid` en `globals.css`) ganaban a las
-  utilidades de Tailwind (`@layer utilities`), y el preflight de Tailwind
-  activó bordes latentes (el `border-bottom-width: 3px` del nav). Dos sistemas
-  de diseño compitiendo en el mismo CSS.
-- **Ahora**: Tailwind **v4** con `@tailwindcss/postcss`, `@import "tailwindcss"`
-  y `@config "../../tailwind.config.js"` al principio de `globals.css`. El
-  `tailwind.config.js` lleva la **paleta completa de Stitch** (colores,
-  escala tipográfica `headline/body/label`, espaciado, radios), así que el HTML
-  que Stitch exporta se pega tal cual y resuelve. El layout que quedaba de
-  Bootstrap (el footer) se migró a Tailwind, se desinstaló la dependencia y se
-  borraron `bootstrap-grid.css` y `grid-fractions.css`.
-- **Limpieza asociada**: se eliminaron de `globals.css` las reglas globales de
-  `h1`, `button` e `input[type="number"]` (pisaban cualquier componente de
-  Stitch) y `.grid` pasó a llamarse `.card-grid` (colisión de nombre con la
-  utilidad Tailwind `grid`). El acento dorado del input de BPM vive ahora en
-  `TempoMeasure.module.css`, scoped al componente.
-
-## Objetivo
-
-Que cualquier cambio de estilo siga la misma forma que ya tiene la web:
-**Tailwind para layout/utilidades rápidas y CSS Modules para estilos de
-componente**, con tokens compartidos y sin frameworks CSS adicionales.
-
-## Herramientas de diseño UI
-
-Cuando haya que crear o rediseñar una pantalla, usar **Stitch MCP**
-(`tools.stitch.*`) para generar el diseño y la skill **`impeccable`** para
-revisar y pulir el resultado. Contexto del proyecto ya subido a Stitch como
-DESIGN.md (`docs/design/stitch/PROJECT-CONTEXT.md`): identidad navy+oro,
-tokens de `globals.css`, contratos `.shell`/`.cristal`, header y footer siempre
-visibles, Tailwind-first. El HTML de Stitch se pega como JSX con sus clases
-Tailwind; solo se adapta lo dinámico (estado, eventos, fetch). No introducir
-frameworks CSS nuevos.
-
-**Aviso de identidad Stitch:** el proyecto Stitch antiguo
-(`projects/91769299213639956`) usa el sistema auto-generado "Acoustic
-Intelligence" (tema claro, violeta, Epilogue/Plus Jakarta Sans), que **no
-coincide** con la identidad real (oscuro, navy+oro, Manrope). Sus pantallas son
-referencia **exploratoria**. El proyecto activo para diseñar es
-`projects/3261337811183860602` ("PianoMentor Docs"), que ya parte del tema
-correcto y tiene el contexto subido.
-
-## Cómo se estila aquí
-
-- **Tailwind v4 para layout y utilidades**: flex/grid/gap, espaciado, colores
-  del tema (`bg-surface-container`, `text-primary`, `text-on-surface-variant`…),
-  radios, tipografía de la escala Stitch (`text-headline-*`, `text-body-*`,
-  `text-label-*`). El tema vive en `frontend/tailwind.config.js`.
-- **CSS Modules por componente**: cada componente tiene su `X.module.css` al
-  lado y se usa como `className={styles.x}`. Lo compartido va a `globals.css`.
-  Los estilos de estado/animación complejos (transiciones, glassmorphism
-  propio, estilos por breakpoint no triviales) siguen yendo al módulo.
-- **Cabecera obligatoria** en cada `.css` y en cada `.tsx`:
-  `/* description: … */` y `/* context: … */` (en TSX con `//`). Su texto vive
   en `docs/architecture/files.csv`: es la fuente de verdad y el script `--write`
   lo reescribe desde ahí, así que mantén ambos idénticos.
 - **Tokens, nunca colores sueltos**: la paleta del proyecto vive en `:root` de
