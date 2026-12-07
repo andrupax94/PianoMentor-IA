@@ -1,5 +1,6 @@
-# description: Proveedores de LLM para el chat del agente (B-012.8). Desde B-036.1 la petición al proveedor lleva política de reintentos: transitorios (429/5xx/timeout) con espera corta respetando Retry-After y techo configurable; contexto desbordado se recorta del historial a la mitad por turnos completos; los permanentes (4xx sin marcas) se propagan y FallbackProvider salta de proveedor dejando el motivo en el log. Desde B-036.3, FallbackProvider anota `saturado`/`motivo_saturacion` (todos los reales cayeron con fallo transitorio) para que ChatService aplace el turno en la cola.
+# description: Proveedores de LLM para el chat del agente (B-012.8). Desde B-036.1 la petición al proveedor lleva política de reintentos: transitorios (429/5xx/timeout) con espera corta respetando Retry-After y techo configurable; contexto desbordado se recorta del historial a la mitad por turnos completos; los permanentes (4xx sin marcas) se propagan y FallbackProvider salta de proveedor dejando el motivo en el log. Desde B-036.3, FallbackProvider anota `saturado`/`motivo_saturacion` (todos los reales cayeron con fallo transitorio) para que ChatService aplace el turno en la cola. El MockProvider reconoce ademas «donde esta el logo?» y «donde esta la partitura?» y responde con point_at (signal o focus).
 # context: Interfaz intercambiable (OpenAI-compatible) y MockProvider determinista.
+
 # Los proveedores reales (Groq, Gemini) se configuran por base_url y clave; nunca
 # controlan MIDI ni el reloj de reproducción: solo proponen funciones del registro.
 # El Mock no es un espejo de juguete: encadena buscar -> decidir con el resultado
@@ -294,7 +295,9 @@ class MockProvider(LLMProvider):
     resultado y cierra la orden —«buscar» seguido de «reproducir» o «abrir
     práctica»— o explica honestamente que no ha encontrado nada. Reconoce
     patrones en español: «pausa», «reproduce/pon X», «abre práctica», «lista las
-    piezas», «qué puedes hacer». Siempre responde sin red ni clave.
+    piezas», «qué puedes hacer» y «¿dónde está el logo?» / «¿dónde está la
+    partitura?» (point_at). Siempre
+    responde sin red ni clave.
 
     Antes de buscar quita verbos y palabras de relleno, así «pon el minueto de
     Bach» viaja como «minueto bach»: el mismo formato del contrato del endpoint
@@ -441,10 +444,54 @@ class MockProvider(LLMProvider):
                 text=(
                     "Puedo buscar piezas del catálogo, reproducirlas en el piano, "
                     "pausar, reanudar, parar y abrir una sesión de práctica. "
+                    "También sé señalarte cosas en pantalla con un bocadillo: "
+                    "prueba con «¿dónde está el logo?» o «¿dónde está la "
+                    "partitura?». "
                     "En la práctica también contesto a la oferta del mentor: "
                     "«muéstralo» para aceptarla, «sigo yo» para rechazarla y "
                     "«otra vez» para repetir la demostración. Dime qué necesitas."
                 ),
+                provider="mock",
+            )
+
+        # El bocadillo de señalización: «¿dónde está el logo?», «señálame el
+        # logo». Va antes que la oferta del mentor porque «muéstrame el logo»
+        # también empieza por «muéstrame». Sin `text`: el navegador congela
+        # como texto del bocadillo esta misma respuesta.
+        if self._palabra(texto, "logo"):
+            modo = "focus" if any(
+                self._palabra(texto, palabra)
+                for palabra in ("enfoca", "enfocar", "resalta", "resaltar", "oscurece")
+            ) else "signal"
+            return LLMResponse(
+                text=(
+                    "El logo está arriba a la izquierda, en la cabecera: desde "
+                    "cualquier página te devuelve al inicio."
+                ),
+                tool_call={
+                    "name": "point_at",
+                    "arguments": {"target": "logo", "mode": modo},
+                },
+                provider="mock",
+            )
+
+        # «¿dónde está la partitura?»: el destino existe en los dos estados
+        # (plegada -> el icono que la abre; desplegada -> la franja), así que
+        # el point_at siempre tiene un elemento al que anclarse.
+        if self._palabra(texto, "partitura"):
+            modo = "focus" if any(
+                self._palabra(texto, palabra)
+                for palabra in ("enfoca", "enfocar", "resalta", "resaltar", "oscurece")
+            ) else "signal"
+            return LLMResponse(
+                text=(
+                    "La partitura está justo debajo del piano: la franja se "
+                    "abre con su icono, en la esquina inferior derecha."
+                ),
+                tool_call={
+                    "name": "point_at",
+                    "arguments": {"target": "partitura", "mode": modo},
+                },
                 provider="mock",
             )
 

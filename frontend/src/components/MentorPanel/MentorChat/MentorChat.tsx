@@ -1,5 +1,5 @@
-// description: Chat real del agente (B-012.8 bloque C): burbuja con la respuesta completa, escritura progresiva por bloques (rápida en largas), tamaño de letra dinámico según la longitud, mensaje de espera musical rotatorio (B-036.2: frases de chat-espera cada ~2,5 s mientras el turno está en vuelo, también en la carga de la interpretación maximizada), error visible y envío con Enter. Recupera y persiste el chat_id en localStorage para continuar la conversación y ejecuta la orden que el backend devuelve en client_action a través de executeClientAction (reproducir publica en piece-store y navega al piano, las órdenes de transporte viajan por agent-commands y abrir_practica crea sesión y navega a ella). Desde B-012.6, con sesión abierta, enseña el chip «Pedir pista al agente» (AgentHintButton), escribe la propuesta validada en la propia burbuja y guarda su procedencia en session-store para el diagnóstico del estado de sesión. Con B-032.7 la oferta del mentor se escribe EN la burbuja («¿Te muestro el compás 3?», «¿Repetimos la demostración?») y sus respuestas viven en la franja OfferActions con píldoras del estilo del chip, publicando la decisión en offer-choice; el mensaje de espera sale de chat-prompt (bienvenida con nombre o genérico). B-032.10 añade el feed informativo (chat-feed): las líneas «hito de la práctica» (reproducir, pausar, parar, cambio de modo, práctica abierta/cerrada) se pintan DENTRO de la burbuja con .informantLine, apiladas (máx 3, FIFO), con la misma máquina de escribir de la conversación sobre la línea nueva, sin borrar respuestas y sin entrar en el historial del LLM; el chip de pista se vuelve translúcido cuando el texto es muy largo y recupera la opacidad al hover. B-033.4 da contenido al modo interpretación (maximizado, revisión del 2026-11-08: botón de producto): descarga el informe de la sesión una vez (getPracticeReport), renderiza los bloques deterministas del `summary` (session-interpretation.ts, lib pura) y pide la redacción amable del agente por un turno efímero del chat (ephemeral, sin historial) cuya procedencia va a session-store.lastStep; con el Mock o si falla, el fallback es el determinismo, sin error visible.
-// context: B-012.8; el backend propone funciones y valida, el navegador ejecuta. La respuesta no se recorta: la burbuja es de altura fija y hace scroll cuando el texto no cabe, así que el usuario puede leerla entera. La animación de escritura usa typingStep para no alargarse ~25 s en respuestas de ~1400 caracteres. Usa useRouter de Next para navegar tras ejecutar la orden; un fallo de la orden se enseña sin borrar la respuesta. La pista del agente reutiliza ese mismo mecanismo de escritura y su traducción vive en lib/agent-hint.ts. La oferta del mentor vive del último agentAction del almacén y de un estado local mínimo (repeticiones), sin tocar el WS. El nombre del usuario es estado, no ref: el mensaje de espera lo lee en el render. La interpretación (B-033.4) comparte chat_id con la conversación para que el agente redacte con memoria, pero su turno no se graba en la historia y su render va en la burbuja maximizada (no en la de la conversación).
+// description: Chat real del agente (B-012.8 bloque C): burbuja con la respuesta completa, escritura progresiva por bloques (rápida en largas), tamaño de letra dinámico según la longitud, mensaje de espera musical rotatorio (B-036.2: frases de chat-espera cada ~2,5 s mientras el turno está en vuelo, también en la carga de la interpretación maximizada), error visible y envío con Enter. Recupera y persiste el chat_id en localStorage para continuar la conversación y ejecuta la orden que el backend devuelve en client_action a través de executeClientAction (reproducir publica en piece-store y navega al piano, las órdenes de transporte viajan por agent-commands y abrir_practica crea sesión y navega a ella). Desde B-012.6, con sesión abierta, enseña el chip «Pedir pista al agente» (AgentHintButton), escribe la propuesta validada en la propia burbuja y guarda su procedencia en session-store para el diagnóstico del estado de sesión. Con B-032.7 la oferta del mentor se escribe EN la burbuja («¿Te muestro el compás 3?», «¿Repetimos la demostración?») y sus respuestas viven en la franja OfferActions con píldoras del estilo del chip, publicando la decisión en offer-choice; el mensaje de espera sale de chat-prompt (bienvenida con nombre o genérico). B-032.10 añade el feed informativo (chat-feed): las líneas «hito de la práctica» (reproducir, pausar, parar, cambio de modo, práctica abierta/cerrada) se pintan DENTRO de la burbuja con .informantLine, apiladas (máx 3, FIFO), con la misma máquina de escribir de la conversación sobre la línea nueva, sin borrar respuestas y sin entrar en el historial del LLM; el chip de pista se vuelve translúcido cuando el texto es muy largo y recupera la opacidad al hover. B-033.4 da contenido al modo interpretación (maximizado, revisión del 2026-11-08: botón de producto): descarga el informe de la sesión una vez (getPracticeReport), renderiza los bloques deterministas del `summary` (session-interpretation.ts, lib pura) y pide la redacción amable del agente por un turno efímero del chat (ephemeral, sin historial) cuya procedencia va a session-store.lastStep; con el Mock o si falla, el fallback es el determinismo, sin error visible. B-033.8: el chip de pista es multimodo — modo = fin de pieza (latch ronda-final-store) Y señales de la ronda > 0 (event-driven desde PracticeBridge, sin polling); en modo informe la acción abre la interpretación (setReportMode) y SELLA la ronda on-demand (POST /finish + POST /runs: la siguiente ronda nace con run nuevo); reset del latch al cambiar de sessionId (tras Reiniciar sesión el chip nace en pista).
+// context: B-012.8; el backend propone funciones y valida, el navegador ejecuta. La respuesta no se recorta: la burbuja es de altura fija y hace scroll cuando el texto no cabe, así que el usuario puede leerla entera. La animación de escritura usa typingStep para no alargarse ~25 s en respuestas de ~1400 caracteres. Usa useRouter de Next para navegar tras ejecutar la orden; un fallo de la orden se enseña sin borrar la respuesta. La pista del agente reutiliza ese mismo mecanismo de escritura y su traducción vive en lib/agent-hint.ts. La oferta del mentor vive del último agentAction del almacén y de un estado local mínimo (repeticiones), sin tocar el WS. El nombre del usuario es estado, no ref: el mensaje de espera lo lee en el render. La interpretación (B-033.4) comparte chat_id con la conversación para que el agente redacte con memoria, pero su turno no se graba en la historia y su render va en la burbuja maximizada (no en la de la conversación). Desde 2026-12-07 monta la señalización: su executeAction despacha point_at y entrega al bocadillo la misma respuesta del turno, congelada.
 
 "use client";
 
@@ -21,6 +21,7 @@ import {
   publishAgentCommand,
   fetchPieceInfo,
 } from "../../../lib/agent-commands";
+import { pointAt } from "../../../lib/spotlight-store";
 import {
   ApiError,
   createSession,
@@ -556,38 +557,46 @@ export function MentorChat({
       },
       {
         send: (payload) => sendAgentMessage(payload, tokenRef.current ?? undefined),
-        executeAction: (action) =>
-          executeClientAction(action, {
-            publishPiece: publishPianoPiece,
-            publishCommand: publishAgentCommand,
-            createPracticeSession: createSession,
-            navigate: (path) => {
-              void router.push(path);
-            },
-            resolvePiece: fetchPieceInfo,
-            // B-032.7: «otra vez», «muéstralo» y «sigo yo» conversados viajan
-            // por el bus de la oferta, igual que las píldoras de la burbuja.
-            chooseOffer: publishOfferChoice,
-            // B-033.8: «muéstrame el segundo compás». En sesión la demostración
-            // va por las vías del agente (control, suspensión y vuelta al
-            // alumno); fuera de ella —o si el POST no está disponible— la
-            // demuestra localmente el transporte sobre la pieza cargada.
-            showMeasure: async (measure) => {
-              const sessionIdNow = session.sessionId;
-              if (sessionIdNow !== null) {
-                try {
-                  await executeAgentAction(sessionIdNow, "demonstrate", {
-                    from_measure: measure - 1,
-                    to_measure: measure,
-                  });
-                  return;
-                } catch {
-                  // Sin la vía del agente, el compás se demuestra igual.
+        executeAction: (action, reply) =>
+          executeClientAction(
+            action,
+            {
+              publishPiece: publishPianoPiece,
+              publishCommand: publishAgentCommand,
+              createPracticeSession: createSession,
+              navigate: (path) => {
+                void router.push(path);
+              },
+              resolvePiece: fetchPieceInfo,
+              // B-032.7: «otra vez», «muéstralo» y «sigo yo» conversados viajan
+              // por el bus de la oferta, igual que las píldoras de la burbuja.
+              chooseOffer: publishOfferChoice,
+              // B-033.8: «muéstrame el segundo compás». En sesión la demostración
+              // va por las vías del agente (control, suspensión y vuelta al
+              // alumno); fuera de ella —o si el POST no está disponible— la
+              // demuestra localmente el transporte sobre la pieza cargada.
+              showMeasure: async (measure) => {
+                const sessionIdNow = session.sessionId;
+                if (sessionIdNow !== null) {
+                  try {
+                    await executeAgentAction(sessionIdNow, "demonstrate", {
+                      from_measure: measure - 1,
+                      to_measure: measure,
+                    });
+                    return;
+                  } catch {
+                    // Sin la vía del agente, el compás se demuestra igual.
+                  }
                 }
-              }
-              publishAgentCommand("mostrar_compas", measure);
+                publishAgentCommand("mostrar_compas", measure);
+              },
+              // Señalizar: `point_at` abre el bocadillo junto al elemento. El
+              // store congela el texto, así que un «Pausado» posterior no lo
+              // reescribe; otro point_at sí lo reemplaza.
+              pointAt: (target, mode, text) => pointAt({ target, mode, text }) !== null,
             },
-          }),
+            reply,
+          ),
       },
     );
 

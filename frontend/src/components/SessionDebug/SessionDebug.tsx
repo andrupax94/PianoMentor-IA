@@ -1,5 +1,5 @@
 // description: Pestaña «Depurar» del panel de estado (B-033.2, dev-only) con cuatro sub-pestañas: «Escenarios» (lanzar los escenarios del pianista robot de B-033.1 con relanzar y parar), «Registro» (registro en vivo de señales e intervenciones, trazas [audio] si «Traza de audio» está activa e interruptor «rec» de grabación temporal), «Informe» (el informe técnico JSON de B-033.3 + unzip descargable de B-033.5 y el botón «Reiniciar sesión») y «LLM» (caos de verificación de B-036.1: simular 429 una vez o siempre para probar los reintentos sin saturar el proveedor).
-// context: Solo se carga con NODE_ENV !== "production" (lazy en SessionStatusLive). No gobierna el transporte directamente: al lanzar un escenario hace stop + play desde 0 por las vías existentes y el resto es disparar-observar (eventos practice:scenario-* que captura PracticeBridge). El log vive en practice-debug.ts (las trazas [audio] entran por audio-trace, canal audio); el interruptor rec lo gobierna rec-store (arranque automático con robot/demostración, WAV temporal en memoria); «Reiniciar sesión» para robot/transporte/rec/registro/consola/grabación y abre una sesión NUEVA de la misma pieza (el informe y la evaluación parten de cero con el id nuevo); el informe es fetch on-demand en su sub-pestaña (la interpretación pedagógica del mentor vive en el chat, B-033.4).
+// context: Solo se carga con NODE_ENV !== "production" (lazy en SessionStatusLive). No gobierna el transporte directamente: al lanzar un escenario hace stop + play desde 0 por las vías existentes y el resto es disparar-observar (eventos practice:scenario-* que captura PracticeBridge). El log vive en practice-debug.ts (las trazas [audio] entran por audio-trace, canal audio); el interruptor rec lo gobierna rec-store (arranque automático con robot/demostración, WAV temporal en memoria); «Reiniciar sesión» para robot/transporte/rec/registro/consola/grabación y abre una sesión NUEVA de la misma pieza (el informe y la evaluación parten de cero con el id nuevo); el informe es fetch on-demand en su sub-pestaña (la interpretación pedagógica del mentor vive en el chat, B-033.4). B-038: el preroll síncrono del lanzador de escenarios fija START_LEAD_S (antes defaultPreroll_s, que dependía del tempo). Desde 2026-12-07 la pestaña «Señal» (dev) prueba el bocadillo del mentor apuntando al logo, en modo señalizar y en modo enfocar.
 
 "use client";
 
@@ -28,6 +28,7 @@ import {
 } from "../../lib/rec-store";
 import { recorderSupported } from "../../lib/practice-recorder";
 import { getSessionSnapshot, subscribeSession } from "../../lib/session-store";
+import { pointAt } from "../../lib/spotlight-store";
 import { useTransport } from "../../lib/transport-context";
 import { getWaitModeSnapshot, setWaitModeEnabled, subscribeWaitMode } from "../../lib/wait-mode-store";
 import { useRouter } from "next/navigation";
@@ -36,8 +37,8 @@ import { PracticeReport } from "./PracticeReport/PracticeReport";
 import { usePracticeModeChange } from "../PracticeModeBridge";
 import styles from "./SessionDebug.module.css";
 
-/** Sub-pestañas internas del panel Depurar (escenarios/registro/informe/llm). */
-type DebugTab = "escenarios" | "registro" | "informe" | "llm";
+/** Sub-pestañas internas del panel Depurar (escenarios/registro/informe/llm/señal). */
+type DebugTab = "escenarios" | "registro" | "informe" | "llm" | "senal";
 
 /** Etiqueta y descripción corta de cada escenario (menú v1). */
 const SCENARIO_LABELS: Record<ScenarioId, { label: string; desc: string }> = {
@@ -151,10 +152,11 @@ export function SessionDebug() {
     }
   };
 
-  if (session.sessionId === null && tab !== "informe" && tab !== "llm") {
+  if (session.sessionId === null && tab !== "informe" && tab !== "llm" && tab !== "senal") {
     // Antes todo el panel callaba sin sesión; con sub-pestañas, «Informe»
     // sigue navegable y las otras dos explican (como hacía B-033.2). La pestaña
     // LLM tampoco necesita sesión: el caos es global del proceso del backend.
+    // «Señal» es pura interfaz: el logo está en la cabecera de todas las rutas.
     return (
       <div className={styles.debug}>
         <DebugTabstrip tab={tab} setTab={setTab} />
@@ -281,6 +283,47 @@ export function SessionDebug() {
       {/* B-036.1: caos del LLM para verificar a mano los reintentos. No
           necesita sesión: el modo vive en el proceso del backend. */}
       {tab === "llm" && <LlmDebug />}
+
+      {/* Señalización (prueba de producto): el bocadillo del mentor anclado a
+          un elemento. Se prueba con el logo, que está en la cabecera de todas
+          las rutas; la partitura espera a que cierre el chat que la trabaja. */}
+      {tab === "senal" && (
+        <>
+          <h3>Señalización</h3>
+          <div className={styles.robotActions}>
+            <button
+              type="button"
+              className={styles.secondary}
+              onClick={() =>
+                pointAt({
+                  target: "logo",
+                  mode: "signal",
+                  text: "Aquí está el logo: desde cualquier página te devuelve al inicio.",
+                })
+              }
+            >
+              Señalar el logo
+            </button>
+            <button
+              type="button"
+              className={styles.secondary}
+              onClick={() =>
+                pointAt({
+                  target: "logo",
+                  mode: "focus",
+                  text: "Fíjate en el logo: es la vuelta a casa desde cualquier página.",
+                })
+              }
+            >
+              Enfocar el logo
+            </button>
+          </div>
+          <span className={styles.desc}>
+            Señalar deja la página usable. Enfocar oscurece el resto y cierra con doble
+            clic fuera, con un clic sobre el logo o con «Cerrar» (también Escape).
+          </span>
+        </>
+      )}
     </div>
   );
 }
@@ -334,6 +377,15 @@ function DebugTabstrip({
         onClick={() => setTab("llm")}
       >
         LLM
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={tab === "senal"}
+        className={tab === "senal" ? styles.subtabActive : styles.subtab}
+        onClick={() => setTab("senal")}
+      >
+        Señal
       </button>
     </div>
   );

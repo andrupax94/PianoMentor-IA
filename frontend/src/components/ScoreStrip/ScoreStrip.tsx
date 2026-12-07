@@ -586,6 +586,9 @@ export function ScoreStrip({ player }: ScoreStripProps) {
           className={styles.floatToggle}
           aria-label="Mostrar partitura"
           aria-expanded={false}
+          /* Señalizable: plegada, lo que representa la partitura es el
+             icono que la abre (el bocadillo del mentor lo apunta). */
+          data-mentor-target="partitura"
           onClick={() => setScoreStripExpanded(true)}
         >
           <span
@@ -609,6 +612,8 @@ export function ScoreStrip({ player }: ScoreStripProps) {
           ref={viewportRef}
           id="score-strip-body"
           className={`${styles.viewport} ${grabbing ? styles.grabbing : ""}`}
+          /* Señalizable: desplegada, el bocadillo del mentor apunta aquí. */
+          data-mentor-target="partitura"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}

@@ -1,5 +1,6 @@
-# description: Chat del agente: registro de funciones (con las respuestas a la oferta del mentor, B-032.7), MockProvider, memoria y endpoint (B-012.8).
+# description: Chat del agente: registro de funciones (con las respuestas a la oferta del mentor, B-032.7, y point_at con su catálogo cerrado), MockProvider, memoria y endpoint (B-012.8).
 # context: Todo probado con MockProvider (sin red ni clave), incluido su bucle de dos pasos
+
 # (buscar -> decidir con el resultado -> acción del navegador); el proveedor real se prueba aparte.
 
 from __future__ import annotations
@@ -26,7 +27,14 @@ from piano_mentor.database import (
 )
 from piano_mentor.llm import FallbackProvider, LLMProvider, LLMResponse
 from piano_mentor.main import app
-from piano_mentor.tools import REGISTRY, ToolError, execute_tool, list_tools, tool_names
+from piano_mentor.tools import (
+    POINT_AT_TARGETS,
+    REGISTRY,
+    ToolError,
+    execute_tool,
+    list_tools,
+    tool_names,
+)
 
 client = TestClient(app)
 
@@ -107,6 +115,32 @@ def test_mostrar_compas_viaja_como_accion_de_navegador() -> None:
     assert tool.parameters["required"] == ["measure"]
 
 
+def test_point_at_senala_solo_destinos_del_catalogo() -> None:
+    """La señalización viaja como `client_action` y el destino es un enum
+    cerrado: el modelo elige un nombre, nunca un selector CSS (ADR-0004)."""
+    tool = REGISTRY.get("point_at")
+
+    assert tool.side == "client"
+    assert tool.parameters["required"] == ["target"]
+    destino = tool.parameters["properties"]["target"]
+    assert destino["enum"] == list(POINT_AT_TARGETS)
+    # Modo opcional, con señalizar como comportamiento por defecto en el front.
+    assert tool.parameters["properties"]["mode"]["enum"] == ["signal", "focus"]
+    assert "logo" in POINT_AT_TARGETS
+    assert "partitura" in POINT_AT_TARGETS
+
+
+def test_point_at_redacta_la_accion_sin_inventar_texto() -> None:
+    assert ChatService._redactar_accion("point_at", {"target": "logo"}, {}) == (
+        "El logo está arriba a la izquierda, en la cabecera: desde cualquier "
+        "página te devuelve al inicio."
+    )
+    assert ChatService._redactar_accion("point_at", {"target": "partitura"}, {}) == (
+        "La partitura está justo debajo del piano: la franja se abre con su "
+        "icono, en la esquina inferior derecha."
+    )
+
+
 def test_registro_solo_funciones_conocidas() -> None:
     nombres = set(tool_names())
     esperadas = {
@@ -122,6 +156,9 @@ def test_registro_solo_funciones_conocidas() -> None:
         # B-033.8: «muéstrame el segundo compás», de navegador como su primo
         # reproducir_pieza — el piano es el que demuestra, el chat solo elige.
         "mostrar_compas",
+        # Señalización: el bocadillo del mentor junto a un elemento. De
+        # navegador; el destino es del catálogo cerrado (POINT_AT_TARGETS).
+        "point_at",
     }
     assert esperadas <= nombres
 
@@ -263,6 +300,50 @@ def test_mock_provoder_reconoce_reproduce() -> None:
     assert respuesta.tool_call is not None
     assert respuesta.tool_call["name"] == "buscar_pieza"
     assert "bach" in str(respuesta.tool_call["arguments"]).lower()
+
+
+def test_mock_provoder_senala_el_logo_en_modo_senal() -> None:
+    respuesta = MockProvider().chat(
+        [{"role": "user", "content": "¿dónde está el logo?"}],
+        list_tools(),
+    )
+    assert respuesta.tool_call is not None
+    assert respuesta.tool_call["name"] == "point_at"
+    assert respuesta.tool_call["arguments"] == {"target": "logo", "mode": "signal"}
+    # El texto del bocadillo es la propia respuesta del turno (se congela en
+    # el navegador): aquí solo se comprueba que hay algo que enseñar.
+    assert respuesta.text
+
+
+def test_mock_provoder_senala_el_logo_en_modo_enfocar() -> None:
+    respuesta = MockProvider().chat(
+        [{"role": "user", "content": "resalta el logo"}],
+        list_tools(),
+    )
+    assert respuesta.tool_call is not None
+    assert respuesta.tool_call["arguments"] == {"target": "logo", "mode": "focus"}
+
+
+def test_mock_provoder_senala_la_partitura() -> None:
+    respuesta = MockProvider().chat(
+        [{"role": "user", "content": "¿dónde está la partitura?"}],
+        list_tools(),
+    )
+    assert respuesta.tool_call is not None
+    assert respuesta.tool_call["name"] == "point_at"
+    assert respuesta.tool_call["arguments"] == {"target": "partitura", "mode": "signal"}
+    # «muéstrame la partitura» también empieza por «muéstrame»: señalar gana
+    # a la oferta del mentor porque el destino pedido es de la interfaz.
+    assert respuesta.text
+
+
+def test_mock_provoder_enfoca_la_partitura() -> None:
+    respuesta = MockProvider().chat(
+        [{"role": "user", "content": "oscurece el resto y resalta la partitura"}],
+        list_tools(),
+    )
+    assert respuesta.tool_call is not None
+    assert respuesta.tool_call["arguments"] == {"target": "partitura", "mode": "focus"}
 
 
 # ---------------------------------------------------------------------------

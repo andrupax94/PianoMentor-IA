@@ -1,10 +1,12 @@
-// description: Acciones que el agente manda al navegador: canal al transporte, ejecución de client_action y, desde B-032.7, las respuestas del alumno a la oferta del mentor conversadas con el chat.
-// context: B-012.8 bloque C; el backend solo devuelve la intención y valida contra la lista blanca, aquí se convierte en efectos reales con las dependencias inyectadas (piece-store, agent-commands, createSession, navegación, offer-choice), igual que piece-store: publicar/suscribirse, en memoria y sin persistencia. El LLM nunca toca el reloj de reproducción: solo elige el nombre de la función.
+// description: Acciones que el agente manda al navegador: canal al transporte, ejecución de client_action y, desde B-032.7, las respuestas del alumno a la oferta del mentor conversadas con el chat. Incluye point_at (señalizar un elemento con el bocadillo del mentor), que valida el destino contra el catálogo cerrado y congela el texto del bocadillo.
+// context: B-012.8 bloque C; el backend solo devuelve la intención y valida contra la lista blanca, aquí se convierte en efectos reales con las dependencias inyectadas (piece-store, agent-commands, createSession, navegación, offer-choice, señales de la partitura), igual que piece-store: publicar/suscribirse, en memoria y sin persistencia. El LLM nunca toca el reloj de reproducción: solo elige el nombre de la función. En point_at, un destino fuera del catálogo se ignora en silencio y el texto es el de la orden o, si no viene, la respuesta del turno (lo mismo que lee el alumno en el chat).
 
 import { getPieceDetail } from "./api-client";
 import type { AgentClientAction } from "./api-client";
 import { publishOfferChoice, type OfferChoice } from "./offer-choice";
 import type { PianoPiece } from "./piece-store";
+import type { SpotlightMode } from "./spotlight-store";
+import { isSpotlightTargetName, type SpotlightTargetName } from "./spotlight-targets";
 
 /** Órdenes de transporte que viajan por este canal; las aplica PlaybackArea.
  *  `mostrar_compas` demuestra localmente UN compás de la pieza cargada
@@ -73,6 +75,12 @@ export interface AgentActionDeps {
   chooseOffer: (choice: OfferChoice) => void;
   /** B-033.8: demuestra UN compás pedido por el alumno («muéstrame el segundo compás»). */
   showMeasure: (measure: number) => void;
+  /**
+   * Señala un elemento con el bocadillo del mentor (`point_at`). El nombre ya
+   * viene validado contra el catálogo cerrado; devuelve false si el destino no
+   * está en pantalla.
+   */
+  pointAt: (target: SpotlightTargetName, mode: SpotlightMode, text: string) => boolean;
 }
 
 /**
@@ -80,10 +88,15 @@ export interface AgentActionDeps {
  * Devuelve true si hubo algo que ejecutar; lanza si una acción falla
  * (por ejemplo, abrir una práctica con una pieza inexistente).
  * Las acciones fuera de la lista blanca se ignoran sin tocar nada.
+ *
+ * `reply` es la respuesta de este turno: `point_at` la usa como texto del
+ * bocadillo cuando la orden no trae uno propio, para que el alumno lea lo
+ * mismo en el chat y junto al elemento señalado.
  */
 export async function executeClientAction(
   action: AgentClientAction | null,
   deps: AgentActionDeps,
+  reply = "",
 ): Promise<boolean> {
   if (action === null) return false;
   const args = action.arguments ?? {};
@@ -155,6 +168,21 @@ export async function executeClientAction(
   if (action.name === "descartar_oferta") {
     deps.chooseOffer("dismiss");
     return true;
+  }
+
+  // Señalización: el bocadillo del mentor junto a un elemento. El destino es
+  // del catálogo cerrado (data-mentor-target); un nombre inventado por el LLM
+  // se ignora en silencio, como cualquier orden fuera de la lista blanca. El
+  // texto se congela aquí: si la orden no trae uno, se usa la respuesta de este
+  // turno, que es el mismo mensaje que el alumno lee en el chat.
+  if (action.name === "point_at") {
+    const target = typeof args.target === "string" ? args.target.trim() : "";
+    if (!isSpotlightTargetName(target)) return false;
+    const mode: SpotlightMode = args.mode === "focus" ? "focus" : "signal";
+    const requested = typeof args.text === "string" ? args.text.trim() : "";
+    const text = requested !== "" ? requested : reply.trim();
+    if (text === "") return false;
+    return deps.pointAt(target, mode, text);
   }
 
   return false;

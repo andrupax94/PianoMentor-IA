@@ -1,5 +1,6 @@
-# description: Registro de funciones del chat con lista blanca cerrada (B-012.8): ToolDef y REGISTRY con 13 funciones (4 de servidor, 9 de navegador —incluidas las 3 de la oferta del mentor B-032.7— y, desde B-033.8, mostrar_compas de navegador).
-# context: Lista blanca de órdenes que el modelo puede elegir. Cada función
+# description: Registro de funciones del chat con lista blanca cerrada (B-012.8): define ToolDef (name, description en español, parameters como JSON Schema y side server/client) y REGISTRY con 13 funciones — listar_piezas, buscar_pieza, info_pieza y estado_sesion de servidor; reproducir_pieza, pausar, reanudar, parar y abrir_practica de navegador; y, desde B-032.7, aceptar_oferta, descartar_oferta y repetir_demo de navegador (la respuesta del alumno a la oferta del mentor, sin parámetros: los de la demo los guarda el backend). point_at es de navegador y señala un elemento con el bocadillo del mentor; su destino es un enum cerrado (POINT_AT_TARGETS, espejo de spotlight-targets.ts), nunca un selector libre. Expone list_tools(), tool_names(), execute_tool() y ToolError. buscar_pieza compara por palabras sueltas (sin acentos, con prefijo cuando el lado corto llega a 4 letras) y ordena los candidatos por número de coincidencias, conservando el orden del catálogo en los empates.
+# context: La lista blanca es el criterio de honestidad del agente: lo que no está aquí se rechaza antes de ejecutarse. El reparto side fija la frontera arquitectónica: el backend ejecuta las de servidor (tienen la BD) y solo devuelve la intención de las de navegador, porque el transporte y el audio viven en el navegador (B-012.8 decisión 3). La búsqueda por palabras en vez de la frase entera es lo que permite encadenar buscar -> reproducir en un turno: el proveedor reduce la orden a palabras clave y el servidor devuelve candidatos ordenados y deterministas (así «minueto bach» encuentra el Minueto antes que una Invention que solo encaja con «bach»). point_at sigue la misma regla de ADR-0004: el modelo propone un nombre del catálogo y añadir un destino son dos líneas (aquí y en spotlight-targets.ts) más el atributo data-mentor-target en el componente.
+
 # declara nombre, descripción (en español, es lo que lee el modelo), parámetros
 # (JSON Schema) y si su ejecución es del servidor (lectura de catálogo/estado) o
 # del navegador (reproducción, pausa, abrir práctica, responder la oferta del
@@ -46,6 +47,14 @@ def _coincide(token: str, palabras: set[str]) -> bool:
 
 class ToolError(Exception):
     """Una función registrada no pudo ejecutarse; se informa al modelo y el turno sigue."""
+
+
+# Destinos que puede señalar el bocadillo del mentor (`point_at`). Catálogo
+# cerrado y espejo de `frontend/src/lib/spotlight-targets.ts`: el modelo elige
+# un nombre de esta lista, nunca un selector CSS ni una ruta del DOM (ADR-0004).
+# Añadir un destino son dos líneas — aquí y allí — más el atributo en el
+# componente que se quiera señalar.
+POINT_AT_TARGETS: tuple[str, ...] = ("logo", "partitura")
 
 
 class FunctionTool:
@@ -267,6 +276,55 @@ class ToolRegistry:
                         }
                     },
                     "required": ["measure"],
+                    "additionalProperties": False,
+                },
+                side="client",
+            )
+        )
+        # --- Señalización: el bocadillo del mentor junto a un elemento --------
+        # El texto que se lee en el bocadillo es opcional: si el modelo no lo
+        # manda, el navegador usa su propia respuesta de este turno (el mismo
+        # mensaje del chat, congelado). El destino es del catálogo cerrado.
+        self.register(
+            FunctionTool(
+                name="point_at",
+                description=(
+                    "Señala un elemento de la interfaz con un bocadillo flotante "
+                    "junto a él, mientras respondes. Úsalo cuando ayudes a "
+                    "localizar algo en pantalla («¿dónde está el logo?», «no "
+                    "encuentro el tempo»), no en cada respuesta. Destinos "
+                    "disponibles: logo (el logo de la cabecera, que desde "
+                    "cualquier página vuelve al inicio) y partitura (la franja "
+                    "de partitura grabada que hay bajo el piano; si está "
+                    "plegada, lo que se señala es su icono de abrir, en la "
+                    "esquina inferior derecha)."
+                ),
+                parameters={
+                    "type": "object",
+                    "properties": {
+                        "target": {
+                            "type": "string",
+                            "enum": list(POINT_AT_TARGETS),
+                            "description": "Elemento del catálogo que se señala",
+                        },
+                        "mode": {
+                            "type": "string",
+                            "enum": ["signal", "focus"],
+                            "description": (
+                                "«signal» deja la página usable (por defecto); "
+                                "«focus» oscurece el resto para que solo se vea "
+                                "el elemento señalado"
+                            ),
+                        },
+                        "text": {
+                            "type": "string",
+                            "description": (
+                                "Texto del bocadillo; si no lo pones se usa tu "
+                                "respuesta de este turno"
+                            ),
+                        },
+                    },
+                    "required": ["target"],
                     "additionalProperties": False,
                 },
                 side="client",

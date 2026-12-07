@@ -1,0 +1,200 @@
+/* description: Estilos del bocadillo señalizado: capa fija, panel con el borde degradado de la casa, triángulo recortado con clip-path por lado (data-side), aro dorado y máscara SVG del modo enfocar y respeto de prefers-reduced-motion. */
+/* context: El triángulo es un nodo span con relleno --panel que tapa el borde en la base: un ::before chocaría con el borde y un cuadrado rotado se pierde contra el fondo oscuro. Sin frameworks nuevos; tokens de globals.css. La caja repite el lenguaje visual de la burbuja del chat (--panel, borde degradado por máscara, Manrope), pero el triángulo va en un nodo aparte porque ::before ya lo ocupa ese borde. El bocadillo aísla su propio stacking context (isolation) para que la flecha con z-index negativo se pinte sobre su fondo pero no se cuele bajo la máscara. */
+
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 700;
+  /* La capa no bloquea: solo el scrim y el bocadillo capturan el puntero. */
+  pointer-events: none;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  animation: spotlight-scrim-in 160ms ease-out;
+}
+
+/* Aro del foco: el oro de la casa, sin relleno. */
+.ring {
+  fill: none;
+  stroke: var(--gold-soft);
+  stroke-width: 2;
+}
+
+.callout {
+  position: absolute;
+  z-index: 1;
+  /* Contexto propio para que el triángulo (z-index 0, después del ::before en
+     el orden de pintado) quede por encima del borde y no se cuele bajo la
+     máscara del modo enfocar. */
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text-soft);
+  font-family: var(--font2);
+  font-size: 0.95rem;
+  line-height: 1.35;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+
+/* Mismo borde degradado que la burbuja del chat (máscara en vez de border). */
+.callout::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid transparent;
+  background: var(--gradient1) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* La animación corre cuando ya hay colocación (data-placed): antes la caja
+   está oculta para medirse y no debe gastar el movimiento. */
+.callout[data-placed="true"] {
+  animation: spotlight-callout-in 180ms ease-out;
+}
+
+@keyframes spotlight-scrim-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes spotlight-callout-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.text {
+  margin: 0;
+}
+
+.close {
+  align-self: flex-end;
+  padding: 4px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.close:hover {
+  border-color: var(--gold-soft);
+  color: var(--gold);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 2px;
+}
+
+/* Triángulo de pensamiento. No puede ser ::before (ese hueco lo ocupa el borde
+   degradado) ni un cuadrado rotado sin más: contra el fondo oscuro se perdería.
+   Se dibuja como triángulo recortado con el mismo degradado de la casa y un
+   relleno interior de --panel, que tapa el borde del bocadillo en la base para
+   que la punta parezca fundida con él. La base de cada lado es el borde que se
+   pega al bocadillo y no lleva trazo. */
+.arrow {
+  position: absolute;
+  width: 20px;
+  height: 11px;
+  background: var(--gradient1);
+  /* Punta arriba (lado «bottom»: el bocadillo va debajo del foco). */
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  z-index: 0;
+}
+
+.arrow::after {
+  content: "";
+  position: absolute;
+  /* Trazo de 2px en los lados inclinados y en la punta; 0 en la base. */
+  inset: 2px 2px 0;
+  background: var(--panel);
+  clip-path: inherit;
+}
+
+.callout[data-side="top"] .arrow {
+  top: calc(100% - 3px);
+  left: calc(var(--arrow-offset, 50%) - 10px);
+  /* Punta abajo: el bocadillo va encima del foco. */
+  clip-path: polygon(50% 100%, 0 0, 100% 0);
+}
+
+.callout[data-side="top"] .arrow::after {
+  inset: 0 2px 2px;
+}
+
+.callout[data-side="bottom"] .arrow {
+  bottom: calc(100% - 3px);
+  left: calc(var(--arrow-offset, 50%) - 10px);
+}
+
+.callout[data-side="left"] .arrow,
+.callout[data-side="right"] .arrow {
+  width: 11px;
+  height: 20px;
+}
+
+.callout[data-side="left"] .arrow {
+  left: calc(100% - 3px);
+  top: calc(var(--arrow-offset, 50%) - 10px);
+  /* Punta a la derecha: el bocadillo va a la izquierda del foco. */
+  clip-path: polygon(100% 50%, 0 0, 0 100%);
+}
+
+.callout[data-side="left"] .arrow::after {
+  inset: 2px 2px 2px 0;
+}
+
+.callout[data-side="right"] .arrow {
+  right: calc(100% - 3px);
+  top: calc(var(--arrow-offset, 50%) - 10px);
+  /* Punta a la izquierda. */
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+
+.callout[data-side="right"] .arrow::after {
+  inset: 2px 0 2px 2px;
+}
+
+/* Sin lado (foco mayor que la pantalla) no hay flecha que dibujar. */
+.callout[data-side="center"] .arrow {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .callout[data-placed="true"] {
+    animation: none;
+  }
+}

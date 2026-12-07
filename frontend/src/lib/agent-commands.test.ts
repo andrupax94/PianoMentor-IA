@@ -1,4 +1,4 @@
-// description: Tests del canal de comandos del agente y del despacho de client_action, incluidas las respuestas a la oferta del mentor (B-032.7).
+// description: Tests del canal de comandos del agente y del despacho de client_action, incluidas las respuestas a la oferta del mentor (B-032.7) y point_at (destino del catálogo, modo, texto congelado y destino inexistente).
 // context: Criterio de B-012.8 bloque C y B-032.7; el navegador ejecuta las órdenes y el backend no toca el reloj. Sin DOM: los efectos llegan inyectados y se comprueban como fakes.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -32,6 +32,7 @@ function makeDeps(overrides: Partial<AgentActionDeps> = {}): AgentActionDeps {
     })),
     chooseOffer: vi.fn(),
     showMeasure: vi.fn(),
+    pointAt: vi.fn(() => true),
     ...overrides,
   };
 }
@@ -155,6 +156,79 @@ describe("executeClientAction", () => {
     expect(await executeClientAction(action("mostrar_compas", {}), deps)).toBe(false);
     expect(await executeClientAction(action("mostrar_compas", { measure: 0 }), deps)).toBe(false);
     expect(deps.showMeasure).not.toHaveBeenCalled();
+  });
+
+  it("point_at señala el destino del catálogo con la respuesta congelada", async () => {
+    const deps = makeDeps();
+
+    // Sin `text` en la orden: el bocadillo usa la respuesta de este turno, que
+    // es el mismo mensaje que el alumno lee en el chat.
+    const done = await executeClientAction(
+      action("point_at", { target: "logo" }),
+      deps,
+      "El logo está arriba a la izquierda.",
+    );
+
+    expect(done).toBe(true);
+    expect(deps.pointAt).toHaveBeenCalledWith(
+      "logo",
+      "signal",
+      "El logo está arriba a la izquierda.",
+    );
+  });
+
+  it("point_at con modo focus y texto propio los respeta", async () => {
+    const deps = makeDeps();
+
+    const done = await executeClientAction(
+      action("point_at", { target: "logo", mode: "focus", text: "Aquí está." }),
+      deps,
+      "Respuesta que no debe usarse.",
+    );
+
+    expect(done).toBe(true);
+    expect(deps.pointAt).toHaveBeenCalledWith("logo", "focus", "Aquí está.");
+  });
+
+  it("point_at despacha los destinos del catálogo (logo y partitura)", async () => {
+    const deps = makeDeps();
+
+    expect(
+      await executeClientAction(action("point_at", { target: "partitura" }), deps, "Aquí está."),
+    ).toBe(true);
+    expect(deps.pointAt).toHaveBeenCalledWith("partitura", "signal", "Aquí está.");
+    expect(
+      await executeClientAction(
+        action("point_at", { target: "partitura", mode: "focus" }),
+        deps,
+        "Aquí está.",
+      ),
+    ).toBe(true);
+    expect(deps.pointAt).toHaveBeenLastCalledWith("partitura", "focus", "Aquí está.");
+  });
+
+  it("point_at ignora destinos fuera del catálogo (nunca selectores del LLM)", async () => {
+    const deps = makeDeps();
+
+    expect(
+      await executeClientAction(action("point_at", { target: "#header-logo" }), deps, "Mira."),
+    ).toBe(false);
+    expect(deps.pointAt).not.toHaveBeenCalled();
+  });
+
+  it("point_at sin texto ni respuesta no abre un bocadillo vacío", async () => {
+    const deps = makeDeps();
+
+    expect(await executeClientAction(action("point_at", { target: "logo" }), deps)).toBe(false);
+    expect(deps.pointAt).not.toHaveBeenCalled();
+  });
+
+  it("point_at devuelve false si el destino no está en pantalla", async () => {
+    const deps = makeDeps({ pointAt: vi.fn(() => false) });
+
+    expect(
+      await executeClientAction(action("point_at", { target: "logo" }), deps, "Mira."),
+    ).toBe(false);
   });
 
   it("las respuestas a la oferta del mentor van al bus offer-choice (B-032.7)", async () => {

@@ -1,5 +1,6 @@
-# description: Orquestación de un turno del chat del agente (B-012.8). Desde B-036.3, si la cadena LLM se saturó (FallbackProvider.saturado) el caller puede pasar `aplazar` para encolar el trabajo: el turno responde igual con el fallback y la respuesta lleva `deferred`.
+# description: Orquestación de un turno del chat del agente (B-012.8). Desde B-036.3, si la cadena LLM se saturó (FallbackProvider.saturado) el caller puede pasar `aplazar` para encolar el trabajo: el turno responde igual con el fallback y la respuesta lleva `deferred`. El system prompt admite ayudar con la propia interfaz (point_at) sin abrir la puerta a charla de otros temas, y la redacción determinista de point_at explica el destino si el modelo no redactó.
 # context: Historial + contexto -> proveedor -> validación contra lista blanca ->
+
 # ejecución de funciones de servidor o devolución de la intención al navegador ->
 # redacción final. El LLM nunca toca MIDI ni el reloj de reproducción.
 
@@ -315,9 +316,12 @@ class ChatService:
             "Además, puedes responder preguntas teóricas de música y piano (qué es un compás, "
             "qué es un acorde, qué es el tempo, qué es una nota, qué es el ritmo, etc.) con "
             "explicaciones sencillas y pedagógicas, sin necesidad de invocar funciones. "
-            "Si la pregunta no tiene relación con música, piano, práctica o las piezas del "
-            "catálogo, no la respondas: di que solo puedes ayudar con temas musicales y de "
-            "práctica, y ofrece responder una pregunta de ese tipo."
+            "Cuando la duda sea de la propia interfaz —dónde está el logo, cómo volver al "
+            "inicio, dónde ver una pieza— puedes usar point_at para señalarlo en pantalla "
+            "mientras lo explicas; eso también es ayudar a practicar. "
+            "Si la pregunta no tiene relación con música, piano, práctica, las piezas del "
+            "catálogo o el uso de la propia aplicación, no la respondas: di que solo puedes "
+            "ayudar con temas musicales y de práctica, y ofrece responder una pregunta de ese tipo."
             + nombre_line
         )
         context_line = ""
@@ -354,6 +358,20 @@ class ChatService:
             return f"Abriendo la sesión de práctica para '{argumentos.get('piece_id')}'."
         if nombre == "mostrar_compas":
             return f"Mostrando el compás {argumentos.get('measure')} en el piano."
+        if nombre == "point_at":
+            # Sin redacción del modelo, al menos se explica el destino de forma
+            # útil: el bocadillo no debe quedar en un «mira ahí» seco.
+            if str(argumentos.get("target")) == "logo":
+                return (
+                    "El logo está arriba a la izquierda, en la cabecera: desde "
+                    "cualquier página te devuelve al inicio."
+                )
+            if str(argumentos.get("target")) == "partitura":
+                return (
+                    "La partitura está justo debajo del piano: la franja se "
+                    "abre con su icono, en la esquina inferior derecha."
+                )
+            return "Te lo señalo en la pantalla."
         return f"Acción '{nombre}' lista para ejecutar."
 
     @staticmethod

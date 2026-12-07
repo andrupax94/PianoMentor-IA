@@ -1,6 +1,7 @@
-// description: Lógica del chat del agente: un turno completo (envío, respuesta y orden) y la
+// description: Lógica del chat del agente (B-012.8 bloque C): runChatTurn, un turno completo (envía el mensaje, ejecuta la orden devuelta en client_action y devuelve respuesta, chat_id y error por separado) con send/executeAction inyectados; y la presentación de la burbuja: chatFontSize (tamaño de letra dinámico: corto en grande, mediano en normal, largo en pequeño), typingStep (cuántos caracteres revelar por paso para que la escritura dure lo mismo sea corta o larga la respuesta, con tope CHAT_TYPING_MAX_MS ~2.6 s), typedSlice e isTyping (revelado progresivo para el efecto de escritura).
+// context: Puro y testeable sin DOM; lo consume MentorChat. La respuesta se muestra completa: la altura la fija el CSS (burbuja fija con overflow-y auto) y el desbordamiento hace scroll, así que no hay tope de caracteres ni recorte con puntos suspensivos. typingStep revela carácter a carácter lo corto y en bloques lo largo, para que una respuesta de ~1400 caracteres no tarde ~25 s en revelarse. En runChatTurn un fallo de la orden no borra la respuesta: la respuesta ya es buena y el fallo se cuenta aparte; solo si el envío falla no hay turno nuevo y se devuelve CHAT_FALLBACK_REPLY.
+
 // presentación de la burbuja (tamaño dinámico y escritura progresiva).
-// context: B-012.8 bloque C. Puro y testeable, sin DOM: las dependencias de red y de navegador
 // (enviar el mensaje, ejecutar la orden) llegan inyectadas, y la burbuja lo consume tal cual.
 
 import type {
@@ -67,8 +68,12 @@ export function isTyping(text: string, visibleChars: number): boolean {
 export interface ChatTurnDeps {
   /** Habla con el backend. */
   send: (payload: AgentChatRequest) => Promise<AgentChatResponse>;
-  /** Ejecuta la orden devuelta en `client_action`; false si no había nada que hacer. */
-  executeAction: (action: AgentClientAction) => Promise<boolean>;
+  /**
+   * Ejecuta la orden devuelta en `client_action`; false si no había nada que
+   * hacer. Recibe la respuesta del turno porque `point_at` la usa como texto
+   * del bocadillo cuando la orden no trae uno.
+   */
+  executeAction: (action: AgentClientAction, reply: string) => Promise<boolean>;
 }
 
 /** Un turno del chat, ya con el contexto de la página que lo pidió. */
@@ -129,7 +134,7 @@ export async function runChatTurn(
   }
 
   try {
-    const actionTaken = await deps.executeAction(action);
+    const actionTaken = await deps.executeAction(action, reply);
     return { chatId, reply, actionTaken, error: null };
   } catch (failure) {
     return {

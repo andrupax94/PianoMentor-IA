@@ -4,6 +4,7 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import { AgentDock } from "../components/AgentDock/AgentDock";
+import { ChatSpotlight } from "../components/ChatSpotlight/ChatSpotlight";
 // Bootstrap y su extensión de fracciones de columna se han retirado (2026-11-12):
 // Tailwind (grid/flex/gap) cubre el mismo layout sin otro framework CSS.
 import "./globals.css";
@@ -36,6 +37,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         {/* El chat del mentor en la página principal; flotante en el resto. */}
         <AgentDock />
+        {/* Bocadillo del mentor anclado a un elemento (señalizar / enfocar). */}
+        <ChatSpotlight />
       </body>
     </html>
   );

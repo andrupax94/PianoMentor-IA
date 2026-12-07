@@ -1,6 +1,7 @@
-// description: Tests de la lógica del chat: un turno completo (envío, respuesta, orden, error)
+// description: Tests del chat del agente: runChatTurn (envío con chat_id y contexto de la página, respuesta y chat_id para el siguiente turno, ejecución de la orden de client_action, orden ausente que no llama a la ejecución, fallo de red con CHAT_FALLBACK_REPLY y error aparte, fallo sin mensaje legible y orden que falla conservando la respuesta) y la presentación de la burbuja: chatFontSize (tamaño dinámico por longitud), typingStep (carácter a carácter en corto, en bloques en largo, nunca 0 ni más que el propio largo, y duración total bajo el tope), typedSlice (revelado progresivo, índices negativos y fuera de rango) e isTyping.
+// context: Criterio de B-012.8 bloque C; se ejecutan con `npm run test` (Vitest). Cubre envío, respuesta, acción ejecutada y error de red del chat, con send/executeAction sustituidos por fakes.
+
 // y la presentación de la burbuja (tamaño dinámico y escritura).
-// context: Criterio de B-012.8 bloque C; sin DOM, puro. Las dependencias de red y de
 // navegador llegan inyectadas, así que el turno se prueba entero con fakes.
 
 import { describe, expect, it, vi } from "vitest";
@@ -161,7 +162,7 @@ describe("runChatTurn", () => {
 
     const outcome = await runChatTurn({ message: "reproduce el minueto", chatId: null, context: null }, deps);
 
-    expect(deps.executeAction).toHaveBeenCalledWith(accion);
+    expect(deps.executeAction).toHaveBeenCalledWith(accion, "Reproduciendo el Minueto en Sol.");
     expect(outcome.actionTaken).toBe(true);
     // La respuesta se enseña aunque haya orden: el usuario también lee el porqué.
     expect(outcome.reply).toBe("Reproduciendo el Minueto en Sol.");
