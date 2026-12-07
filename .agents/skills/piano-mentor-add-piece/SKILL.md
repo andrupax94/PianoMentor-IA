@@ -79,11 +79,30 @@ Convenio vigente en `CREDITS.md`: retratos de **dominio público** (obra anterio
 1900, PD-old-100), verticales, ~960 px de ancho, **sin texto superpuesto** (el
 título y el compositor los pinta la interfaz).
 
-1. **Mira antes si el compositor ya tiene retrato** en
+**Qué cuenta como portada (regla fijada en 2026-12):** solo una **cubierta real
+de edición** — la portada de la partitura impresa (ilustrada, como las de Joplin,
+o tipográfica, como la title page de la 1.ª edición del Claro de luna de 1802).
+**Nunca** sirven como portada:
+
+- páginas interiores de partitura (aunque el nombre del fichero diga otra cosa);
+- manuscritos autógrafos sueltos (preciosos, pero son partitura, no portada);
+- la primera página de la edición con solo el título en la cabecera del pentagrama.
+
+Si para esa pieza no existe cubierta de edición en PD, **se queda el retrato del
+compositor**: no se fuerza una portada única con una página de partitura.
+
+1. **Verifica a ojo antes de asignar.** Descarga el candidato y ábrelo (la
+   herramienta de lectura admite imágenes): un título de fichero no es prueba.
+   Ejemplo real: `Chopin Minutvalsen1.jpg` y `Op.27 Nocturne.jpg` parecían
+   portadas y eran páginas de pentagramas; `Elite Syncopations 1.jpg` sí era la
+   cubierta. Las búsquedas de "title page", "cover" o "first edition" suben el
+   porcentaje de acierto; los escaneos de la BnF `(NN of MM)` suelen ser la
+   partitura salvo que la página 1 sea explícitamente la portada.
+2. **Mira antes si el compositor ya tiene retrato** en
    `frontend/public/assets/covers/`: hoy `bach.jpg`, `mozart.jpg`, `beethoven.jpg`,
    `chopin.jpg`. Se reutiliza por slug `<compositor en minúsculas sin espacios>.jpg`
    y solo hay que añadir el id a la lista de asignación. No dupliques retratos.
-2. **Si no existe, búscalo y verifícalo.** Hay dos scripts:
+3. **Si no existe, búscalo y verifícalo.** Hay dos scripts:
 
    ```powershell
    # Opcion rapida: solo Wikimedia Commons
@@ -112,10 +131,10 @@ título y el compositor los pinta la interfaz).
 
    Solo acepta PD/CC0; el CC BY-SA queda fuera porque CREDITS.md guarda solo
    dominio público y meterías ShareAlike en el repo.
-3. **Completa la fila** de la tabla de `CREDITS.md` con `Retratado` y `Obra`
+4. **Completa la fila** de la tabla de `CREDITS.md` con `Retratado` y `Obra`
    (los dos huecos que deja el script) y añade el id en la lista
    `Asignacion a las piezas`. `CREDITS.md` está en ASCII sin acentos: mantenlo.
-4. **`catalog.json`**: `cover: "/assets/covers/<slug>.jpg"` es obligatorio en las
+5. **`catalog.json`**: `cover: "/assets/covers/<slug>.jpg"` es obligatorio en las
    piezas de terceros (`test_third_party_covers_point_to_public_assets` exige que
    empiece por `/assets/covers/` y termine en `.jpg`; `test_referenced_covers_exist`
    exige que el fichero exista).
