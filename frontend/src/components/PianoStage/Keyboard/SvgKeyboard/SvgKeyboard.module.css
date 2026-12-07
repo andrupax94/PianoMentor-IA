@@ -1,5 +1,5 @@
 /* description: Estilos del marco del teclado SVG. */
-/* context: B-007.1; el SVG se estira (preserveAspectRatio none) para llenar el contenedor con teclas planas como el diseño; la altura es plana y controlada. B-032.2: `touch-action: none` para que tocar el piano en pantalla no haga scroll ni zoom y el puntero llegue entero a la tecla. */
+/* context: B-007.1; el SVG se estira (preserveAspectRatio none) para llenar el contenedor con teclas planas como el diseno; la altura es plana y controlada via --keyboard-height (var que define el envoltorio, B-037.4). B-032.2: `touch-action: none` para que tocar el piano en pantalla no haga scroll ni zoom y el puntero llegue entero a la tecla. */
 
 .frame {
   width: 100%;
@@ -12,5 +12,9 @@
 .svg {
   display: block;
   width: 100%;
-  height: clamp(120px, 12vw, 170px);
+  /* La altura la manda `--keyboard-height` del envoltorio (Keyboard.module.css):
+     clamp normal, y un pelín menos cuando la franja de partitura está
+     desplegada (petición del usuario, B-037.4) — el var cae al fallback si el
+     envoltorio no la define. */
+  height: var(--keyboard-height, clamp(120px, 12vw, 170px));
 }

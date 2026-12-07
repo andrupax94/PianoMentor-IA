@@ -1,7 +1,15 @@
-/* description: Estilos del envoltorio del teclado. */
-/* context: B-006.4; simplicidad primero. */
+/* description: Estilos del envoltorio del teclado: define --keyboard-height (clamp 120-170 px) y la variante withStrip que la baja ~12% cuando la franja de partitura esta desplegada (B-037.4). */
+/* context: B-006.4; simplicidad primero. La altura vive aqui y el marco del SvgKeyboard la lee por var: un solo sitio para ajustarla. */
 
 .keyboard {
+  --keyboard-height: clamp(120px, 12vw, 170px);
   padding: 0 12px 12px;
   background: #141a26;
+}
+
+/* Franja de partitura desplegada: el teclado cede un poco de altura (~12%,
+   MENOS del 20% que se valoró) para devolverle aire a la cascada sin tocar el
+   zoom del grabado. */
+.withStrip {
+  --keyboard-height: clamp(106px, 10.5vw, 150px);
 }

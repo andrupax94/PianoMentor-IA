@@ -1,5 +1,5 @@
-// description: Teclado del escenario: recibe el transporte por props, entrega al SvgKeyboard las teclas sonando y las letras del teclado del PC, y emite por el puerto de entrada lo que se toca con el puntero (B-032.2).
-// context: B-007.4 jubiló el PianoKeyboard temporal: sin vía de inyección, el teclado SVG es el único render. D-002.4 retiró el aviso de nota esperada. Desde B-032.2 el teclado no captura el PC (lo hace TransportProvider) ni suena por su cuenta: publica note_on/note_off en note-input, y de ahí salen el audio y el envío a la sesión. En práctica el rango visible se ensancha para que la cascada pinte la pieza entera. Desde B-032.9 las sombras del schedule las pinta solo el reproductor cuando suena de verdad, con el schedule audible del modo (la tecla del alumno se hunde solo por su entrada; el resaltado de la cascada no cambia).
+// description: Teclado del escenario: recibe el transporte por props, entrega al SvgKeyboard las teclas sonando y las letras del teclado del PC, y emite por el puerto de entrada lo que se toca con el puntero (B-032.2). Desde B-032.9 las sombras del schedule las pinta solo el reproductor cuando suena de verdad, con el schedule audible del modo (key-shadows); la tecla del alumno se hunde solo por su entrada.
+// context: B-007.4 jubilo el PianoKeyboard temporal: sin via de inyeccion, el teclado SVG es el unico render. D-002.4 retiro el aviso de nota esperada. Desde B-032.2 el teclado no captura el PC (lo hace TransportProvider) ni suena por su cuenta: publica note_on/note_off en note-input, y de ahi salen el audio y el envio a la sesion. En practica el rango visible se ensancha para que la cascada pinte la pieza entera. B-037.4: con la franja de partitura desplegada anade withStrip y el teclado cede ~12% de altura (menos del 20% valorado) para que la cascada respire.
 
 "use client";
 
@@ -20,6 +20,10 @@ import {
   getPcKeyboardState,
   subscribePcKeyboard,
 } from "../../../lib/pc-keyboard-store";
+import {
+  getScoreStripSnapshot,
+  subscribeScoreStrip,
+} from "../../../lib/score-strip-store";
 import { getSessionSnapshot, subscribeSession } from "../../../lib/session-store";
 import { useResponsiveRange } from "../../../lib/useResponsiveRange";
 import { useVisibleRange } from "../../../lib/useVisibleRange";
@@ -73,6 +77,9 @@ export function Keyboard({ player }: KeyboardProps) {
   // Rango de octavas responsive: se mide el ancho del contenedor del teclado.
   // En práctica se ensancha lo justo para cubrir la pieza (B-032.2).
   const session = useSyncExternalStore(subscribeSession, getSessionSnapshot, getSessionSnapshot);
+  // B-037.4: con la franja de partitura desplegada, el teclado cede un poco de
+  // altura (la clase baja `--keyboard-height`); la cascada se queda el hueco.
+  const strip = useSyncExternalStore(subscribeScoreStrip, getScoreStripSnapshot, getScoreStripSnapshot);
   const span = useMemo(
     () => (session.sessionId ? pitchSpan(notes) : null),
     [session.sessionId, notes],
@@ -103,7 +110,10 @@ export function Keyboard({ player }: KeyboardProps) {
   const active = [...sounding, ...playedIds.filter((id) => !sounding.includes(id))];
 
   return (
-    <div ref={keyboardRef} className={styles.keyboard}>
+    <div
+      ref={keyboardRef}
+      className={strip.expanded ? `${styles.keyboard} ${styles.withStrip}` : styles.keyboard}
+    >
       <SvgKeyboard
         activeIds={active}
         labels={pcKeyboard.labels}
