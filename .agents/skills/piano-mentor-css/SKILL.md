@@ -5,6 +5,12 @@ description: Cualquier operación CSS en PianoMentor AI: Tailwind v4 (tema de St
 <!-- description: Skill de CSS: regla de Bootstrap, módulos, tokens, orden y verificación. -->
 <!-- context: Cargar antes de tocar cualquier fichero .css o un className. -->
 
+# PianoMentor CSS
+
+## Cómo se estila aquí
+
+- **Cabecera obligatoria** en cada `.css` y en cada `.tsx`:
+  `/* description: … */` y `/* context: … */` (en TSX con `//`). Su texto vive
   en `docs/architecture/files.csv`: es la fuente de verdad y el script `--write`
   lo reescribe desde ahí, así que mantén ambos idénticos.
 - **Tokens, nunca colores sueltos**: la paleta del proyecto vive en `:root` de
