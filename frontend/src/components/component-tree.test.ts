@@ -1,5 +1,5 @@
-// description: Humo del árbol de componentes: todos existen y son funciones.
-// context: Criterio de B-006.4; no renderiza (sin DOM en los tests).
+// description: Humo del árbol de componentes: los 21 existen y son funciones.
+// context: Criterio de B-006.4; no renderiza (sin DOM en los tests). Incluye PlaybackArea desde B-007.3 y AgentDock desde B-012.8 bloque C. Los componentes de la Library (B-027.3) aún no entran en el humo.
 
 import { describe, expect, it, vi } from "vitest";
 

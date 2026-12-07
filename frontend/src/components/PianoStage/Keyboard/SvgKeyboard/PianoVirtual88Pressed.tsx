@@ -1,3 +1,6 @@
+// description: Teclado de 88 teclas generado con SVGR desde el asset (no editar a mano).
+// context: Regenerar con `npm run generate:keyboard`; el envoltorio lo usa por ref.
+
 import * as React from "react";
 import type { SVGProps } from "react";
 import { Ref, forwardRef } from "react";

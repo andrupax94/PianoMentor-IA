@@ -1,5 +1,6 @@
-// description: Notas visibles en la cascada y su progreso de caída.
-// context: B-007.3; puro y sin DOM. La velocidad no es un temporizador propio:
+// description: Notas de la cascada visibles en la ventana de caída y su progreso 0 a 1, derivado de la posición del transporte.
+// context: B-007.3; puro y sin DOM: sin reloj propio, así que pausar congela y el factor de tempo escala la caída.
+
 // deriva de la posición del transporte, así que pausar congela y el factor de
 // tempo escala la caída igual que el sonido.
 

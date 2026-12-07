@@ -1,5 +1,6 @@
-// description: Tests del mensaje de espera de la burbuja del mentor (U-008.3): con usuario activo saluda por su nombre y sin él cae al placeholder genérico; nada depende de la sesión de piano.
+// description: Tests del mensaje de espera de la burbuja: con usuario activo saluda por su nombre, misma señal misma frase y, sin usuario, cae al genérico de la prop.
 // context: Módulo puro sin DOM; los dos mensajes son fijos (feed determinista, no los compone el LLM).
+
 import { describe, expect, it } from "vitest";
 
 import { chatPrompt, personalWelcome } from "./chat-prompt";

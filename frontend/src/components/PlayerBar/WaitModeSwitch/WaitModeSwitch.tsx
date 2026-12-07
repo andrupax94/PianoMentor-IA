@@ -1,7 +1,8 @@
+// description: Switch «Modo espera» (B-033.2, petición del usuario): role=switch junto al tempo/firma del PlayerBar, activado por defecto; lee y escribe wait-mode-store.
+// context: PlaybackArea multiplica el estado con el modo de práctica al configurar los gates del motor. Sin sesión el switch no cambia nada (los gates solo existen en práctica).
+
 "use client";
 
-// description: Switch «Modo espera» del reproductor (B-033.2, petición del usuario): con él activado (default) el transporte se congela en cada gate; apagado, la partitura no se congela y suena seguida, como en «observar» (sin sesión no tiene efecto: el motor ya no congela).
-// context: Lee y escribe el almacén puro wait-mode-store; PlaybackArea multiplica este estado con el modo de práctica al configurar los gates del motor. Vive junto a la firma/tempo de la barra, donde el usuario ya mira el compás.
 
 import { useSyncExternalStore } from "react";
 

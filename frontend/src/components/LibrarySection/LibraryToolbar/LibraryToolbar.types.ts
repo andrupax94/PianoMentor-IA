@@ -1,3 +1,6 @@
+// description: Props de la barra (filters, sort y sus callbacks onFiltersChange/onSortChange), las opciones de cada desplegable (STATUS_OPTIONS, DIFFICULTY_OPTIONS, DURATION_OPTIONS, TEMPO_OPTIONS) y el desplegable de orden (SORT_OPTIONS con su SortState y sortOptionValue, que serializa el orden a la clave del `<select>`).
+// context: B-027.3/B-027.4.
+
 import type {
   DifficultyFilter,
   DurationFilter,

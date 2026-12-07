@@ -1,5 +1,5 @@
-// description: Barra de progreso de reproducción con porcentaje.
-// context: B-006.4; armazón estático.
+// description: Barra de progreso con porcentaje y rol progressbar.
+// context: B-006.4; recibe el porcentaje ya redondeado que calcula PlayerBar.
 
 import styles from "./ProgressBar.module.css";
 import type { ProgressBarProps } from "./ProgressBar.types";

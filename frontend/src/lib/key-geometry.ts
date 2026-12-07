@@ -1,5 +1,6 @@
-// description: Geometría horizontal del teclado: posición exacta de cada tecla.
-// context: B-007.3; el asset es regular (blanca cada 40 u y ancho 38.4 u; negra de
+// description: Geometría horizontal del teclado: centro y ancho de cada tecla como fracción del contenedor, del asset uniforme (blanca cada 40 u).
+// context: B-007.3; usado por NoteFallGrid para alinear líneas y bloques con las teclas; SvgKeyboard deja 8 u de margen al recortar el viewBox.
+
 // 24 u centrada en el límite entre dos blancas). SvgKeyboard recorta el viewBox con
 // un margen de 8 u, así que las teclas no llegan al borde del contenedor: este
 // módulo traduce tecla -> fracción del ancho para alinear la cuadrícula y las notas.

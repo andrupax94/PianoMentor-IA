@@ -1,5 +1,5 @@
-// description: Chip píldora del chat para acciones hacia el agente: por defecto «Pedir pista al agente» (B-012.6) y, desde B-032.7, reutilizado para las respuestas a la oferta del mentor («Sí, muéstralo», «Otra vez») cambiando la etiqueta y el icono. Desde B-033.8 es MULTIMODO: en «informe» muestra «Ver informe de la práctica» con inform.svg y se destaca — más grande y oro desde el primer momento; el hospedador calcula el modo y la acción.
-// context: B-012.6/B-032.7/B-033.8; la propuesta la escribe MentorChat en la burbuja y la posición la pone el hospedador: el chip no se sitúa a sí mismo. La píldora solo pinta etiqueta, icono según el modo y su clase destacada.
+// description: Chip píldora del chat para acciones hacia el agente: por defecto «Pedir pista al agente» (B-012.6) y, desde B-032.7, reutilizado para las respuestas a la oferta del mentor («Sí, muéstralo», «Otra vez») cambiando la etiqueta y el icono. B-033.8: chip MULTIMODO — prop modo «pista»/«informe»; en informe cambia a «Ver informe de la práctica» con inform.svg (mask-image teñido de oro) y clase .chipInforme (más grande y oro desde el primer momento); el hospedador calcula modo y acción.
+// context: B-012.6/B-032.7; la propuesta la escribe MentorChat en la burbuja y la posición la pone el hospedador: el chip no se sitúa a sí mismo. La píldora solo pinta etiqueta y estrella.
 
 import styles from "./AgentHintButton.module.css";
 import type { AgentHintButtonProps } from "./AgentHintButton.types";

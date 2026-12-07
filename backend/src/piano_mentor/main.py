@@ -1,5 +1,6 @@
 # description: Entrada FastAPI: crea app, configura CORS y registra el router.
 # context: Arranque del backend y endpoint /health. Al levantar la app arranca
+
 # también el worker de la cola de respuestas aplazadas del chat (B-036.3),
 # que reintenta los turnos saturados y entrega la redacción (historial + correo).
 

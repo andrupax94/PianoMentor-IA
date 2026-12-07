@@ -1,5 +1,6 @@
-// description: Almacén de la pieza que debe sonar en el piano (B-027.3).
-// context: El subidor y la Library publican y PlaybackArea se suscribe, igual que el
+// description: Almacén en memoria de la pieza que debe sonar en el piano: PianoPiece = subida a mano (partitura completa) o pieza del catálogo (id, título y portada, cuyas notas pide el piano al backend), con autoPlay opcional. Expone publishPianoPiece, getPianoPiece y subscribePianoPiece.
+// context: B-027.3; mismo patrón que visible-range-store (useSyncExternalStore). El subidor y la Library publican, PlaybackArea se suscribe. Al recargar se pierde y vuelve la demo, porque nada se persiste.
+
 // rango visible del teclado. Vive solo en memoria del navegador: al recargar se pierde
 // y vuelve la pieza demo, porque nada de esto se persiste.
 

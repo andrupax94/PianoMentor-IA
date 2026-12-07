@@ -1,5 +1,5 @@
-/* description: Estilos del chip píldora del chat (por defecto «Pedir pista al agente»; reutilizado por la oferta del mentor, B-032.7). Con B-033.8 el chip es multimodo: en «informe» cambia a inform.svg y se destaca — más grande y ORO desde el primer momento (sin depender del hover). */
-/* context: B-012.6/B-032.7/B-033.8; píldora sin posicionarse a sí misma: el hospedador decide dónde va (hueco absoluto en MentorChat, franja inferior en OfferActions). */
+/* description: Estilos del chip píldora del chat (por defecto «Pedir pista al agente»; reutilizado por la oferta del mentor, B-032.7). */
+/* context: B-012.6/B-032.7; píldora sin posicionarse a sí misma: el hospedador decide dónde va (hueco absoluto en MentorChat, franja inferior en OfferActions). */
 
 .chip {
   display: flex;

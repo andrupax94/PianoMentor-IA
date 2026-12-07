@@ -1,5 +1,5 @@
-// description: Paginación de la tabla de piezas: contador de elementos y botones anterior/siguiente.
-// context: B-027.4; componente de paginación de la Library.
+// description: Paginación de la tabla: Anterior/Siguiente y botones numerados, con el recuento de piezas mostradas.
+// context: B-027.3; recibe la página y los totales ya calculados por paginate().
 
 import type { TablePaginationProps } from "./TablePagination.types";
 import styles from "./TablePagination.module.css";

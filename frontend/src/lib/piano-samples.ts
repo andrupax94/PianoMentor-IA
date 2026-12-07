@@ -1,4 +1,4 @@
-// description: Cargador de muestras de piano y sampler que las reproduce (carga simple con progreso, U-004).
+// description: Cargador de muestras de piano y sampler que las reproduce (carga simple con progreso, U-004). B-030 (2026-11-06, Sesión paralela): robo de la voz más vieja al saturar (como la voz de reserva), sostén de notas largas con recorte del anillo del fade antes del final del buffer (evita el clic del corte brusco) y warmup de todas las muestras del pitch cargado al montar. B-033 ajuste (2026-11-07): silence(options) con keepAudition no corta las voces sostenidas del alumno (el congelado del gate las respeta).
 // context: B-007.5/U-004; expone el mismo contrato PolySynth que synth.ts, así el transporte de B-006 y el teclado del PC no cambian. Carga simple: todas las muestras de una vez con barra de progreso; si una muestra no está decodificada, suena la voz aditiva de reserva.
 
 import {

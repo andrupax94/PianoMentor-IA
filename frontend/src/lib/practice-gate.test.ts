@@ -1,5 +1,5 @@
-// description: Tests de practice-gate.ts: agrupación en acordes, filtrado por mano, satisfacción, tecla equivocada y timeout.
-// context: B-032.5; puro y sin DOM.
+// description: Tests de practice-gate: agrupación de acordes, filtro por mano, duración del gate, gateAt, gateSatisfied/gateWrong, escalera de strikeFor, waitTimeoutMs, assignMeasure y defaultPreroll_s.
+// context: Módulo puro sin DOM; los gates salen de schedules de prueba y no tocan el motor.
 
 import { describe, expect, it } from "vitest";
 

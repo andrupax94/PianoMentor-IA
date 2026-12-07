@@ -1,5 +1,5 @@
-/* description: Estilos del switch «Modo espera» del PlayerBar (B-033.2). */
-/* context: Píldora compacta junto al tempo/firma: pista con tirador, acento dorado cuando está activado y tono apagado con el espera inactivo. */
+/* description: Estilos del switch «Modo espera» (B-033.2): píldora con pista y tirador, acento dorado activado y tono apagado inactivo. */
+/* context: Dev tanto como el PlayerBar; convive con el indicador de espera del panel de estado (B-032.5). */
 
 .switch {
   display: inline-flex;

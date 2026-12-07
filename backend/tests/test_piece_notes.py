@@ -1,5 +1,5 @@
-# description: Endpoint GET /pieces/{id}/notes de B-006.1 (partitura ordenada con ventana).
-# context: Contrato de la partitura reproducible; base del transporte de B-006.2.
+# description: Endpoint GET /pieces/{id}/notes de B-006.1: partitura ordenada y determinista, ventana from_s/to_s, 404 estable ante id inexistente y 400 ante MIDI ilegible o ventana inválida.
+# context: Confianza en el contrato de la partitura reproducible.
 
 """Tests del endpoint de notas reproducibles de una pieza."""
 

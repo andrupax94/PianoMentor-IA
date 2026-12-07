@@ -1,3 +1,6 @@
+# description: Crea o reutiliza las Issues del backlog (busca por [B-xxx]), usa docs/issues/B-xxx/B-xxx.md como cuerpo, las añade al Project y sincroniza campos.
+# context: Paso 1-2; -Preview valida el CSV sin tocar GitHub y omite tareas sin documento local.
+
 [CmdletBinding()]
 param(
     [string]$CsvPath = (Join-Path $PSScriptRoot '..\project-backlog.csv'),

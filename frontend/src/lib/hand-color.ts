@@ -1,5 +1,5 @@
 // description: Color de relleno de las barras de la cascada según la mano, con un color propio para la mano que toca la IA durante el acompañamiento (B-012.7) y la atenuación de la mano que no se practica (B-032.4).
-// context: D-002.1/B-012.7/B-032.4; puro y sin DOM. Los tokens viven en globals.css para que la línea .final__line y las barras compartan la misma fuente de verdad.
+// context: D-002.1/B-012.7/B-032.4; puro y sin DOM. Los tokens viven en globals.css para que la línea .final__line y las barras compartan la misma fuente de verdad; isAgentNote decide qué notas tiñe el acompañamiento y handOpacity atenúa (sin borrar) la mano que no se practica.
 
 import type { NoteHand } from "./api-client";
 

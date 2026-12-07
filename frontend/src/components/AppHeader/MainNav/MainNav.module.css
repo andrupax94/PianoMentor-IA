@@ -1,5 +1,5 @@
 /* description: Estilos de la navegación principal. */
-/* context: B-006.4; el item es <a> cuando navega y <span> cuando está bloqueado. */
+/* context: B-006.4; simplicidad primero. */
 
 .nav {
   display: flex;

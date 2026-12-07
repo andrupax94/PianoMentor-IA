@@ -1,3 +1,6 @@
+/* description: Estilos de la barra de búsqueda y filtros. */
+/* context: B-027.3; simplicidad primero. */
+
 .toolbar {
   display: flex;
   gap: 12px;

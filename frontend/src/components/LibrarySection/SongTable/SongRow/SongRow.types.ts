@@ -1,3 +1,6 @@
+// description: Props de la fila (song, index, selected, preview, onSelect, onPlay) y etiquetas de dificultad y estado.
+// context: B-027.3.
+
 import type {
   Difficulty,
   PreviewState,

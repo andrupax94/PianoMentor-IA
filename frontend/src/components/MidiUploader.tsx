@@ -1,5 +1,6 @@
-// description: Selector de un MIDI a mano para reproducirlo en el piano sin guardarlo.
-// context: B-027.3; el backend lo lee en memoria (POST /pieces/preview) y la
+// description: Selector de un MIDI a mano: valida en cliente, lo manda a POST /pieces/preview (efímero) y publica la partitura en piece-store para que suene en el piano, sin guardarla.
+// context: B-027.3; vive en el MentorPanel (Learn) y en SongDetailPanel (Library). Si no estamos en /, navega al piano tras cargarla; la subida persistente (uploadPiece) se conserva sin uso.
+
 // partitura viaja al piano por el almacén del navegador, nunca por el catálogo.
 
 "use client";

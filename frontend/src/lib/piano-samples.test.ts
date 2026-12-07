@@ -1,5 +1,5 @@
-// description: Tests del cargador perezoso y del sampler de muestras de piano.
-// context: Criterio de B-007.5; con dobles de WebAudio y fetch, sin red. `npm run test`.
+// description: Tests del sampler con dobles de WebAudio y fetch: manifiesto caído, semitonaje, mezcla de capas, reserva y poda de memoria.
+// context: Criterio de B-007.5; se ejecutan con `npm run test` (Vitest).
 
 import { describe, expect, it } from "vitest";
 

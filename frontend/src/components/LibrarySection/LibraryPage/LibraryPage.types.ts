@@ -1,5 +1,5 @@
-// description: Tipos de la Library, reexportados desde la lógica pura (B-027.3).
-// context: Los componentes importan de aquí; el modelo vive en src/lib/library.ts.
+// description: Tipos de la Library reexportados de src/lib/library.ts (Song, Difficulty, SongStatus, SongFilter, LibraryFilters, SortField, SortDirection, SortState, DifficultyFilter, DurationFilter, TempoFilter) y PreviewState (id cargado, si suena y qué se está cargando).
+// context: B-027.3/B-027.4; los componentes de la sección importan de aquí, no de src/lib.
 
 export type {
   Difficulty,

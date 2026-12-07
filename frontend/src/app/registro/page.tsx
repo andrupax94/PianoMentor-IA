@@ -1,5 +1,6 @@
-// description: Página /registro del formulario por pasos (U-006).
-// context: Ruta propia con el wizard; sin box ni modales. El cuerpo es todo
+// description: Página /registro del formulario por pasos (Server Component): metadata y montaje de RegisterWizard.
+// context: U-006; ruta propia sin popup ni modales; toda la interacción vive en el componente cliente.
+
 // cliente (RegisterWizard); aquí solo reconocer la página, su metadata y el
 // header para que el acceso al login con contraseña esté disponible desde el
 // propio registro: el botón «Iniciar sesión» del header abre el panel sin

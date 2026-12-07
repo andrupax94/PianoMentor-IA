@@ -1,5 +1,5 @@
-// description: Tests del compás actual con reloj falso: borde, pausa y factor de tempo.
-// context: Criterio de B-008.3; la posición la produce PlaybackEngine, sin DOM.
+// description: Tests del compás actual con reloj falso: borde de compás, pausa que no avanza, factor de tempo, recorte en extremos y formato con indicador vacío.
+// context: Criterio de B-008.3; se ejecutan con `npm run test` (Vitest).
 
 import { describe, expect, it } from "vitest";
 

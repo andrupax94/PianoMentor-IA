@@ -1,5 +1,5 @@
-// description: Mensaje de espera de la burbuja del mentor (U-008.3): con un usuario activo el chat saluda por su nombre en lugar del mensaje de bienvenida genérico.
-// context: Puro y sin DOM; lo consume MentorChat al componer la burbuja (chatPrompt con las dependencias inyectadas). Determinista: los dos mensajes son fijos, no los compone el LLM (feedback informativo, skill piano-mentor-chat-burbuja, principio 4). La conversación real manda: esto solo se ve mientras `reply` es null.
+// description: Mensaje de espera de la burbuja del mentor (chatPrompt, U-008.3): con un usuario activo saluda por su nombre en lugar del mensaje de bienvenida genérico (personalWelcome) y, sin usuario, cae al placeholder de la prop.
+// context: Puro y sin DOM; MentorChat lo compone al pintar la burbuja. Los dos mensajes son fijos y deterministas (feed informativo, no los compone el LLM); la conversación real manda: esto solo se ve mientras `reply` es null. La bienvenida ya no se guarda en el estado de `reply`: es derivada en el render y no compite con las respuestas.
 
 /** Bienvenida personal con el nombre del usuario activo (U-008.3). */
 export function personalWelcome(userName: string): string {

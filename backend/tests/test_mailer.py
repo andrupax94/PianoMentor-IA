@@ -1,5 +1,6 @@
-# description: Tests del mailer de verificación vía Resend (U-006).
-# context: Suite hermética: sin clave el mailer solo deja el enlace en el log;
+# description: Tests del mailer vía Resend: sin clave solo log, con clave el correo se monta con from/to/subject/html correctos y un fallo del proveedor no rompe el registro.
+# context: U-006; suite hermética: `resend.Emails.send` se sustituye por un capturador; nunca hay tráfico.
+
 # con la clave de test, `resend.Emails.send` se sustituye por un capturador y
 # nunca sale tráfico. También cubre que un fallo de Resend no rompa el registro.
 

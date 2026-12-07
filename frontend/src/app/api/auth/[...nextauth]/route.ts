@@ -1,5 +1,6 @@
-// description: Route handler de Auth.js: /api/auth/signin|signout|callback|session|csrf (U-005).
-// context: Único punto HTTP del frontend para el flujo de Google; las URIs de
+// description: Handlers GET/POST de Auth.js: signin, callback, session y csrf del flujo de Google.
+// context: U-005; la URI de redirección de Google Cloud apunta a /api/auth/callback/google.
+
 // redirección configuradas en Google Cloud apuntan a /api/auth/callback/google.
 
 import { handlers } from "@/lib/auth";

@@ -1,3 +1,6 @@
+<!-- description: Guion y producción del vídeo demo (B-024.1): narración literal por capítulos, shot list, especificación de los diagramas D1–D4, tabla claim → evidencia, preflight y plan B por toma. -->
+<!-- context: Fuente de verdad del vídeo: qué se dice, qué se ve y con qué evidencia. Los diagramas se especifican aquí y viven en DrawCMS; el tema de DrawCMS no es la identidad del proyecto, así que para el vídeo se recolorea el SVG exportado. La regla editorial es que si no se ve en pantalla, no se dice. -->
+
 # Guion y producción del vídeo demo (B-024.1)
 
 **Issue:** [B-024.1](https://github.com/andrupax94/PianoMentor-IA/issues/127) · padre [B-024](https://github.com/andrupax94/PianoMentor-IA/issues/26)

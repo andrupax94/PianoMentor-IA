@@ -1,5 +1,6 @@
 // description: Modo de práctica de la sesión (B-032.4): observar, una mano y dos manos, con la mano que practica el alumno; decide qué se atenúa en la cascada, qué mano suena en el transporte y qué mano se evalúa. En «una mano» la opacidad cae en la mano de la IA (la que suena) y la del alumno queda plena.
 // context: Sin DOM ni React: es la lógica pura que comparten el selector (PlayerBar), PlaybackArea (cascada y audio) y el backend (evaluación). El modo vive en la sesión y llega por WebSocket; aquí solo se interpreta.
+
 import type { PracticeMode, PlayableNote, StudentHand } from "./api-client";
 
 /** Modos de práctica, en el orden en que se muestran. */

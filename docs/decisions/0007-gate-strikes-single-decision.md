@@ -1,5 +1,5 @@
-<!-- description: ADR 0007: el grano del fallo lo mide el navegador (gate) y la decisión es por compás, determinista, con un solo punto de decisión en el backend. -->
-<!-- context: Cierre de la vertical B-032 (B-032.6): las señales de práctica se convierten en intervención del profesor sin LLM. -->
+<!-- description: ADR 0007: el grano del fallo lo mide el navegador (gate) y la decisión es por compás, determinista, con un solo punto de decisión (decide()); topes anti-bucle, return_control programado y rearme del gate al compás. -->
+<!-- context: Cierre de la vertical B-032 (B-032.6); convive con el ADR 0004 y la evaluación batch de B-012.2. -->
 
 # 0007 — El grano es el gate, la decisión es por compás
 

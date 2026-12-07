@@ -1,5 +1,6 @@
-// description: Tests de la cascada de notas con reloj falso.
-// context: Criterio de B-007.3; verifica que la nota llega abajo cuando suena
+// description: Tests de la cascada con reloj falso: llega al teclado justo cuando suena, ventana exacta, pausa que no mueve y escala por tempo.
+// context: Criterio de B-007.3; se ejecutan con npm run test (Vitest).
+
 // y que el factor de tempo escala la caída igual que el sonido.
 
 import { describe, expect, it } from "vitest";

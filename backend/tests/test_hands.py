@@ -1,5 +1,5 @@
-# description: Etiquetado de manos por pista del motor MIDI (B-009.2).
-# context: Confianza en que la mano sale de la altura de la pista, no del orden ni del canal.
+# description: Etiquetado de manos (B-009.2): pista grave como izquierda, pista única, pistas intermedias y empate en unknown, independencia del orden de las pistas y del canal, canales de cada pista, merge por defecto y solape de rangos en las 63 piezas de terceros (la p16 propia queda fuera: sus manos están separadas a propósito).
+# context: Confianza en que la mano sale de la altura de la pista y no del canal ni del orden; el corpus se normaliza una vez y queda en caché para que los tests sigan rápidos.
 
 """Tests de la estrategia de pistas y el etiquetado de manos."""
 

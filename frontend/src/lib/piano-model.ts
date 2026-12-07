@@ -1,5 +1,6 @@
-// description: Modelo de piano puro: muestreo por capas de velocity y voz aditiva de reserva.
-// context: B-007.5; matemática sin WebAudio, sin DOM y sin red, para que el timbre sea
+// description: Modelo de piano puro: elección de la muestra más cercana, detune en céntimos, mezcla de capas por velocity y voz aditiva de reserva (parciales, pesos y decaimientos).
+// context: B-007.5; sin WebAudio ni DOM: toda la matemática del timbre vive aquí para poder testearla.
+
 // testeable y determinista. La carga y la reproducción viven en piano-samples.ts y synth.ts.
 
 import { keyIdToPitch } from "./pitch";

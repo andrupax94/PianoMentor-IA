@@ -1,5 +1,5 @@
 /* description: Estilos del switch de manos del mentor. */
-/* context: D-002.3; contenedor píldora con borde de 2px y fondo translúcido del color de la opción activa, lente circular que se desliza sobre la opción seleccionada (clon recortado con overflow) y los cuatro colores de la cascada (--hand-unknown, --hand-left, --text, --hand-right); CSS Modules y tokens, sin Bootstrap. */
+/* context: D-002.3; contenedor píldora con borde de 2px y fondo translúcido del color de la opción activa, lente circular que se desliza sobre la opción activa (con clon recortado con overflow) y los cuatro colores de la cascada (--hand-unknown, --hand-left, --text, --hand-right); CSS Modules y tokens, sin Bootstrap. */
 
 .contenedor {
   --gap: 6px;

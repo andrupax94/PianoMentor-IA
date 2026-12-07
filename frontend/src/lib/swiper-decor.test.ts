@@ -1,5 +1,5 @@
-// description: Tests del cargador de Swiper del carrusel decorativo (B-023): las dos fuentes (CDN primero, respaldo local), el CSS que viaja en el mismo orden, el interruptor de prefers-reduced-motion y el reset de la promesa única para los tests.
-// context: El cargador solo corre en el navegador (document/window) y no se ejecuta en la suite: lo que se fija son las constantes, la pureza del interruptor de movimiento reducido y que el reset deja la carga en nulo. jsdom no carga scripts, así que no hay red en tests.
+// description: Tests del cargador de Swiper (B-023): las dos fuentes (CDN jsDelivr /+esm y respaldo local) y el CSS en el mismo orden, y el reset de la promesa única.
+// context: El cargador solo corre en el navegador (no se ejecuta en la suite): se fijan las constantes y el reset de la promesa única.
 
 import { describe, expect, it } from "vitest";
 

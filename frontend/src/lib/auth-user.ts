@@ -1,5 +1,6 @@
-// description: Puente de identidad entre Auth.js y la UI (U-005).
-// context: Normaliza la sesión de Auth.js (GET /api/auth/session) a un payload
+// description: Puente de identidad: normaliza la sesión cruda de Auth.js (id, nombre, foto y color de burbuja) para la cabecera; el registro en el backend vive en los callbacks de lib/auth.ts, ya no aquí.
+// context: U-005; también lo usan la vía de contraseña y el autologin; lo cubre auth-user.test.ts.
+
 // pequeño para la cabecera. El registro en el backend ocurre una sola vez por
 // login, en los callbacks jwt de lib/auth.ts (vía Google) o en authorize
 // (vía contraseña), así que aquí no hay llamadas al backend.

@@ -1,5 +1,5 @@
-// description: Tests de la caché de MusicXML en memoria (B-037.2) y del estado de la franja.
-// context: Módulos puros de src/lib; api-client y el reloj se doblan, la suite no tiene red.
+// description: Tests de la caché de MusicXML y del estado de la franja: pide una vez y cachea por pieza (misma referencia), un error no deja caché caliente, isScoreUnsupported, y el almacén de la franja (arranca colapsada, toggle alterna, avisa solo al cambiar).
+// context: B-037.2; api-client se dobla con vi.mock, sin red.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

@@ -1,5 +1,5 @@
 # description: Fixtures globales que aíslan la base de datos y el almacén MIDI de cada test.
-# context: Evita escribir data/*.db y, sobre todo, dejar archivos MIDI fuera del repo.
+# context: Evita escribir data/*.db y, sobre todo, dejar archivos MIDI fuera del repo: la ruta del almacén depende del directorio desde el que se lanza pytest.
 
 """Fixtures globales de pytest para el backend."""
 

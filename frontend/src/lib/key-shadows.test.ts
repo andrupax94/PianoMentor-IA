@@ -1,5 +1,6 @@
-// description: Tests de las sombras de teclas del reproductor (B-032.9): el schedule de iluminación es el audible del modo (observe entero, una mano la contraria, dos manos nada) y solo está activo mientras el transporte suena (playing).
-// context: Módulo puro sin DOM; la tecla del alumno se hunde solo por su entrada (el puerto de nota, playedIds), nunca por el schedule.
+// description: Tests de las sombras de teclas (B-032.9): schedule por modo (observar entero, una mano la contraria, dos manos vacío) y shadowsActive solo en playing (un gate congelado no marca nada aunque la posición esté en la nota).
+// context: Módulo puro sin DOM; la tecla del alumno entra por el puerto de nota (playedIds).
+
 import { describe, expect, it } from "vitest";
 
 import type { PlayableNote } from "./api-client";

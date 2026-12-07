@@ -1,5 +1,5 @@
-# description: Agrupación de notas simultáneas en acordes (B-009.1).
-# context: Confianza en que un acorde conserva cada nota y en que un arpegio no se agrupa.
+# description: Agrupación en acordes (B-009.1): notas que empiezan juntas, detalle de cada nota (velocity, canal y pista), orden de grave a agudo, bordes de la tolerancia, arpegio que no se agrupa, determinismo e invariancia del corpus.
+# context: Confianza en el contrato de acorde que consumirán la evaluación y la UI; lee el catálogo para localizar las piezas reales.
 
 """Tests del agrupado por acordes del motor MIDI."""
 

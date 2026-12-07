@@ -1,5 +1,6 @@
-// description: Tests del puente de identidad Auth.js → UI (U-005).
-// context: Sin DOM ni red: normaliza la sesión cruda de Auth.js a los datos
+// description: Tests del puente de identidad: mapeo de sesión completa (con color), sesión sin color y sin token, y sesión vacía.
+// context: U-005; Vitest, igual que api-client.test.ts.
+
 // que pinta la cabecera (incluido el color de la burbuja).
 
 import { describe, expect, it } from "vitest";

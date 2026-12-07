@@ -1,5 +1,6 @@
-# description: Pruebas de integración del proveedor LLM real (B-012.8 bloque B).
-# context: Marcadas como `integration`: necesitan red y una clave real en el
+# description: Pruebas de integración del proveedor real (B-012.8 bloque B), marcadas como `integration`: Groq elige función de cliente y de servidor con argumentos, responde texto sin función, completa el bucle con ChatService y devuelve client_action; Gemini hace tool calling; la cadena no se rompe si un proveedor cae. Se omiten en la suite normal (addopts -m 'not integration') y se ejecutan con `python -m pytest -q -m integration`.
+# context: Única red del backend contra LLM reales; necesita claves reales, así que nunca corre en CI. Verifican el camino exacto (tool_call -> ejecución -> resultado) que el MockProvider oculta.
+
 # entorno (.env), así que se omiten en CI. Ejecutar a mano con:
 #   python -m pytest -q -m integration
 

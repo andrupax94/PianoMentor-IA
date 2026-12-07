@@ -1,5 +1,5 @@
-// description: Tests del mapeo pitch ↔ id de tecla, con barrido contra el asset.
-// context: Criterio de B-007.1; el asset se lee del disco (vitest corre en node).
+// description: Tests del mapeo pitch ↔ id: bordes, inversa, rango, cobertura total del asset y teclas blancas.
+// context: Criterio de B-007.1; se ejecutan con `npm run test` (Vitest).
 
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";

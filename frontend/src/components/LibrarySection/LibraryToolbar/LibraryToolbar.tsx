@@ -1,5 +1,5 @@
-// description: Barra de filtros y orden de la Library: búsqueda, estado, dificultad, duración y tempo.
-// context: B-027.3/B-027.4; componentes de filtro de la Library; la lógica de filtro y orden vive en library.ts.
+// description: Barra de la Library: búsqueda por canción o compositor, filtro por estado (Todas / En progreso / Dominadas) y desplegables de dificultad, duración, tempo y orden; los desplegables se resaltan cuando tienen un filtro activo.
+// context: B-027.3/B-027.4; solo cambia LibraryFilters/SortState, el filtrado y el orden viven en library.ts. El filtro por estado real solo se llenará con las evaluaciones (B-012/B-014).
 
 import {
   DIFFICULTY_OPTIONS,

@@ -1,5 +1,5 @@
-// description: Props de la columna derecha del mentor.
-// context: B-006.4; el chat y las estadísticas reales llegan después.
+// description: Props del panel (weakPoint).
+// context: B-006.4.
 
 export interface MentorPanelProps {
   /** Punto débil mostrado bajo los medidores. */

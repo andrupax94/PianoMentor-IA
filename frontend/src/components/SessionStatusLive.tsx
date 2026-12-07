@@ -1,7 +1,8 @@
+// description: Mini cuadro de estado de sesión enganchado al almacén de la práctica. B-033.2: solo en desarrollo añade el strip de pestañas Estado/Depurar (role=tablist, aria-selected), crece el panel a 340px/70vh y carga la pestaña de depuración con lazy condicional a NODE_ENV; en producción el código del menú no existe (flag en el import, no en el render).
+// context: MentorPanel es Server Component y session-store vive en cliente, así que el enganche va en este componente cliente; sin práctica abierta pinta el estado vacío de siempre.
+
 "use client";
 
-// description: Burbuja de estado de sesión (D-002.5): FAB «i» que despliega el panel flotante en la esquina inferior derecha con el estado vivo. B-033.2: solo en desarrollo añade pestañas Estado/Depurar; el panel crece a ~340px y 70vh en dev y el código del menú no existe en producción (el import lazy es condicional).
-// context: El estado es un almacén de módulo (session-store), no props del servidor, y el transporte se lee del contexto único de la portada. Con B-032.10 el mini cuadro se alimenta del store, no de este componente. Sesión en /{id}: nunca aparece sin práctica en la portada (el widget lo monta MentorPanel).
 
 import { useState, lazy, Suspense, useSyncExternalStore, useEffect, useRef } from "react";
 

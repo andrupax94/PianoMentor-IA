@@ -1,5 +1,6 @@
-// description: Datos y lógica pura del wizard de registro (U-006).
-// context: Lo consume RegisterWizard.tsx; vive aparte para que Vitest pueda
+// description: Datos y lógica pura del wizard: ALL_STEPS, visibleSteps (salta del 2 al 5 con el interruptor a false), INITIAL_FORM, catálogos LEVELS y GENRES sincronizados con AUTH_LEVELS/GENRES_UI del backend, EMAIL_RE, validateStep por paso y errorForCode (códigos auth_* del backend al campo del formulario).
+// context: U-006; vive aparte para que Vitest la cubra sin DOM ni red; la consume RegisterWizard.
+
 // cubrir los pasos, la validación y el mapeo de errores sin DOM ni red.
 
 /** Pasos con id, título y subtítulo; los extras solo con el interruptor activo. */

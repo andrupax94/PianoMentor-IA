@@ -1,5 +1,6 @@
 // description: Tests del modo de práctica (B-032.4): reparto del modo (qué se atenúa, qué se evalúa y si el transporte calla), mano que suena, notas audibles por modo y mano evaluada.
 // context: Criterio de B-032.4; se ejecutan con `npm run test` (Vitest) sin DOM.
+
 import { describe, expect, it } from "vitest";
 
 import type { PlayableNote } from "./api-client";

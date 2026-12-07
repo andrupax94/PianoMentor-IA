@@ -1,5 +1,5 @@
-// description: Avatar de usuario (inicial o foto de perfil).
-// context: B-006.4; desde U-005 acepta el color aleatorio de la burbuja. U-008.1 muestra la foto de perfil si existe.
+// description: Avatar de usuario con inicial.
+// context: B-006.4; sin autenticación todavía (B-029).
 
 import styles from "./UserAvatar.module.css";
 import type { UserAvatarProps } from "./UserAvatar.types";

@@ -1,3 +1,6 @@
+/* description: Estilos del panel de detalle. */
+/* context: B-027.3; simplicidad primero. */
+
 .panel {
   display: flex;
   flex-direction: column;

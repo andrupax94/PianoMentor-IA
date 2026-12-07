@@ -1,5 +1,5 @@
-// description: Tests del almacén de la pieza que suena en el piano.
-// context: B-027.3; es el canal efímero entre el subidor/Library y el piano.
+// description: Tests del almacén: arranque sin pieza, notificación al publicar subida o catálogo, vuelta a la demo con null, silencio si la pieza es la vigente y baja de suscriptores.
+// context: Criterio de B-027.3; se ejecutan con `npm run test` (Vitest).
 
 import { beforeEach, describe, expect, it } from "vitest";
 

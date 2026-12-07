@@ -1,5 +1,5 @@
-# description: Acordes y manos en el contrato de la API (/notes y /preview) de B-009.3.
-# context: Sin pedirlo la respuesta es la de hoy; con with_hands/with_chords llega la mano y el acorde.
+# description: Contrato de acordes y manos de B-009.3 en /notes y /preview: sin los parámetros la respuesta trae exactamente las claves de antes, con with_hands llegan la mano por nota y el resumen de pistas (la ventana no vuelve unknown una sola mano) y con with_chords los acordes de las notas devueltas.
+# context: Confianza en que lo que ya sonaba no cambia y en que la información nueva es aditiva y opcional.
 
 """Tests de los campos opcionales de pistas, manos y acordes del contrato (B-009.3)."""
 

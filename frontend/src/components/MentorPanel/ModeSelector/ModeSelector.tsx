@@ -1,5 +1,5 @@
 // description: Switch del modo del mentor: Observar, Mano izquierda, Dos manos y Mano derecha.
-// context: B-006.4 armazón; D-002.3 lo hace switch de 4 posiciones con un color por opción y retira Tomar Control (cualquier mano que no sea Observar implica que el estudiante toca); el estado es interno y cosmético, y los colores por opción son los mismos que tiñen la cascada (D-002.1).
+// context: B-006.4 armazón; D-002.3 lo hace switch de 4 posiciones con un color por opción y retira Tomar Control (cualquier mano que no sea Observar implica que el estudiante toca); el estado es interno y cosmético, y los colores por opción son los mismos que tiñen la cascada (D-002.1). Sin sesión no se monta: lo decide MentorPanel (B-032.10).
 
 "use client";
 

@@ -1,5 +1,6 @@
-// description: Configuración de Auth.js v5: Google y login simple con contraseña (U-005).
-// context: El front gestiona el OAuth (Client ID + Secret) y el login con
+// description: Instancia de NextAuth (Auth.js v5) con Google: sesión jwt y id_token expuesto en session.accessToken.
+// context: U-005 con el ADR 0006; GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y AUTH_SECRET; trustHost detrás de Vercel.
+
 // contraseña delega en POST /api/v1/auth/login del backend. La sesión es JWT
 // firmada con AUTH_SECRET; el id_token de Google (vía Google) o el JWT propio
 // del backend (vía contraseña) viajan en session.accessToken para el header

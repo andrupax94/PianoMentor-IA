@@ -1,5 +1,6 @@
-// description: Wizard de registro por pasos (U-006): página propia, sin box.
-// context: Cuenta el registro con datos básicos, nivel de piano y el email de
+// description: Wizard de registro por pasos (cliente): barra de progreso y lista de pasos, formulario por pantalla con errores a pie de campo y botones Atrás/Siguiente; en el paso previo al email llama a registerUser y mapea los códigos del backend a campos (el correo reservado vuelve al paso 1); el paso final pide abrir el enlace del email. Los steps de géneros y términos están construidos pero desactivados por ENABLE_EXTRA_STEPS.
+// context: U-006; usa api-client (registerUser) y la lógica de RegisterWizard.steps. El enlace final lleva a /; el step de términos queda inactivo hasta P-001 (sus rutas legales son un TODO).
+
 // comprobación; los pasos de géneros y términos están construidos pero
 // desactivados (interruptor ENABLE_EXTRA_STEPS) hasta que P-001 publique los
 // documentos legales. La cuenta la crea /api/v1/auth/register y queda

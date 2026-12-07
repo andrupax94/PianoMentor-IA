@@ -1,5 +1,6 @@
 // description: Props del selector de modo de práctica (observar / una mano / dos manos).
 // context: B-032.4; el selector se alimenta del session-store y avisa del cambio a quien lo publica en el backend. Solo aparece con sesión activa.
+
 import type { PracticeMode, StudentHand } from "../../../lib/api-client";
 
 export interface PracticeModeSelectorProps {

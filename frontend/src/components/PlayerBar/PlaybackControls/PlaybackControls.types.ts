@@ -1,5 +1,5 @@
-// description: Props de los botones de transporte.
-// context: B-006.4; los callbacks los enchufa B-007 al usePlayback de B-006.2.
+// description: Callbacks de transporte (onRewind/onTogglePlay/onStop/onForward) e isPlaying.
+// context: B-006.4; ya enchufados al usePlayback de B-006.2.
 
 export interface PlaybackControlsProps {
   onRewind?: () => void;

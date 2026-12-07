@@ -1,5 +1,5 @@
-// description: Props de las estadísticas de rendimiento.
-// context: B-006.4; los valores reales los calcula B-013.
+// description: Props de estadísticas (timing, notes, weakPoint).
+// context: B-006.4.
 
 export interface PerformanceStatsProps {
   /** Porcentaje de timing. */

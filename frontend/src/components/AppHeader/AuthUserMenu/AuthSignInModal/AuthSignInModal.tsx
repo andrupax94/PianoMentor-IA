@@ -1,5 +1,6 @@
-// description: Mini box de acceso: cuenta o correo con contraseña y acceso con Google (U-005).
-// context: Se abre desde "Iniciar sesión" de la cabecera y oscurece el fondo
+// description: Mini box de acceso sobre el fondo atenuado: usuario o correo, contraseña, Entrar (sign-in Credentials contra /auth/login) y Continuar con Google (flujo de U-005); mensaje de combinación errónea en los fallos.
+// context: U-005 (login simple); se abre desde «Iniciar sesión» de AuthUserMenu; Escap y clic fuera lo cierran.
+
 // levemente. El login simple va al backend por Auth.js (Credentials en
 // lib/auth.ts); el botón de Google reutiliza el flujo de U-005. El registro
 // propio (U-006) vive en la página /registro (ruta propia, sin box ni modal) y

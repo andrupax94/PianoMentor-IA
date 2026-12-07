@@ -1,5 +1,6 @@
-// description: Sombras de teclas que pinta el reproductor (B-032.9): qué schedule ilumina el teclado según el modo y cuándo está activo. La tecla se hunde solo si suena de verdad — en práctica las teclas del alumno solo se hunden por su entrada, y mientras el transporte espera no marca nada.
-// context: Puro y sin DOM; lo consume Keyboard (el SvgKeyboard). En `observe`/demo el reproductor suena la pieza entera (toda la partitura ilumina); en `una mano` solo la mano contraria del transporte; en `dos manos` nada (el alumno toca las dos). El `hit` del alumno entra por el puerto de nota (playedIds), nunca por aquí.
+// description: Sombras de teclas que pinta el reproductor (B-032.9): qué schedule ilumina el teclado según el modo — observar/demo la pieza entera, una mano la contraria del transporte, dos manos nada — y solo mientras suena de verdad (shadowsActive: solo playing).
+// context: Puro y sin DOM; lo consume Keyboard. La tecla del alumno se hunde solo por su entrada (el puerto de nota), nunca por el schedule: reutiliza el audible de B-032.4 y no duplica el filtro. La cascada no cambia (sigue con la pieza entera).
+
 import type { PracticeMode, PlayableNote, StudentHand } from "./api-client";
 import type { PlaybackStatus } from "./playback-engine";
 import { audibleNotes } from "./practice-mode";

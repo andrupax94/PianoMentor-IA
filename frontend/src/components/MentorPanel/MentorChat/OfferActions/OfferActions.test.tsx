@@ -1,5 +1,6 @@
 // description: Tests de la franja de respuestas a la oferta del mentor (B-032.7): en «pending» las dos píldoras; en «repeat» solo «Otra vez», deshabilitado por el tope anti-nag o por la respuesta en viaje; y sin caja propia.
 // context: Criterio de B-032.7; se renderiza a HTML con react-dom/server (sin DOM ni navegador) para comprobar el contrato del componente.
+
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 

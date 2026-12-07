@@ -1,3 +1,6 @@
+/* description: Estilos de la paginación. */
+/* context: B-027.3; simplicidad primero. */
+
 .pager {
   display: flex;
   justify-content: space-between;

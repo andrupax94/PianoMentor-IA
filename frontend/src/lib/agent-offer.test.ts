@@ -1,5 +1,6 @@
 // description: Tests de la oferta de demostración (B-032.7): la oferta pendiente del sobre, la pregunta determinista por compás/rango/pieza, la ventana reutilizada sin recalcular, la etiqueta del mini cuadro y la frase fija del «Otra vez».
 // context: Módulo puro sin DOM; la misma señal produce siempre la misma frase (feed determinista, B-032.10).
+
 import { describe, expect, it } from "vitest";
 
 import type { AgentActionMessage } from "./websocket-client";

@@ -1,5 +1,6 @@
-// description: Almacén compartido del rango de teclas visible ("evento" del teclado).
-// context: B-007.3; el teclado publica su rango al medir/redimensionar y el
+// description: Almacén compartido del rango visible (publish/subscribe/get): el evento que dispara el teclado y escucha la cuadrícula.
+// context: B-007.3; singleton en memoria, no notifica si el rango no cambia.
+
 // NoteFallGrid se suscribe para recolocar su cuadrícula sin hilo de props.
 
 import { DEFAULT_RANGE } from "./visible-range";

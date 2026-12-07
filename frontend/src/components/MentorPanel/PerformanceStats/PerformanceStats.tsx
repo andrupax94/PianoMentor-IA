@@ -1,6 +1,7 @@
+// description: Rendimiento del pasaje: dos filas de medidores (session y compás actual) sobre la evaluación real de B-012.2. Petición del usuario (2026-11-08): el hueco del «hint» —la franja del punto débil y los mensajes de carga/vacío— queda deshabilitado, con el JSX conservado en comentario para traerlo de vuelta desde B-033.4.
+// context: B-006.4; valores reales desde B-012.2. B-032.10 pintaba el prop weakPoint como franja dorada bajo los medidores (revisión de estilos con el usuario; ahora apuntado).
+
 "use client";
-// description: Rendimiento del pasaje (medidores). El hueco del «hint» (franja del punto débil bajo los medidores) queda deshabilitado por petición del usuario del 2026-11-08, con el JSX conservado en comentario.
-// context: B-006.4; armazón estático. B-032.10: el prop weakPoint existía y no se pintaba — ahora la tarjeta crece en columna y lo muestra como franja dorada bajo los medidores. Los medidores llevan los colores de la cascada (Timing con la mano derecha, Notas con la izquierda). Ahora se cablea a la evaluación real (B-012.2) cuando hay sesión abierta; sin datos se muestra un placeholder.
 import { useCallback, useEffect, useState } from "react";
 import { useSyncExternalStore } from "react";
 

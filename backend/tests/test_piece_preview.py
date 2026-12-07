@@ -1,5 +1,5 @@
-# description: Integración del endpoint efímero POST /pieces/preview.
-# context: B-027.3; un MIDI subido a mano se escucha sin persistirse.
+# description: Subida efímera POST /pieces/preview: devuelve la partitura ordenada sin dejar fila en pieces ni archivo en el almacén, y rechaza extensión, contenido vacío e ilegible.
+# context: Confianza en que escuchar un MIDI a mano no ensucia el catálogo (B-027.3).
 
 """Tests del previsualizador de MIDI para el piano (B-027.3)."""
 

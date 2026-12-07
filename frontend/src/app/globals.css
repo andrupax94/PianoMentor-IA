@@ -1,8 +1,9 @@
+/* description: Estilos globales de la aplicación: paleta de tokens (incluidos los colores de mano de la cascada, con el violeta de la IA del acompañamiento — B-012.7), tipografía, botones y el estilo base de los inputs numéricos (flechitas del spinner en tono con la página). */
+/* context: Base visual de la web; los tokens de D-002.1 y B-012.7 viven aquí para que los componentes solo consuman var(...). */
+
 @import "tailwindcss";
 @config "../../tailwind.config.js";
 
-/* description: Estilos globales de la aplicación: paleta de tokens (incluidos los colores de mano de la cascada, con el violeta de la IA del acompañamiento — B-012.7), tipografía, botones y el estilo base de los inputs numéricos (flechitas del spinner en tono con la página). */
-/* context: Base visual de la web; los tokens de D-002.1 y B-012.7 viven aquí para que los componentes solo consuman var(...). */
 
 /* Paleta del diseño (navy profundo + oro). Los tokens que comparten la página
    principal y la Library viven aquí; los componentes solo los consumen. */

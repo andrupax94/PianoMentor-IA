@@ -1,5 +1,5 @@
-# description: Notas correctas, omitidas, adicionales y timing (B-012.2).
-# context: Confianza en el evaluador determinista, sin LLM ni UI.
+# description: Matching del evaluador (B-012.2): notas exactas, dentro de tolerancia, adelantadas, retrasadas, de altura equivocada, omitidas y extras; acordes completos, parciales y con tecla equivocada; repetición de la misma tecla; tolerancia configurable y sus límites; pieza de tempo variable; ventanas por segundos y por compases (con su resolución); errores estables del caso de uso; y el endpoint /sessions/{id}/evaluation con la frase de práctica entera (12 acordes, score_total 100), sus 400 y sus 404.
+# context: Confianza en el evaluador determinista.
 
 """Tests del evaluador: matching por nota/acorde, timing y ventana de práctica."""
 

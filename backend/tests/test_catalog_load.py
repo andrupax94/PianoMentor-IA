@@ -1,4 +1,4 @@
-# description: Carga del catálogo: 64 piezas, idempotencia, licencia/fuente y fallo si falta algún MIDI.
+# description: Carga del catálogo: 64 piezas (63 de terceros más la propia de práctica), idempotencia, licencia/fuente, metadatos de p16 y fallo si falta algún MIDI.
 # context: Confianza en el corpus cargado en SQLite (B-003.3); p16 es la pieza propia de B-012.1.
 
 """Tests de la carga del catálogo del corpus en SQLite."""

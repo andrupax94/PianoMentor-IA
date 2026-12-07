@@ -1,5 +1,5 @@
-// description: Tipos de las props del subcontenedor de pestañas del mentor.
-// context: B-012.8 / UI del mentor. B-032.10 añade visibleTabs: sin sesión solo «Carga pieza» y con sesión solo «Rendimiento» (decisión del usuario).
+// description: Props de las pestañas del mentor: weakPoint (punto débil de rendimiento) y visibleTabs (qué pestañas existen hoy).
+// context: B-012.8 / UI del mentor. B-032.10 añade visibleTabs; por defecto todas, para retrocompatibilidad.
 
 import type { MentorTabId } from "../../../lib/mentor-tab-events";
 

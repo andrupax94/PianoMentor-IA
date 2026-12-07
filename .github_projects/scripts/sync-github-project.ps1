@@ -1,3 +1,6 @@
+# description: Sincroniza solo Priority y Target date de los elementos del Project.
+# context: Paso 4; no toca Status, Start date ni sub-issues, y -Preview muestra los cambios sin aplicarlos.
+
 [CmdletBinding()]
 param(
     [string]$CsvPath = (Join-Path $PSScriptRoot '..\project-backlog.csv'),

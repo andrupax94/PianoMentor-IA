@@ -1,5 +1,5 @@
-// description: Tabla de piezas de la Library: cabecera de columnas ordenable y una fila por canción.
-// context: B-027.3/B-027.4; recibe el estado del preview y el orden, y los reparte a cada fila SongRow.
+// description: Tabla de piezas: cabecera de columnas (las ordenables son botones con flecha ↑/↓ y aria-sort) y una fila por canción, con aviso cuando no hay coincidencias.
+// context: B-027.3/B-027.4; recibe el estado del preview y el orden (sort/onSort) y los reparte a cada fila; las columnas de puntaje y estado no ordenan (B-012).
 
 import type { SortDirection } from "../LibraryPage/LibraryPage.types";
 import { SongRow } from "./SongRow/SongRow";

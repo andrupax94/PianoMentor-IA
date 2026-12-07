@@ -1,5 +1,5 @@
 // description: Tests del almacén del modo espera (B-033.2): default activado, avisos solo al cambiar y reset del estado de módulo.
-// context: B-033.2; puro y sin DOM, como los demás tests de almacenes.
+// context: Puro y sin DOM, como los demás tests de almacenes.
 
 import { describe, expect, it, vi } from "vitest";
 

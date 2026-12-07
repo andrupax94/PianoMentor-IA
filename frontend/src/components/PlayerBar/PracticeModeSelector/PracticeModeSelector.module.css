@@ -1,5 +1,6 @@
 /* description: Estilos del selector de modo de práctica (observar / una mano / dos manos). */
 /* context: B-032.4; píldora discreta junto a los controles del transporte, con los tokens de la paleta y el color de mano para la opción activa. */
+
 .selector {
   display: flex;
   align-items: center;

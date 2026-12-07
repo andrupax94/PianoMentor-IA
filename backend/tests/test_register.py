@@ -1,5 +1,6 @@
-# description: Registro abierto por pasos: alta, verificación y login (U-006).
-# context: Suite hermética: el email de comprobación se sustituye por un stub
+# description: Tests del registro por pasos: alta inactiva con email capturado, duplicado ya verificado (409), reenvío sobre cuenta pendiente con datos nuevos, login pendiente (auth_email_unverified), verificación y login posterior, token inexistente/caducado y validaciones 422.
+# context: U-006; suite hermética: el mailer se sustituye por un capturador de enlaces y la BD es temporal por test (isolated_database).
+
 # que captura el enlace; sin red ni proveedor. La BD es temporal por test
 # (isolated_database del conftest).
 

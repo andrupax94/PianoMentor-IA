@@ -1,5 +1,6 @@
-// description: Voz aditiva de reserva (parciales con inarmonicidad) compartida por transporte y audición.
-// context: B-007.5; suena mientras no hay muestra decodificada y si una muestra falla, para que el
+// description: Voz aditiva de reserva (senos con inarmonicidad y envolvente percusiva) compartida por transporte y audición. B-033 ajuste (2026-11-07): `silence(options)` acepta `keepAudition` — no corta las notas sostenidas del alumno — para que el congelado del gate no mate la tecla que él pulsó antes de la línea (antes se quedaba en corte completo).
+// context: B-007.5; suena mientras no hay muestra decodificada y si una falla. Polifonía limitada a 24 voces robando la más vieja.
+
 // piano nunca quede mudo. La matemática vive en piano-model.ts; aquí solo el cableado WebAudio.
 
 import {

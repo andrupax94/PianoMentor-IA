@@ -1,5 +1,5 @@
-// description: Props del avatar de usuario.
-// context: B-006.4 (armazón) y U-005 (color aleatorio de la burbuja). U-008.1 añade foto de perfil.
+// description: Props del avatar (initial).
+// context: B-006.4.
 
 export interface UserAvatarProps {
   /** Inicial mostrada en el avatar. */

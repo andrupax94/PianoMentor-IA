@@ -1,5 +1,5 @@
 // description: Tests del color de mano de la cascada, del color propio de la mano que toca la IA en el acompañamiento (B-012.7) y de la atenuación de la mano que no se practica (B-032.4).
-// context: D-002.1/B-012.7/B-032.4; verifica el mapeo mano → token, que no se cuele ningún hexadecimal fuera de globals.css y la opacidad de la mano atenuada.
+// context: D-002.1/B-012.7/B-032.4; verifica el mapeo mano → token, isAgentNote, que no se cuele ningún hexadecimal fuera de globals.css y la opacidad de la mano atenuada (y que la mano de la IA no se atenúe).
 
 import { describe, expect, it } from "vitest";
 

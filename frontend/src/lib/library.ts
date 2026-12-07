@@ -1,5 +1,5 @@
-// description: Adapta el catálogo de la API (PieceSummary) al modelo de la Library (B-027.3).
-// context: Lógica pura y testeable; los componentes solo pintan el resultado.
+// description: Adapta el catálogo de la API al modelo de la Library (Song con título, compositor, iniciales, portada, dificultad, BPM, duración formateada y en segundos) y resuelve la vista de forma pura: toSong(s), initialsFromTitle, formatDuration, paginate, matchesFilters (búsqueda, estado, dificultad, duración y tempo), sortSongs (título, compositor, dificultad, duración y tempo en los dos sentidos) y toggleSort (el clic de una cabecera).
+// context: B-027.3/B-027.4; lógica pura y testeable, los componentes solo pintan y la barra solo cambia LibraryFilters/SortState. bestScore, status, timing y notes quedan a null hasta que existan evaluaciones (B-012/B-014).
 
 import type { PieceCatalogItem } from "./api-client";
 

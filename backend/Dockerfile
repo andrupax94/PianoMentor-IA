@@ -1,5 +1,5 @@
 # description: Imagen reproducible del backend FastAPI.
-# context: Despliegue local y base del servicio Docker en Render. El contexto de build es la raíz del repo (para poder hornear data/midi en la imagen).
+# context: Despliegue local y base del servicio Docker en Render. El contexto de build es la raíz del repo (no backend/) para poder hornear data/midi en la imagen; CMD y healthcheck leen $PORT con fallback a 8000.
 
 FROM python:3.12-slim
 

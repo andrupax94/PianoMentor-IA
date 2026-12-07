@@ -1,5 +1,5 @@
-# description: Deduplicación por hash y procedencia (corpus vs upload) en POST /pieces.
-# context: B-005.4+; una subida idéntica reutiliza la pieza existente en vez de duplicarla.
+# description: Deduplicación por SHA-256 en POST /pieces: subida repetida devuelve la misma pieza sin archivo ni fila extra, contenido distinto crea pieza nueva y subida idéntica al corpus reutiliza la entrada del catálogo con su título. El total de piezas se cuenta del propio catálogo.
+# context: Confianza en la detección de duplicados y en la procedencia corpus/upload.
 
 """Tests de deduplicación por SHA-256 y marcado de procedencia."""
 

@@ -1,4 +1,4 @@
-# description: Conexión SQLite, carga de sqlite-vec, esquema de piezas y sesiones, e idempotencia de migraciones.
+# description: Conexión SQLite, carga de sqlite-vec, WAL + busy_timeout, esquemas de pieces y de sesiones (sessions y session_events, con sus valores por defecto) e idempotencia de migraciones.
 # context: Confianza en la persistencia de metadatos y de sesiones de práctica.
 
 """Tests de conexión, extensión sqlite-vec y esquemas de piezas y sesiones."""

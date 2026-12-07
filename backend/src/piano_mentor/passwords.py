@@ -1,5 +1,6 @@
-# description: Contraseña unidireccional (PBKDF2-SHA256 con sal) y color de burbuja (U-005).
-# context: El registro simple queda de lado, pero la verificación de contraseña
+# description: Hash unidireccional PBKDF2-SHA256 con sal embebida (formato tipo Django) y color aleatorio de burbuja (#rrggbb con HUE al azar y S/L fijas).
+# context: U-005 (login simple); solo biblioteca estándar; lo usan el endpoint /auth/login y el script create_user.py.
+
 # para el login simple ya vive aquí. Solo la biblioteca estándar (hashlib,
 # secrets, colorsys): sin dependencias nuevas. El hash se guarda en una sola
 # cadena con sus parámetros (formato `pbkdf2_sha256$iteraciones$sal$hash`),

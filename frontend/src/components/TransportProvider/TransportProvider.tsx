@@ -1,4 +1,4 @@
-// description: Provider del transporte único de la portada (B-032.2): crea el reproductor una sola vez, captura el teclado del PC, suena lo que llega por el puerto de entrada y engancha Web MIDI.
+// description: Provider del transporte único de la portada (B-032.2): crea el reproductor una sola vez, captura el teclado del PC, suena lo que llega por el puerto de entrada y engancha Web MIDI. B-035 (2026-11-06, sesión paralela): sincroniza midi-store (soporte/permiso/teclados con hot-plug) para el indicador honesto y llama al warmup del sampler con los pitches cargados.
 // context: Vive en app/(home)/layout.tsx envolviendo PlaybackArea y {children}, así que no se remonta al navegar entre / y /{id}: el reloj es el mismo para el piano y para la sesión. El audio local y el envío al WebSocket salen del mismo evento de note-input; la puerta que cierra PracticeBridge durante una demostración corta ambos. La distribución partida se activa con una sesión abierta y las dos manos de la pieza cargada.
 
 "use client";

@@ -1,5 +1,6 @@
-# description: Alta manual de usuarios con contraseña (U-005): hash PBKDF2 y color de burbuja.
-# context: El registro simple queda para después; este script es el único camino
+# description: Alta manual de usuarios con contraseña: hash PBKDF2 de la contraseña y color de burbuja; idempotente (si existe el correo, solo fija la contraseña).
+# context: U-005; único camino hoy para cuentas sin Google (la cuenta admin); se ejecuta desde la raíz: python backend/scripts/create_user.py --email ... --password ...
+
 # hoy para crear cuentas con contraseña (por ejemplo, la cuenta admin). Se
 # ejecuta desde la raíz: python backend/scripts/create_user.py --email ... --password ...
 

@@ -1,5 +1,6 @@
 // description: Selector del modo de práctica: Observar, Una mano y Dos manos, con el interruptor de mano izquierda/derecha cuando el modo es «una mano».
 // context: B-032.4; vive junto a los controles del transporte en la PlayerBar y solo se pinta con sesión activa. No gobierna el transporte: publica el cambio y quien lo recibe lo manda al backend (el WS no toca el motor).
+
 import { PRACTICE_MODE_LABELS, PRACTICE_MODES } from "../../../lib/practice-mode";
 import styles from "./PracticeModeSelector.module.css";
 import type { PracticeModeSelectorProps } from "./PracticeModeSelector.types";

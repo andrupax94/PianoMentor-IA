@@ -1,5 +1,5 @@
-// description: Resaltado de notas sonando en la partitura (B-037.3): diferencia entre lo resaltado y lo que suena ahora.
-// context: Puro y sin DOM. El timemap de Verovio (verovio-loader) da los ids que suenan en un instante; el rAF de ScoreStrip llama aquí para tocar el DOM lo mínimo (classList add/remove), nunca re-renderizar React.
+// description: Resaltado de notas sonando en la partitura (B-037.3): diffSounding(current, next) devuelve {add, remove} con dedup del timemap; el rAF de ScoreStrip lo usa para tocar el DOM lo mínimo (classList add/remove), sin re-render de React. Puro y sin DOM, testeado en score-highlight.test.ts.
+// context: B-037.3; el timemap vive en verovio-loader (soundingNoteIdsAt) y el color es CSS (g.note.sounding → fill var(--gold)); aquí solo la matemática del diff mínimo.
 
 /**
  * Cambios a aplicar: `add` gana la clase de resaltado, `remove` la pierde.

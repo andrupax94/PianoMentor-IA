@@ -1,3 +1,6 @@
+<!-- description: Guía del flujo de GitHub Projects: importar issues, sincronizar campos, exportar respaldo y convenciones del backlog. -->
+<!-- context: Leer antes de operar el backlog; los scripts están en .github_projects/scripts/. -->
+
 # Backlog de GitHub Projects
 
 Este directorio contiene una exportación operativa del backlog de cinco semanas para usarlo con GitHub Issues y GitHub Projects.

@@ -1,5 +1,5 @@
-// description: Tests del almacén compartido del rango visible.
-// context: B-007.3; es el "evento" que dispara el teclado y escucha el NoteFallGrid.
+// description: Tests del almacén: notificación al cambiar, silencio si no cambia y baja de suscriptores.
+// context: Criterio de B-007.3; se ejecutan con `npm run test` (Vitest).
 
 import { beforeEach, describe, expect, it } from "vitest";
 

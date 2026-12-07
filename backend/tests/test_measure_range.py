@@ -1,5 +1,5 @@
-# description: Resolución de rango de compases a ventana temporal + endpoint measure.
-# context: B-008.2 - resolve_measure_range real y parámetros from_measure/to_measure en /notes.
+# description: Rango de compases a ventana temporal (B-008.2/B-008.3): resolve_range y validaciones, endpoint /notes con from_measure/to_measure y la rejilla measures servida (con cambio de firma 3/4 -> 4/4).
+# context: Confianza en la reproducción por tramos y en la rejilla que consume el PlayerBar.
 
 import io
 from pathlib import Path

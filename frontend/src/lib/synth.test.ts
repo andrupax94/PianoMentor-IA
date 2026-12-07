@@ -1,5 +1,5 @@
-// description: Tests de la voz aditiva de reserva (parciales, envolvente y polifonía).
-// context: Criterio de B-007.5; con un AudioContext doble, sin DOM. `npm run test`.
+// description: Tests de la voz aditiva de reserva: parciales, envolvente, sostenido, silencio y robo de voces al saturar.
+// context: Criterio de B-007.5; con AudioContext doble, sin DOM.
 
 import { describe, expect, it } from "vitest";
 

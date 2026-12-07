@@ -1,5 +1,5 @@
-# description: Endpoint GET /pieces del selector de catálogo (B-027.3).
-# context: Listado de piezas para la Library; corpus primero y portada incluida.
+# description: Listado GET /pieces: corpus primero, filtro por source, campos del catálogo (portada, dificultad, licencia) y forma de la respuesta que consume la Library. El número de piezas se cuenta del catálogo.
+# context: Confianza en el contrato del selector de piezas (B-027.3); aísla el storage en un temporal.
 
 """Tests del listado de piezas que alimenta el selector del frontend."""
 

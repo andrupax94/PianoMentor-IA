@@ -1,10 +1,11 @@
-// description: Latch de fin de pieza para el chip multimodo (B-033.8): se fija
+// description: Latch de fin de pieza + contador de señales de la ronda para el chip multimodo (B-033.8): rondaAlFinal se fija cuando el transporte llega al final (status stopped + position >= duration) y se resetea al iniciar ronda nueva (playing/preroll) o al cambiar de sesión; sobrevive al stop manual (que rebobina a 0) — por eso no se deriva en vivo de position_s. senalesRonda lo incrementa PracticeBridge por cada señal enviada; el chip solo pasa a «informe» con fin + señales > 0.
+// context: Puro, sin DOM ni React, referencia estable para useSyncExternalStore al estilo de wait-mode-store.ts; el sellado (POST /finish + /runs) lo dispara MentorChat al abrir el informe desde el chip.
+
 // cuando el transporte llega al final (status stopped + position >= duration)
 // y se resetea al iniciar una nueva ronda (playing/preroll). Sobrevive al stop
 // manual (que rebobina a 0), por eso no se puede derivar en vivo de position_s.
 // Lleva además el contador de señales de la ronda en curso (B-033.9): el chip
 // solo pasa a «informe» si la ronda que acaba tiene práctica registrada.
-// context: B-033.8; puro, sin DOM ni React, referencia estable para
 // useSyncExternalStore, al estilo de wait-mode-store.ts.
 
 type Listener = () => void;

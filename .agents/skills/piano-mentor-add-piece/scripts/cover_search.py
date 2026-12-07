@@ -1,5 +1,5 @@
-# description: Buscador multi-fuente de portadas (Commons, Openverse, MusicBrainz, Cover Art Archive, iTunes, Internet Archive).
-# context: Soporte de la skill piano-mentor-add-piece; amplía cover_from_commons.py con más fuentes y caché local.
+# description: Buscador multi-fuente de portadas (Commons, Openverse, MusicBrainz, Cover Art Archive, iTunes, Internet Archive) con filtro PD, caché de 24 h y reintentos.
+# context: Soporte de la skill piano-mentor-add-piece; amplía cover_from_commons.py con más fuentes y descarga redimensionada a 960 px.
 
 """Busqueda de portadas en varias fuentes con licencia filtrable.
 

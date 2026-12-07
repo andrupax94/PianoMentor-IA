@@ -1,3 +1,6 @@
+// description: Pie de página: logo enlazado, aviso de copyright con el año actual y enlace al GitHub del autor.
+// context: Cierra las páginas; hoy lo montan la página inicial y /library.
+
 "use client";
 
 import Image from "next/image";

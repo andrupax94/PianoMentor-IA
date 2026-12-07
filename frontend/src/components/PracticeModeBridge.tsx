@@ -1,5 +1,6 @@
 // description: Puente del modo de práctica: publica en el session-store el cambio del selector y lo manda al backend (PATCH de la sesión), donde se persiste y se difunde por el WebSocket.
 // context: B-032.4; vive en la portada para que el selector nunca toque el transporte: el WS sigue siendo el único camino del estado y el modo del alumno es el que se restaura tras una intervención.
+
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";

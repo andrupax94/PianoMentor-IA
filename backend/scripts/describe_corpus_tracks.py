@@ -1,5 +1,5 @@
-# description: Tabla regenerable de pistas, rangos y manos del corpus (evidencia de B-009.2).
-# context: Comprobar con datos que la pista grave es la mano izquierda antes de fiarse de la regla.
+# description: Tabla regenerable de pistas y manos del corpus: notas, rango, mediana y mano por pista, y distancia entre medianas, solape de rangos y coincidencia con la mano izquierda de referencia por pieza.
+# context: Evidencia de B-009.2 que se regenera con python backend/scripts/describe_corpus_tracks.py; la referencia de mano izquierda está puesta a mano leyendo la partitura y el script avisa de las piezas sin referencia.
 
 """Genera la tabla de pistas y manos del corpus para la evidencia de B-009.2.
 

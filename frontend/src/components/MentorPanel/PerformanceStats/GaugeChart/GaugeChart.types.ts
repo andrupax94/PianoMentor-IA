@@ -1,5 +1,5 @@
-// description: Props del medidor circular reutilizable.
-// context: B-006.4; SVG puro, sin dependencias. B-032.10 añade color: el proveedor elige el token para no robarle tono a la página (los dos medidores de Rendimiento usan los colores de la cascada).
+// description: Props del medidor (value, label, color).
+// context: B-006.4. B-032.10 añade color con default var(--accent).
 
 export interface GaugeChartProps {
   /** Porcentaje de 0 a 100. */

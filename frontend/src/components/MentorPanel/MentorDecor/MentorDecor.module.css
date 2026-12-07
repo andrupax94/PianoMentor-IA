@@ -1,4 +1,4 @@
-/* description: Estilos del carrusel decorativo del panel (B-023, Cover Flow con Swiper): alto fijo de 150 px, carátulas con borde dorado suave y nombre del compositor, y la píldora estática que cae si ni la CDN ni el respaldo local cargan. */
+/* description: Estilos del carrusel decorativo del panel (B-023, Cover Flow con Swiper): alto fijo de 150 px con overflow oculto, carátulas de 92 px con borde dorado suave, nombre de la pieza (claro) sobre compositor (apagado), y la píldora estática que cae si ni la CDN ni el respaldo local cargan. */
 /* context: Mismo lenguaje que el resto del MentorPanel (navy translúcido, acento var(--gold-soft)). Las clases swiper-wrapper/swiper-slide son del DOM de Swiper (no del módulo): el layout base lo pone swiper-bundle.min.css (CDN → local) y el JS aplica las transformaciones del efecto coverflow en línea. Sin sesión el bloque se ve; en sesión el panel muestra «Rendimiento» y nunca se carga la librería. */
 
 .decor {

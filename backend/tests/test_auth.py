@@ -1,5 +1,6 @@
-# description: Autenticación con Google: validación de id_token y upsert en users (U-005).
-# context: Suite hermética: nunca pide los JWKS de Google; el client se sustituye
+# description: Tests herméticos de identidad: /auth/session (sin header, malformado, token expirado, aud distinto, sin client id, registro y re-registro) y owner_id en POST /pieces.
+# context: U-005; clave RSA de juguete y JWKS falsos, la suite nunca toca la red.
+
 # por otro que responde con una clave RSA generada en el propio test. Se cubren
 # el endpoint /auth/session, el header en nombre-only y el owner_id de la subida.
 

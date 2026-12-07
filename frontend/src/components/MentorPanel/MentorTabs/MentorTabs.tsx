@@ -1,6 +1,7 @@
+// description: Pestañas del mentor con icono (Carga pieza y Rendimiento) que hospedan MidiUploader y PerformanceStats; escucha mentor:switch-tab en polling de eventos DOM y el hospedador filtra cuáles existen con visibleTabs.
+// context: B-012.8 / UI del mentor; el conmutador emite mentor:switch-tab y aquí se escucha el evento personalizado. B-032.10: solo «Carga pieza» sin sesión, solo «Rendimiento» con ella; una petición a una pestaña oculta se ignora y la activa siempre cae a la primera visible.
+
 "use client";
-// description: Subcontenedor de pestañas del mentor: Carga pieza y Rendimiento.
-// context: Agrupa MidiUploader y PerformanceStats en pestañas con icono.
 // Cualquier componente puede pedir un cambio de pestaña con switchMentorTab().
 // B-032.10: el hospedador elige qué pestañas existen — solo «Carga pieza» sin
 // sesión y solo «Rendimiento» con ella; una petición de pestaña oculta se ignora.

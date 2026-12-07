@@ -1,5 +1,5 @@
-<!-- description: Atribución y licencias de recursos de terceros usados en el proyecto. -->
-<!-- context: Requisito de las licencias CC BY; lo referencia el manifiesto de muestras y el README. -->
+<!-- description: Atribución y licencias de recursos de terceros que viajan con el proyecto (muestras de piano Salamander, CC BY 3.0). -->
+<!-- context: B-007.5; requisito de la licencia: debe acompañar a los MP3 aunque se muevan a un almacén externo. -->
 
 # Avisos de terceros
 

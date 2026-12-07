@@ -1,5 +1,5 @@
-/* description: Estilos del menú de usuario: alineación con el resto de la cabecera. */
-/* context: U-005; acompaña al avatar estático (UserAvatar) con el box de acceso. */
+/* description: Estilos del menú de usuario: botón «Iniciar sesión», fila de avatar con color más Salir y placeholder mientras carga. */
+/* context: U-005; usa el amarillo #e8a13e del avatar estático. */
 
 .menu {
   display: inline-flex;

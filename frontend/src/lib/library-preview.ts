@@ -1,5 +1,6 @@
-// description: Lógica pura del preview de la Library: qué hace el play de una fila.
-// context: B-027.3; la Library reproduce con el mismo motor que el piano, sin salir
+// description: Lógica pura del play por fila de la Library: previewStep(loadedId, songId, status) decide start, pause o resume comparando la pieza cargada con la pulsada.
+// context: B-027.3; sin pieza, otra pieza o una terminada arrancan desde el principio; la misma pieza pausada se reanuda.
+
 // de la lista. El componente solo pinta el resultado de esta decisión.
 
 import type { PlaybackStatus } from "./playback-engine";

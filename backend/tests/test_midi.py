@@ -1,5 +1,5 @@
-# description: MIDI válido, inválido y normalización básica.
-# context: Confianza en el parsing.
+# description: MIDI válido, inválido, metadatos (tracks, tempo, notas, duración, canales), conversión ticks→segundos con TempoMap, nota normalizada (emparejamiento, acordes, orden estable y notas sin cerrar) y la especificación de la frase de práctica de B-012.1 (22 notas, 8 s, dos manos separadas por registro).
+# context: Confianza en el parsing, el mapa de tempo y el normalizador.
 
 import dataclasses
 from pathlib import Path

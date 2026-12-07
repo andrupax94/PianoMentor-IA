@@ -1,5 +1,5 @@
-// description: Medidor circular reutilizable (SVG puro).
-// context: B-006.4; armazón estático.
+// description: Medidor circular reutilizable en SVG puro con color de arco configurable (prop color, por defecto el acento de página).
+// context: B-006.4; armazón estático. B-032.10: Rendimiento le pasa los tokens de la cascada (--hand-right para Timing, --hand-left para Notas) para no desentonar.
 
 import styles from "./GaugeChart.module.css";
 import type { GaugeChartProps } from "./GaugeChart.types";

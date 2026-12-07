@@ -1,5 +1,6 @@
-// description: Botones de transporte (atrás, reproducir/pausa, stop, adelante).
-// context: B-006.4; solo reenvía callbacks, sin lógica propia. El play alterna desde
+// description: Botones de transporte: reenvían callbacks sin lógica propia; el play alterna entre ▶ y ⏸ según isPlaying.
+// context: B-006.4; cableados desde PlayerBar al transporte con B-007.3.
+
 // B-007.3, así que icono y etiqueta salen de isPlaying y no de estado propio.
 
 import styles from "./PlaybackControls.module.css";

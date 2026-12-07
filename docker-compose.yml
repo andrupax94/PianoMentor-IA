@@ -1,5 +1,5 @@
 # description: Orquestación local: servicios backend (FastAPI) y frontend (Next.js) con volúmenes de datos.
-# context: Arranque reproducible del MVP; base del despliegue local.
+# context: Arranque reproducible del MVP; base del despliegue local. El backend se construye con contexto en la raíz y dockerfile backend/Dockerfile, igual que en Render. Desde U-005 el frontend recibe también GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y AUTH_SECRET interpolados del .env raíz.
 
 services:
   backend:

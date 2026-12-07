@@ -1,3 +1,6 @@
+<!-- description: Aviso que next dev escribe y reescribe para agentes (bloque nextjs-agent-rules): leer los docs de la versión instalada antes de tocar código. -->
+<!-- context: Mantenido por Next; borrarlo solo recrea el cambio sin commitear, así que se versiona tal cual. -->
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

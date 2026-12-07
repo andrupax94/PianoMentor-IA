@@ -1,5 +1,5 @@
-# description: Catálogo o listado base de piezas.
-# context: Orden y acceso a piezas de demo.
+# description: Integridad de data/midi/catalog.json: número y orden de los ids, campos obligatorios, dificultad, licencia, notas reales de cada MIDI y portadas. Separa las 63 piezas de terceros (con source_url y portada obligatorias) de la pieza propia de práctica p16.
+# context: B-027.2; detecta catálogos incompletos o metadatos que no cuadran con el MIDI.
 
 """Tests de integridad de data/midi/catalog.json (B-027.2)."""
 

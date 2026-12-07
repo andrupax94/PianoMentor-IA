@@ -1,4 +1,4 @@
-# description: Modelos Pydantic de peticiones y respuestas de la API.
+# description: Modelos Pydantic de peticiones y respuestas de la API. B-033.8: PracticeExecutionBlock y PracticeRunSummary nuevos, PracticeReportResponse lleva execution/runs y SessionRunResponse responde el nº de pasada abierta. B-033.9: PracticeSignalItem lleva anticipated (false en las señales anteriores a la migración).
 # context: Contrato tipado entre frontend y backend.
 
 from pydantic import BaseModel, Field

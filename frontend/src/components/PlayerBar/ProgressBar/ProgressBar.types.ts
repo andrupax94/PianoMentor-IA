@@ -1,5 +1,5 @@
-// description: Props de la barra de progreso de reproducción.
-// context: B-006.4; la posición real la expone el motor de B-006.2.
+// description: Props de progreso (value 0–100).
+// context: B-006.4.
 
 export interface ProgressBarProps {
   /** Progreso de 0 a 100. */

@@ -1,5 +1,5 @@
-# description: Conversión del motor a MusicXML y endpoint GET /pieces/{id}/score de B-037.1.
-# context: Determinismo, fidelidad de notas (ni perdidas ni duplicadas), manos por pista (B-009.2) y caché por content_hash.
+# description: Tests de la partitura grabada B-037.1: dos pentagramas con claves sol/fa, número de compases igual al de la rejilla del motor, fidelidad de notas (ni perdidas ni duplicadas, comparando alturas por mano), mano derecha en el pentagrama superior, determinismo byte a byte, armadura declarada conservada, score_unsupported con una sola pista, invalid_midi_content con contenido corrupto, caché en disco por content_hash (segundo pase sin MIDI), clave de caché sensible a metadatos y endpoint GET /pieces/{id}/score (200 con MusicXML, 400 score_unsupported, 404 piece_not_found, caché entre peticiones).
+# context: Confianza en que el pentagrama cuenta la misma historia que suena y se evalúa; la suite no requiere red y usa los fixtures MIDI del repo más el corpus.
 
 """Tests de la partitura grabada (MusicXML)."""
 

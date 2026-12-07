@@ -1,5 +1,5 @@
-// description: Tests del feed informativo del chat (B-032.10): la semántica de burbuja que pide el usuario (inform(texto) limpia y muestra solo ese, inform(texto, 3) apila hasta tres FIFO), anti-duplicado consecutivo, suscripción y textos deterministas del aula.
-// context: Módulo igual de puro que el resto de los almacenes, así que el test no toca DOM: la misma señal produce siempre la misma frase y la pila corta evita que la burbuja se vuelva un log de sistema (skill piano-mentor-chat-burbuja, principios 4 y 5).
+// description: Tests del feed informativo (B-032.10): limpiar y mostrar solo el mensaje sin capacidad, apilado FIFO hasta el tope, acotado a MAX_FEED_LINES, recorte al bajar la capacidad, duplicado consecutivo sin repetir ni avisar, la baja, ref estable de la fotografía, clearChatFeed y textos deterministas por modo/mano.
+// context: Módulo puro sin DOM; la misma señal produce siempre la misma frase y la pila corta evita que la burbuja se vuelva un log de sistema (skill piano-mentor-chat-burbuja, principios 4 y 5).
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

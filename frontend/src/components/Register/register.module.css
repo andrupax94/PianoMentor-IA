@@ -1,3 +1,6 @@
+/* description: Estilos del wizard de registro en CSS Module: tarjeta con panel lateral sobre la foto del piano, paleta propia (naranja del logo, azul del foco), opciones de radio con selección, chips, barra de progreso y errores suaves, con @media (prefers-reduced-motion). */
+/* context: U-006; mismos tonos que la portada; el fondo del panel remite a /assets/images/piano-keys.jpg. */
+
 .page {
   min-height: calc(100dvh - 8vh);
   display: grid;

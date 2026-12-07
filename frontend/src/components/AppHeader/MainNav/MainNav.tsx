@@ -1,5 +1,6 @@
-// description: Navegación principal (Learn, Library, Docs, Progress, Settings).
-// context: B-006.4; Learn, Library y Docs llevan a su página con <Link>; Progress y
+// description: Navegación principal: Learn y Library son enlaces reales (next/link) a / y /library; Progress y Settings siguen deshabilitadas.
+// context: B-006.4/B-027.3; resalta la sección activa que llega por props. En código 'Progress' (el diseño pone 'Progess').
+
 // Settings siguen sin ruta y no navegan.
 
 "use client";

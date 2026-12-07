@@ -1,5 +1,5 @@
-// description: Tests de la decisión del preview de la Library.
-// context: B-027.3; lógica pura, sin React ni audio.
+// description: Tests de la decisión del preview: sin pieza, otra pieza, pausar la que suena, reanudar la pausada y reiniciar la terminada.
+// context: Criterio de B-027.3; se ejecutan con `npm run test` (Vitest).
 
 import { describe, expect, it } from "vitest";
 

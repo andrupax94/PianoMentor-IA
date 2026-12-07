@@ -1,5 +1,6 @@
-// description: Lista de piezas del catálogo con búsqueda, filtros (dificultad, duración, tempo), orden y panel de detalle (B-027.3/B-027.4).
-// context: Cliente; los datos llegan de GET /api/v1/pieces y la vista (filtrar y ordenar) es pura en src/lib/library.ts.
+// description: Página de la Library (cliente): pide el corpus con getPieceList('corpus'), filtra y ordena la tabla (LibraryFilters + SortState) con la lógica pura de library.ts, pagina y guarda la pieza seleccionada. Además es dueña del transporte de preview y del orden de la tabla (handleSort aplica toggleSort), así que reproduce la fila pulsada sin salir de la lista.
+// context: B-027.3/B-027.4; cambiar cualquier filtro o el orden vuelve a la primera página. La decisión del play por fila vive en src/lib/library-preview.ts y las partituras del preview se cachean en memoria mientras dura la visita.
+
 // El play de cada fila suena aquí mismo con el motor del piano (src/lib/usePlayback),
 // sin navegar a Learn: el transporte de esta página es propio y muere al desmontarla.
 

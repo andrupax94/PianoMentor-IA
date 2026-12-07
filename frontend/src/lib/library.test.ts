@@ -1,5 +1,5 @@
-// description: Tests del mapeo catálogo → Library y de la paginación (B-027.3).
-// context: Lógica pura sin React; no hay testing-library en el proyecto.
+// description: Tests de la lógica pura de la Library: adaptación del catálogo (iniciales, duración formateada, dificultad traducida, portada, valores por defecto), paginación, matchesFilters (búsqueda y tramos de estado, dificultad, duración y tempo) y sortSongs/toggleSort (los dos sentidos de cada campo, huecos al final y clic de cabecera).
+// context: Criterio de B-027.3/B-027.4; se ejecutan con `npm run test` (Vitest).
 
 import { describe, expect, it } from "vitest";
 

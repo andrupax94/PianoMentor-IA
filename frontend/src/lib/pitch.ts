@@ -1,5 +1,5 @@
-// description: Mapeo pitch MIDI ↔ id de tecla del asset SVG.
-// context: B-007.1; puro y testeable, incluye barrido contra el asset.
+// description: Mapeo pitch MIDI ↔ id de tecla del asset (pitchToKeyId, keyIdToPitch, isKeyInRange, countWhiteKeys).
+// context: B-007.1/B-007.3; puro y testeable con barrido contra el asset.
 
 const NAMES = ["c", "c#", "d", "d#", "e", "f", "f#", "g", "g#", "a", "a#", "b"] as const;
 

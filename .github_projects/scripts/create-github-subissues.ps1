@@ -1,3 +1,6 @@
+# description: Crea o reutiliza las Sub-issues de una Issue padre desde docs/issues/B-xxx/B-xxx.N.md, las vincula con --parent y las añade al Project.
+# context: Paso 3; -Preview y -SkipProject evitan llamar a GitHub o al Project.
+
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]

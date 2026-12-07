@@ -1,5 +1,5 @@
-# description: Guardado local de piezas MIDI en filesystem.
-# context: Persistencia MVP de bytes MIDI; metadatos irán a SQLite.
+# description: Guardado local de piezas MIDI en filesystem, con delete() para limpiar huérfanos y content_hash() (SHA-256) como base de la deduplicación.
+# context: Persistencia MVP de bytes MIDI; delete() lo usa B-005.4 para no dejar archivos huérfanos y content_hash() decide si una subida es nueva.
 
 """Abstracción de almacenamiento y adaptador local para piezas MIDI."""
 

@@ -1,5 +1,5 @@
-# description: Instrumentación de pérdida de señales de práctica en el WebSocket (B-033.8): contadores en memoria por sesión de eventos `practice` recibidos por el canal vs persistidos de verdad en `practice_signals`; la diferencia («lost») es la evidencia que faltaba para cerrar la hipótesis 8 del diagnóstico de integridad (pérdida por desconexión/backpressure).
-# context: B-033.8; el contador vive en el proceso de la API (no en la base de datos: es telemetría del canal vivo, no historia de práctica) y el informe final lo cita en `execution.signals_emitted_vs_persisted` cuando hay datos. Los eventos que fallan la validación cuentan como recibidos pero no como persistidos — ahí también se pierde señal, y ha de verse.
+# description: Instrumentación de pérdida de señales de práctica en el WebSocket (B-033.8): contadores en memoria por sesión de eventos practice recibidos (válidos o no) vs persistidos de verdad en practice_signals, con lost como diferencia; counters() devuelve el bloque o None sin eventos, y el informe lo cita en execution.signals_emitted_vs_persisted.
+# context: Telemetría del canal vivo: memoria del proceso, no historia persistida (la API puede reiniciar y parte de cero); cierra la hipótesis 8 del diagnóstico de integridad. reset() es solo para tests.
 
 """Contadores del canal de práctica (B-033.8).
 

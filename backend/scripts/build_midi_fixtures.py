@@ -1,5 +1,5 @@
-# description: Genera los fixtures MIDI deterministas de backend/tests/fixtures/midi/.
-# context: Fixtures versionados de B-005.1; no dependen del corpus de terceros.
+# description: Genera los fixtures MIDI deterministas de backend/tests/fixtures/midi/ (una pista, multi-track, cambio de tempo, sin tempo, corrupto, la escala de tres notas de los tests de /pieces y la frase de práctica de B-012.1 con dos manos y acordes).
+# context: Regenerar fixtures de B-005.1 con python backend/scripts/build_midi_fixtures.py; no editar los .mid a mano. La frase de práctica se copia además a data/midi/corpus/practice_phrase.mid, que es la pieza p16 del catálogo.
 
 """Genera los fixtures MIDI pequeños y deterministas usados por los tests.
 

@@ -1,5 +1,5 @@
-# description: Rejilla de compases: firmas, tempo y consultas por instante.
-# context: Confianza en el cálculo de compases de B-008.1.
+# description: Rejilla de compases (B-008.1): 4/4 por defecto, cambios de firma y de tempo, measure_at/bounds_s/signature_at y validaciones con código estable.
+# context: Confianza en el cálculo de compases del motor.
 
 import dataclasses
 from pathlib import Path

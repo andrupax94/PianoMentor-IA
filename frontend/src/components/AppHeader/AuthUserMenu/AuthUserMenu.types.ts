@@ -1,5 +1,5 @@
-// description: Props y estados del menú de usuario de la cabecera (U-005).
-// context: Tipos únicamente; la lógica vive en AuthUserMenu.tsx y lib/auth-user.ts.
+// description: Tipos del menú de usuario: AuthUserMenuStatus y AuthUserMenuProps.
+// context: U-005; triada de convención con el resto de componentes.
 
 /** Estado interno del menú según lo que responde /api/auth/session. */
 export type AuthUserMenuStatus = "loading" | "anonymous" | "signed";

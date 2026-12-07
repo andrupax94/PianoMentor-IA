@@ -1,5 +1,5 @@
-// description: Partitura grabada en memoria (B-037.2): MusicXML por pieza, pedido una vez y cacheado mientras dura la visita.
-// context: Módulo puro sin DOM; la franja ScoreStrip lo consume y el componente no vuelve a pedir la pieza al cambiar el modo inmersivo. El XML es pesado (la pieza entera): la caché evita repeticiones en cada despliegue.
+// description: MusicXML en memoria (B-037.2): getScoreXml(pieceId) pide GET /pieces/{id}/score una vez y cachea por pieza mientras dura la visita; isScoreUnsupported reconoce el código estable del backend y resetScoreXmlCache limpia la caché (tests).
+// context: B-037.2; la respuesta es pesada (la pieza entera en XML) y la franja no debe repetir la petición en cada despliegue. Un error no deja caché caliente.
 
 import { getPieceScore, type PieceScoreResponse } from "./api-client";
 

@@ -1,3 +1,6 @@
+/* description: Estilos de la tabla (scroll horizontal, cabeceras pulsables con su flecha y estado vacío). */
+/* context: B-027.3/B-027.4; simplicidad primero. */
+
 .wrapper {
   overflow-x: auto;
 }

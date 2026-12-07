@@ -1,5 +1,6 @@
-// description: Fila de la tabla de Library: portada, metadatos, puntaje y transporte.
-// context: B-027.3; el play suena en la propia lista con el motor del piano, y el
+// description: Fila de la tabla: índice, portada y título (que selecciona), compositor, dificultad, duración, tempo, mejor puntaje, estado y el botón de play/pausa que hace sonar la pieza en la lista.
+// context: B-027.3; el botón alterna play/pausa (aria-pressed), avisa por aria-label del título y se deshabilita mientras se pide esa partitura. Las métricas de rendimiento siguen vacías hasta B-012/B-014.
+
 // resto de métricas siguen pendientes de B-012/B-014.
 
 import { DIFFICULTY_LABEL, STATUS_LABEL, type SongRowProps } from "./SongRow.types";

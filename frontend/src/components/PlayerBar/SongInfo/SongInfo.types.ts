@@ -1,5 +1,5 @@
-// description: Props de la información de la pieza (portada y título).
-// context: B-006.4; el título es obligatorio porque debe nombrar la pieza que suena.
+// description: Props de información (title, cover, subtitle).
+// context: B-006.4.
 
 export interface SongInfoProps {
   /** Título de la pieza que suena. */

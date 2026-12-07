@@ -1,3 +1,6 @@
+<!-- description: Guion de demo del chat del agente (B-012.8 bloque D): preparación, turno a turno con la client_action del backend y el efecto en el navegador, transcripciones reales con Groq y con el MockProvider, tabla de fallover y checklist de verificación manual. -->
+<!-- context: Fuente de verdad de la demo del agente: qué escribir en el chat, qué debe pasar y qué mirar si algo falla. Las transcripciones son literales de ejecuciones reales, así que cualquier cambio de comportamiento del chat debe reflejarse aquí. -->
+
 # Guion de demo del chat del agente
 
 > **B-012.8 (bloque D).** Este documento es el guion de la demo del agente: qué se escribe en el chat, qué hace el backend en cada turno, qué hace el navegador y qué mirar si algo falla.

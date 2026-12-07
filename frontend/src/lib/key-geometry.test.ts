@@ -1,4 +1,4 @@
-// description: Tests de la geometría del teclado contra el asset real.
+// description: Tests de la geometría contra el asset real: centros de las 88 teclas, anchos, inset y recuento de blancas.
 // context: Criterio de B-007.3; si cambia el SVG de diseño, el barrido falla y avisa.
 
 import { readFileSync } from "node:fs";

@@ -1,5 +1,5 @@
-// description: Indicador honesto del estado del teclado MIDI (B-035): sin soporte, denegado, sin teclado o conectado con su nombre, consumido del almacén midi-store.
-// context: Antes mentía con default true. Ahora lee midi-store, sincronizado por TransportProvider.
+// description: Indicador honesto del estado del teclado MIDI (B-035): sin soporte, denegado, sin teclado o conectado con el nombre del primer teclado; lo consume del almacén midi-store con useSyncExternalStore.
+// context: B-006.4 armazón; B-035 le da la verdad real: antes mentía con default true. La fuente la sincroniza TransportProvider (solicitud Web MIDI + hot-plug).
 
 "use client";
 

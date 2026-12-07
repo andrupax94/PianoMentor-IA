@@ -1,5 +1,5 @@
-// description: Estado de la franja de partitura (B-037.2): desplegada o colapsada.
-// context: Módulo puro, mismo patrón que wait-mode-store (useSyncExternalStore en ScoreStrip, PlaybackArea y el modo inmersivo del layout). Vive en memoria: al recargar vuelve colapsada (decisión de B-037).
+// description: Estado de la franja de partitura (B-037.2): expanded (colapsada por defecto) con setScoreStripExpanded y toggleScoreStrip, mismo patrón que wait-mode-store (useSyncExternalStore, snapshot inmutable). Vive en memoria: al recargar vuelve colapsada.
+// context: B-037.2; lo consumen ScoreStrip (toggles y cuerpo) y el modo inmersivo, que ScoreStrip aplica escribiendo html[data-immersive].
 
 const listeners = new Set<() => void>();
 

@@ -1,5 +1,6 @@
 // description: Portada y título de la pieza en reproducción.
-// context: B-006.4; el título lo aporta PlaybackArea (la demo o la pieza elegida),
+// context: B-006.4; el título es obligatorio porque debe nombrar la pieza que suena (la demo o la elegida), nunca un texto fijo. La portada llega por prop y, si no la hay, se reserva el glifo ♫.
+
 // así que la portada siempre nombra la pieza que está sonando.
 
 import styles from "./SongInfo.module.css";

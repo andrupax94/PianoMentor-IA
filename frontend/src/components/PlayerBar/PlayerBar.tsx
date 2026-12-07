@@ -1,4 +1,4 @@
-// description: Franja del reproductor cableada al transporte: play/pausa (botón único que alterna ▶/⏸), parar, Atrás al inicio, Adelante +5 s, tempo real editable (el BPM pedido se convierte en factor con tempoFactorFor), compás actual real (derivado de la rejilla con measureIndexAt) y progreso redondeado. Desde B-032.10 los gestos del usuario (reproducir, pausar, parar) alimentan el feed informativo del chat con el mismo título de la pieza; las órdenes del agente (pausar/reanudar/parar) no lo tocan: ya tienen voz conversacional propia.
+// description: Franja del reproductor cableada al transporte: play/pausa (botón único que alterna ▶/⏸), parar, Atrás al inicio, Adelante +5 s, tempo real editable (el BPM pedido se convierte en factor con tempoFactorFor), compás actual real (derivado de la rejilla con measureIndexAt), progreso redondeado y desde B-033.2 el switch «Modo espera» junto a la firma (WaitModeSwitch).
 // context: B-007.3/B-008.3/B-027.3; B-006.4 la dejó solo HTML/CSS. El título y la portada llegan por props (la demo, el nombre del archivo subido o la ficha del catálogo) y nunca son un marcador: siempre nombran la pieza que suena.
 
 "use client";

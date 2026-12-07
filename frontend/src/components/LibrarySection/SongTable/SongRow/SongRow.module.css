@@ -1,3 +1,6 @@
+/* description: Estilos de la fila: selección, chips de dificultad, barra de puntaje, estado y botón de reproducción en dorado mientras suena. */
+/* context: B-027.3; simplicidad primero. */
+
 .row:hover {
   background: var(--panel-soft);
 }

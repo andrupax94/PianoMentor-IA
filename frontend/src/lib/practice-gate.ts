@@ -1,5 +1,5 @@
-// description: Gates de modo espera (B-032.5): agrupa el schedule en unidades esperadas (nota o acorde), filtra por mano, decide si la pulsación satisface el gate, si es una tecla equivocada y cuánto se espera antes de contar un strike.
-// context: Sin DOM ni React; testeable con números. El motor lo consulta para saber cuándo congelarse y el gate-controller decide hit/miss/wrong/timeout.
+// description: Gates de modo espera (B-032.5): agrupa el schedule en unidades esperadas (nota o acorde), filtra por mano, decide si la pulsación satisface el gate, si es una tecla equivocada y cuánto se espera antes de contar un strike. Cada gate lleva su duración (la más larga del acorde, B-032.8). Ajuste 2026-11-07: EARLY_HIT_WINDOW (0,4 s) — ventana de anticipación; una tecla correcta dentro de ella consume el gate sin congelar (timing para el agente/evaluación, no espera).
+// context: Sin DOM ni React; testeable con números. El motor lo consulta para saber cuándo congelarse y el gate-controller decide hit/miss/wrong/timeout. La duración del gate dimensiona el sobresalto visual de gate-display (B-032.8). B-038: defaultPreroll_s (min(2
 
 import type { NoteHand, PlayableNote } from "./api-client";
 import type { ScheduledEvent } from "./playback-schedule";

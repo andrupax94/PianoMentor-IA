@@ -1,5 +1,5 @@
-// description: Tests del almacén de la sesión activa: publicar, suscribirse, limpiar y el aviso cuando solo cambia la acción del agente o la procedencia.
-// context: Criterio de la reposición de la práctica sobre la portada y de B-012.5; sin DOM: se prueba la decisión del almacén, no el pintado del mini cuadro.
+// description: Tests del almacén de la sesión activa: publicar, suscribirse, limpiar y el aviso cuando solo cambia la acción del agente, la procedencia o el modo de práctica (B-032.4).
+// context: Criterio de la reposición de la práctica sobre la portada y de B-012.5/B-032.4; sin DOM: se prueba la decisión del almacén, no el pintado del mini cuadro.
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

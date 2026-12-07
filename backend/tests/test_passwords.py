@@ -1,5 +1,5 @@
-# description: Hash de contraseñas y color de burbuja (U-005).
-# context: Suite hermética: solo hashlib/secrets, sin red ni dependencias nuevas.
+# description: Tests del hash (formato, sal distinta por llamada, rechazo de contraseña errónea, sin hash o vacía) y del color (formato #rrggbb y variación).
+# context: U-005; suite hermética de biblioteca estándar.
 
 """Tests del hash de contraseñas y del color del avatar (U-005)."""
 

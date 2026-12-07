@@ -1,5 +1,6 @@
-# description: Validación de id_token de Google y token propio del backend (U-005).
-# context: El frontend entrega la identidad en el header Authorization
+# description: Validación de id_token de Google con PyJWT + JWKS (RS256, iss, exp, aud igual a GOOGLE_CLIENT_ID) y errores con códigos estables (auth_invalid_token, auth_not_configured).
+# context: U-005 con el ADR 0006; sin red en los tests: el cliente de JWKS se sustituye en test_auth.py.
+
 # (`Bearer <token>`). Hay dos vías: el id_token de Google se valida contra
 # sus JWKS (firma RS256, iss, exp) y el token del login con contraseña es un
 # JWT propio HS256 con AUTH_SECRET (se emite en POST /auth/login). La suite

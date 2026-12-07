@@ -1,5 +1,6 @@
-// description: Tests de la lógica pura del wizard de registro (U-006).
-// context: Criterio de U-006; se ejecutan con `npm run test` (Vitest). Sin
+// description: Tests de la lógica del wizard: longitudes 5/3 del interruptor con salto del 2 al 5, validación por paso (correo, contraseña y confirmación, nivel, géneros opcionales, aceptación de términos), mapeo completo de códigos a campos y coincidencia de los catálogos con el backend.
+// context: U-006; se ejecutan con npm run test (Vitest) sin DOM.
+
 // DOM ni red: solo datos, validación por paso y mapeo de errores del backend.
 
 import { describe, expect, it } from "vitest";

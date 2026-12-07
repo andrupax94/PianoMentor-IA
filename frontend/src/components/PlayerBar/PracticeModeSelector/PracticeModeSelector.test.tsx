@@ -1,5 +1,6 @@
 // description: Tests del selector de modo de práctica (B-032.4): los tres modos con el vigente marcado, el interruptor de mano solo en «una mano», el aviso de que la IA tiene el piano y los botones deshabilitados mientras tanto.
 // context: Criterio de B-032.4; se renderiza a HTML con `react-dom/server` (sin DOM ni navegador) para comprobar el contrato del componente.
+
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 

@@ -1,5 +1,6 @@
 # description: Envío de emails de autenticación (U-006/U-007) vía Resend.
 # context: Si hay RESEND_API_KEY, envía con el SDK de Resend; si no, queda
+
 # hermético y el enlace va al log. Es el único punto que toca red por email:
 # los tests sustituyen esta función o simulan `resend.Emails.send`.
 

@@ -1,5 +1,6 @@
-// description: Tests del rebote visual del gate (B-032.8): sobresalto 60 % de la duración recortado a [150, 500] ms, avance lineal hasta el margen, rebobinado cuadrático ease-out de 150 ms, líneas quietas después; hit y tecla errónea solo desvanecen el offset (150 ms), sin tocar el transporte.
-// context: Módulo puro sin DOM; el motor y la controladora de gates lo consumen. En waiting el schedule corre 1 s escalado por cada s de reloj, así que el sobresalto avanza a la misma velocidad que venía la barra.
+// description: Tests del rebote visual del gate (B-032.8): sobresalto 60 %/recorte [150, 750] ms, avance lineal, rebobinado cuadrático, hold en la línea y desvanecimientos del hit/render del wrong.
+// context: Módulo puro sin DOM; el motor y el gate-controller lo consumen.
+
 import { describe, expect, it } from "vitest";
 
 import {

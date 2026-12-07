@@ -1,5 +1,6 @@
-// description: Props de la tabla de piezas de la Library.
-// context: B-027.3/B-027.4; además de seleccionar, cada fila reproduce con el motor del piano
+// description: Props de la tabla (songs, selectedId, onSelect, preview, onPlay, sort y onSort), el tipo SongColumn y SONG_COLUMNS (qué cabeceras ordenan y por qué campo).
+// context: B-027.3/B-027.4.
+
 // y las cabeceras ordenan (B-027.4).
 
 import type { PreviewState, Song, SortField, SortState } from "../LibraryPage/LibraryPage.types";

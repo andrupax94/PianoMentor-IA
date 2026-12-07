@@ -1,5 +1,5 @@
-// description: Estado del modo espera del reproductor (B-033.2, petición del usuario): congelarse en cada gate es lo habitual, pero el switch «Modo espera» del PlayerBar lo puede apagar — con la espera desactivada el transporte no se congela y la piece sigue sola, como en «observar».
-// context: Módulo puro, como los demás almacenes de front (useSyncExternalStore en PlayerBar y PlaybackArea). El modo de práctica activa los gates y aquí se multiplica: sin sesión el motor ya no congela nunca y el switch no tiene efecto. Vive en memoria: al recargar vuelve al default (activado).
+// description: Estado del switch «Modo espera» del PlayerBar (B-033.2, petición del usuario): getWaitModeSnapshot/subscribeWaitMode y setWaitModeEnabled — con true (default) el transporte se congela en cada gate de práctica; con false la partitura no se congela y suena seguida (sin sesión no tiene efecto: el motor ya no congela fuera de práctica).
+// context: Puro, sin DOM ni React, referencia estable para useSyncExternalStore; lo escribe WaitModeSwitch y lo multiplica PlaybackArea con el modo de práctica al configurar los gates. Vive en memoria: al recargar vuelve al default activado.
 
 const listeners = new Set<() => void>();
 

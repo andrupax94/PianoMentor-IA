@@ -1,5 +1,5 @@
-# description: Carga idempotente de data/midi/catalog.json en pieces (upsert por id) con verificación previa de los MIDI referenciados; siembra perezosa al listar.
-# context: CLI python -m piano_mentor.catalog para forzar la carga; ensure_catalog_loaded la hace sola cuando la tabla no tiene corpus (B-027.4). B-003.3 no toca el formato del catálogo.
+# description: Carga idempotente de data/midi/catalog.json en pieces (upsert por id) con verificación previa de los MIDI referenciados; calcula content_hash y marca source='corpus' para que subir un MIDI idéntico reutilice el catálogo. ensure_catalog_loaded siembra el corpus cuando la tabla no tiene ninguna pieza suya (B-027.4).
+# context: CLI python -m piano_mentor.catalog para forzar la carga; GET /pieces llama a ensure_catalog_loaded, así que un arranque limpio ya sirve la Library. Un catálogo ausente o inválido se avisa por el log y no rompe el listado. B-003.3 no toca el formato del catálogo.
 
 """Carga el catálogo del corpus MIDI en SQLite sin modificar su formato."""
 

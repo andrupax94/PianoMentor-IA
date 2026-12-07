@@ -1,5 +1,6 @@
-// description: Dobles de WebAudio para tests (sin DOM, sin AudioContext real).
-// context: B-007.5; registran ramps, start/stop y buffers para poder comprobar el comportamiento
+// description: Dobles de WebAudio y de fetch para tests (contexto, ganancias, osciladores, fuentes de buffer y rutas falsas).
+// context: Solo lo usan los tests de synth.ts y piano-samples.ts; la app no lo importa, así que no entra en el bundle.
+
 // de synth.ts y piano-samples.ts en Vitest (entorno node). No lo usa el código de la aplicación.
 
 /** Llamada registrada sobre un parámetro, con su instante. */

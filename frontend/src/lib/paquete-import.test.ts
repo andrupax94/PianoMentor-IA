@@ -1,5 +1,5 @@
-// description: Tests de la importación del paquete .zip para la pestaña LLM (B-033.6): un paquete real de la casa (informe.json + grabacion.wav + LÉEME) se importa completo con su ficha, y cada camino de error amable — zip sin informe, JSON corrupto, fichero ajeno/re-comprimido, informe sobre el techo y JSON que no es informe de práctica — con el mensaje que la pestaña pinta.
-// context: Puro salvo el blob (node ≥ 18 tiene Blob global): los zips de prueba se montan con buildStoreZip, el mismo escritor que produce los paquetes reales, así el round-trip es el de verdad.
+// description: Tests de la importación del paquete .zip para la pestaña LLM (B-033.6): un paquete real de la casa (informe.json + grabacion.wav + LÉEME, montado con buildStoreZip) se importa con su ficha, y cada camino de error amable — zip sin informe, JSON corrupto, fichero ajeno/re-comprimido, informe sobre el techo y JSON que no es informe de práctica.
+// context: Puro salvo el blob (node ≥ 18 tiene Blob global): los zips de prueba salen del mismo escritor que produce los paquetes reales, así el round-trip es el de verdad.
 
 import { describe, expect, it } from "vitest";
 

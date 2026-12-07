@@ -1,5 +1,5 @@
-/* description: Estilos del mini box de acceso con el fondo oscurecido. */
-/* context: U-005; overlay con velo y desenfoque suave, caja oscura con borde degradado azul-dorado (como el chat), logo de la app arriba y acento #e8a13e de la cabecera. */
+/* description: Estilos del mini box: overlay fijo con velo rgba(15,15,15,0.45), caja blanca redondeada, inputs y botón amarillo de la cabecera. */
+/* context: U-005; alineado con #e8a13e de AuthUserMenu. */
 
 .overlay {
   position: fixed;

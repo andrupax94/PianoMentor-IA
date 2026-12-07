@@ -1,3 +1,6 @@
+<!-- description: Diagrama D1 del vídeo demo (B-024.1): arquitectura en cinco piezas con el LLM en carril aparte, en SVG 1920×1080 con la paleta real del proyecto (navy, oro, violeta IA) y animación de entrada. -->
+<!-- context: Fuente de verdad visual de D1 en el vídeo. Exportado también a PNG 1920×1080, @2x 3840×2160 y alfa; para cambios se edita el SVG y se reexporta. No usa el tema de DrawCMS, que no coincide con la identidad. -->
+
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="d1-title d1-desc">
   <title id="d1-title">PianoMentor AI — cinco piezas, un LLM aparte</title>
   <desc id="d1-desc">Arquitectura: el motor MIDI alimenta la API, el WebSocket lleva el estado al frontend y el LLM queda en un carril aparte para chat e interpretación.</desc>

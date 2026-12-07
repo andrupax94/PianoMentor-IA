@@ -1,5 +1,5 @@
-// description: Tests del resaltado de notas sonando (B-037.3): diff determinista del DOM mínimo.
-// context: Puro; el timemap y el rAF viven en verovio-loader y ScoreStrip.
+// description: Tests del diff de resaltado (B-037.3): añade las que empiezan a sonar y quita las que cesan, no toca nada si el conjunto repite, vacío quita todo (stop), desde vacío añade todo e ignora duplicados del timemap.
+// context: Confianza en que el DOM del pentagrama solo se toca cuando cambia el conjunto de notas sonando.
 
 import { describe, expect, it } from "vitest";
 

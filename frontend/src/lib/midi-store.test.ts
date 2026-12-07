@@ -1,4 +1,4 @@
-// description: Tests del almacén del estado MIDI (B-035): foto inicial, publicación con aviso, sin aviso si no cambia, reset y derivación desde un MIDIAccess falso.
+// description: Tests del almacén MIDI (B-035): foto inicial, publicación con aviso, sin aviso si no cambia, reset y derivación desde un MIDIAccess falso.
 // context: Criterio de B-035; estado de módulo, cada test parte de resetMidi().
 
 import { beforeEach, describe, expect, it, vi } from "vitest";

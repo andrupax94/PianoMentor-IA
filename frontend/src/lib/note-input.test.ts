@@ -1,4 +1,4 @@
-// description: Tests del puerto único de entrada de notas (B-032.2): normalización, suscripción, puerta que corta solo note_on y aviso a quien suena al cerrarse.
+// description: Tests del puerto único de entrada de notas (B-032.2): normalización, suscripción, puerta que corta solo note_on, aviso a quien suena al cerrarse y la fuente `debug` con el mismo contrato (B-033.1).
 // context: Criterio de B-032.2; es estado de módulo, así que cada test parte de resetNoteInput().
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

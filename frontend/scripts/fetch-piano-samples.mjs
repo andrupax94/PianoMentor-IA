@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// description: Descarga y trascodifica las muestras de piano del proyecto (Salamander Grand, CC BY 3.0).
-// context: B-007.5; paso vía `npm run samples`. Idempotente: si el manifiesto y los MP3 ya están
+// description: Script idempotente (`npm run samples`) que descarga el banco Salamander (SHA-1 fijado), extrae 30 teclas x 2 capas y trascodifica a MP3 en dos calidades.
+// context: B-007.5; requiere ffmpeg en el PATH; --force regenera; el banco de 78 MB queda en frontend/.cache (ignorado por git).
+
 // verificados, sale sin tocar nada. La atribución vive en THIRD_PARTY_NOTICES.md.
 
 import { createHash } from "node:crypto";

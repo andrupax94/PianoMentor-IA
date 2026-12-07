@@ -1,3 +1,6 @@
+# description: Exporta el Project a project-backup.json (o a una instantánea fechada) con campos y elementos.
+# context: Paso de respaldo del flujo; nunca imprime tokens.
+
 [CmdletBinding()]
 param(
     [string]$OutputPath = (Join-Path $PSScriptRoot '..\project-backup.json'),

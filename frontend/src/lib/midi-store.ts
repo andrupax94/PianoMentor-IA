@@ -1,5 +1,5 @@
-// description: Almacén del estado visible del teclado MIDI (B-035): soporte del navegador, permiso, número y nombre del primer teclado conectado, con cambios por hot-plug.
-// context: TransportProvider sincroniza aquí lo que obtiene de Web MIDI; MidiStatus (AppHeader) consume este almacén para mostrar un estado honesto (sin soporte / denegado / sin teclado / conectado con nombre). Vive en memoria, estilo pc-keyboard-store/session-store.
+// description: Almacén del estado visible del teclado MIDI (B-035, 2026-11-06 sesión paralela): soporte del navegador, permiso, número y nombre del primer teclado conectado, con cambios por hot-plug (syncMidiFromAccess) y resetMidi para tests.
+// context: Puro, sin DOM, estilo pc-keyboard-store; TransportProvider sincroniza aquí lo que obtiene de Web MIDI y MidiStatus (AppHeader) lo consume para mostrar la verdad (sin soporte / denegado / sin teclado / conectado con nombre). Vive en memoria.
 
 import type { MidiAccessLike, MidiInputLike } from "./web-midi";
 

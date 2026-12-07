@@ -1,5 +1,5 @@
-# description: Integración de metadatos musicales en POST /pieces (B-005.4).
-# context: Confirma que la carga rellena, persiste y devuelve tracks, duración, tempo y notas.
+# description: Integración del cable motor MIDI -> carga: metadatos reales en respuesta y BD (los números del fixture test_scale.mid: 1 pista, 3 notas, 120 BPM y 1,5 s), y MIDI ilegible rechazado sin huérfanos.
+# context: Confianza en B-005.4: inspect_file conectado a POST /pieces.
 
 """Tests de integración del cable motor MIDI -> carga de piezas."""
 

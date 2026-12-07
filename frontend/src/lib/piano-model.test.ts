@@ -1,5 +1,5 @@
-// description: Tests del modelo de piano: selección de muestras, capas y voz de reserva.
-// context: Criterio de B-007.5; matemática pura, sin WebAudio. Se ejecuta con `npm run test`.
+// description: Tests del modelo: cercanía y empates, tope de detune, cruce de capas con potencia constante, calidades por rango y voz aditiva.
+// context: Criterio de B-007.5; se ejecutan con `npm run test` (Vitest).
 
 import { describe, expect, it } from "vitest";
 

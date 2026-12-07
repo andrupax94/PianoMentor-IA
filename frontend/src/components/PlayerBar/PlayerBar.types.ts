@@ -1,5 +1,6 @@
-// description: Props de la franja superior del área izquierda.
-// context: B-007.3/B-008.3; el transporte llega por props y expone la rejilla de
+// description: Props de la franja (player, título, portada, arreglo); el compás ya no es una prop, se deriva del transporte.
+// context: B-007.3/B-008.3; tempo, compás y progreso se derivan del transporte, no se pasan por props.
+
 // compases. El título es obligatorio: lo decide PlaybackArea según la pieza cargada.
 
 import type { PracticeMode, StudentHand } from "../../lib/api-client";

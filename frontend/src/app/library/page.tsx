@@ -1,5 +1,6 @@
-// description: Página de la Library: catálogo de piezas y panel de detalle (B-027.3).
-// context: Server Component; LibraryPage es cliente y trae el catálogo de la API.
+// description: Ruta /library (Server Component): AppHeader con active='library' + LibraryPage + AppFooter.
+// context: B-027.3; el catálogo y el transporte de preview viven en LibraryPage (cliente).
+
 // El item "Library" del nav apunta aquí.
 
 import { AppHeader } from "../../components/AppHeader/AppHeader";

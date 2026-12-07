@@ -1,5 +1,5 @@
-# description: Evaluador determinista: notas correctas, omitidas, extras, precisión y timing.
-# context: Mide la interpretación sin LLM ni UI (B-012.2).
+# description: Evaluador determinista (B-012.2): PerformanceEvaluator compara partitura e interpretación con tolerancia por nota (±100 ms por defecto, configurable de 1 a 1000), clasifica cada nota esperada en correct/early/late/wrong_pitch/omitted/extra y calcula notes_score, timing_score, accuracy_pct, timing_ms, drift_ms y score_total; EvaluationService es el caso de uso que resuelve sesión, pieza, ventana (por segundos o por compases) y log de eventos antes de comparar.
+# context: Mide la interpretación sin LLM ni UI. El matching va en tres pasadas y determinista: misma altura dentro de la tolerancia, misma altura fuera de ella pero dentro de la ventana de detección de 500 ms (early/late en vez de omitida + extra) y altura equivocada en el momento justo (wrong_pitch); los eventos se ordenan antes de comparar y los desempates son por distancia y por instante, así que el resultado no depende del orden de llegada. Un acorde (B-009) es una unidad: si falta una tecla, el acorde entero cuenta como omitido, y una altura repetida por dos pistas se compara una sola vez. La ventana acota también las sobras: tocar más allá del trozo pedido no es un error del estudiante y no penaliza.
 
 """Evaluación determinista de una interpretación contra la partitura."""
 

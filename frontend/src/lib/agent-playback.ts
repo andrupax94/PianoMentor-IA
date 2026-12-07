@@ -1,4 +1,4 @@
-// description: Canal de reproducción del agente (B-012.5/B-012.7): órdenes de demostración, de acompañamiento y de parada, con contador monotónico.
+// description: Canal de reproducción del agente (B-012.5/B-012.7): órdenes de demostración, de acompañamiento y de parada, con contador monotónico. Desde B-032.6 el `stop` lleva dónde reanuda la práctica (compás demostrado) y el tempo vigente para no perder un slow_down al recargar.
 // context: Es un evento, no un estado: solo lo escucha PlaybackArea, único dueño del reloj del transporte. PracticeBridge publica lo que llega por WebSocket y agent-demo/agent-accompany solo calculan; así el WS nunca toca el motor.
 
 import type { AccompanyPlan } from "./agent-accompany";

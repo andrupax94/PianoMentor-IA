@@ -1,5 +1,6 @@
-// description: Props de la columna principal de reproducción.
-// context: B-007.3; el transporte nace en este componente, así que no recibe uno.
+// description: Props de la columna (octaves, reenviadas a PianoStage).
+// context: B-007.3.
+
 // El único parámetro es la ventana de octavas, que reenvía a PianoStage para que
 // la página pueda fijarla (B-007.1).
 

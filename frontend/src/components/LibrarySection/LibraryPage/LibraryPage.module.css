@@ -1,5 +1,5 @@
-/* description: Estilos de la página de Library (B-027.3). */
-/* context: La paleta vive en globals.css; aquí solo la disposición. */
+/* description: Estilos de la página de la Library (rejilla de contenido y panel de detalle). */
+/* context: B-027.3; simplicidad primero. */
 
 .page {
   display: grid;

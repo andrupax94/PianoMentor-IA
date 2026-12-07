@@ -1,5 +1,6 @@
-// description: Menú de usuario de la cabecera: inicio con Google o con contraseña (U-005).
-// context: Único componente cliente de AppHeader. Consulta la sesión de
+// description: Menú de usuario de la cabecera (cliente): botón «Iniciar sesión» que abre el mini box, avatar con color aleatorio del usuario y Salir; consulta /api/auth/session y activa el autologin (AUTOLOGIN, solo fuera de producción).
+// context: U-005 (login simple añadido después); punto visible de la identidad en AppHeader; única pieza cliente de la cabecera.
+
 // Auth.js (/api/auth/session) en una única lectura al montar; el botón
 // "Iniciar sesión" abre el mini box (AuthSignInModal) y el registro en el
 // backend ocurre en los callbacks de lib/auth.ts, aquí nada va al backend.
