@@ -1,0 +1,33 @@
+/* description: Animacion del circulo de carga: giro continuo del aro y trazo que corre (dash), oro de la casa. */
+/* context: Restauracion de la animacion perdida del LoadingService DOM original (su regla global en globals.css se retiro en la migracion a Tailwind y las clases spinner/path quedaron sin keyframes). Keyframes dentro del modulo. */
+
+.spinner {
+  animation: rotator 1.4s linear infinite;
+}
+
+.path {
+  stroke-dasharray: 187;
+  stroke-dashoffset: 0;
+  transform-origin: center;
+  animation: dash 1.4s ease-in-out infinite;
+}
+
+@keyframes rotator {
+  100% {
+    transform: rotate(270deg);
+  }
+}
+
+@keyframes dash {
+  0% {
+    stroke-dashoffset: 187;
+  }
+  50% {
+    stroke-dashoffset: 47;
+    transform: rotate(135deg);
+  }
+  100% {
+    stroke-dashoffset: 187;
+    transform: rotate(450deg);
+  }
+}

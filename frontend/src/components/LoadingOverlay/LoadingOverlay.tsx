@@ -1,9 +1,12 @@
 "use client";
 // description: Overlay global de carga reutilizable (reemplaza SoundLoadingOverlay).
 // context: Consume loadingService (estado reactivo) y pinta la barra real/indeterminada.
-// Se monta una vez en el layout dentro de TransportProvider.
+// Se monta una vez en el layout dentro de TransportProvider. El spinner es el
+// componente compartido Spinner (animacion restaurada: las keyframes globales
+// de globals.css se perdieron en la migracion a Tailwind).
 
 import { useLoading } from "../../lib/loading-service";
+import { Spinner } from "../Spinner/Spinner";
 
 export function LoadingOverlay() {
   const { visible, percent, info, size, opacity } = useLoading();
@@ -52,25 +55,9 @@ export function LoadingOverlay() {
         />
       </div>
       <div style={{ fontSize: 12, opacity: 0.8 }}>{percent}%</div>
-      <svg
-        className="spinner"
-        width={sizeValue}
-        height={sizeValue}
-        viewBox="0 0 66 66"
-        xmlns="http://www.w3.org/2000/svg"
-        style={{ opacity: 0.6 }}
-      >
-        <circle
-          className="path"
-          fill="none"
-          strokeWidth="6"
-          strokeLinecap="round"
-          cx="33"
-          cy="33"
-          r="30"
-          stroke="#d4af37"
-        />
-      </svg>
+      <div style={{ opacity: 0.6 }}>
+        <Spinner size={sizeValue} />
+      </div>
     </div>
   );
 }
