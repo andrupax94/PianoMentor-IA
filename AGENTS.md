@@ -31,6 +31,24 @@ cmd /c "gh issue view 4 --json body --jq .body > %TEMP%\salida.json"
 - Usar `ARCHITECTURE.md` como fuente de verdad para estructura, capas y contratos técnicos.
 - Mantener el motor musical determinista separado de FastAPI, Next.js y el LLM.
 
+## Casing de assets: el despliegue es case-sensitive (2026-12-11)
+
+El desarrollo corre en **Windows (case-insensitive)** y el despliegue en el portátil
+**Linux (case-sensitive)**: una referencia `/assets/icons/Info.svg` para el fichero
+`info.svg` funciona en local y da **404 en producción** (y Googlebot puede indexar
+ese 404: le pasó). Reglas:
+
+- Las rutas a `public/assets/**` en código (ts/tsx/css) deben copiar el casing
+  EXACTO del fichero real. Si dudas del casing, mira el directorio, no confíes en
+  el autocompletado del editor.
+- El guardián `frontend/src/lib/assets-case.test.ts` cruza cada referencia literal
+  y los valores de las plantillas dinámicas (`icon: "X"` para
+  `icons/${icon}.svg`) contra el listado real; lo pilla en local antes de que
+  llegue al portátil. Si añades un asset nuevo, este test es el que te avisa.
+- No configurar nginx case-insensitive para "arreglarlo": enmascara el desajuste,
+  permite que convivan dos URLs para el mismo recurso y el SEO indexa la que no
+  debe. El fix es en el código/referencia, no en el servidor.
+
 ## Varios chats en paralelo: un worktree y una rama por chat (2026-12-11)
 
 Hay varios chats de agente trabajando el MISMO repositorio a la vez. Editar directamente

@@ -97,7 +97,7 @@ export default function RegisterWizard() {
         <aside className={styles.aside}>
           <div className={styles.asideContent}>
             <Link href="/" className={styles.brand}>
-              <Image src="/assets/icons/logo.svg" alt="" width={28} height={28} />
+              <Image src="/assets/icons/Logo.svg" alt="" width={28} height={28} />
               <span>
                 PianoMentor <b>AI</b>
               </span>

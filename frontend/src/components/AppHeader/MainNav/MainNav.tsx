@@ -14,7 +14,7 @@ import type { MainNavProps } from "./MainNav.types";
 const ITEMS = [
   { id: "learn", label: "Aprender", icon: "Learn", href: "/" },
   { id: "library", label: "Biblioteca", icon: "Library", href: "/library" },
-  { id: "docs", label: "Docs", icon: "Info", href: "/documentacion" },
+  { id: "docs", label: "Docs", icon: "info", href: "/documentacion" },
   { id: "progress", label: "Progreso", icon: "Lock", href: null },
   { id: "settings", label: "Opciones", icon: "Settings", href: "/ajustes" },
 ] as const;
