@@ -40,11 +40,13 @@ partitura ni manuscritos sueltos: la portada debe lucir como una portada.
 | `joplin_elite_syncopations.jpg` | p59 - Elite Syncopations | Elite Syncopations - portada de la partitura | Scott Joplin | 1903 | Public domain | https://commons.wikimedia.org/wiki/File:Elite_Syncopations_1.jpg |
 | `joplin_pineapple_rag.jpg` | p60 - Pineapple Rag | Pine Apple Rag - portada de la partitura | Scott Joplin | 1908 | Public domain | https://commons.wikimedia.org/wiki/File:PineAppleRagCover08.jpg |
 | `beethoven_sonata14_title.jpg` | p11 - Sonata Op. 27 No. 2 Moonlight | Portada de la 1a edicion de la Sonata No. 14 | Ludwig van Beethoven | 1802 | Public domain | https://commons.wikimedia.org/wiki/File:Beethoven_Piano_Sonata_14_-_title_page_1802.jpg |
+| `korobeiniki.jpg` | p65 - Korobeiniki (Tetris Theme A) | Cubierta del cantoral "Korobeiniki. Sbornik russkikh pesen i romansov" | Autor desconocido | 1900 | Public domain | https://commons.wikimedia.org/wiki/File:%D0%9A%D0%BE%D1%80%D0%BE%D0%B1%D0%B5%D0%B9%D0%BD%D0%B8%D0%BA%D0%B8._%D0%A1%D0%B1%D0%BE%D1%80%D0%BD%D0%B8%D0%BA_%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%B8%D1%85_%D0%BF%D0%B5%D1%81%D0%B5%D0%BD_%D0%B8_%D1%80%D0%BE%D0%BC%D0%B0%D0%BD%D1%81%D0%BE%D0%B2.jpg |
 
 ## Asignacion a las piezas
 
-Las 64 piezas del corpus pertenecen a 15 compositores de terceros (mas p16, la
-pieza propia, que no lleva portada); el retrato se elige por el slug del
+Las 65 piezas del corpus pertenecen a 15 compositores de terceros (mas p16, la
+pieza propia, y p65, de tradicion oral rusa, sin compositor atribuible); el
+retrato se elige por el slug del
 compositor (minusculas, sin espacios):
 
 - `bach.jpg` → p01, p02, p03, p04, p36, p37
@@ -72,9 +74,13 @@ compositor (minusculas, sin espacios):
 ## Notas
 
 - Las imagenes conservan su proporcion original; el recorte (por ejemplo a cuadrado)
-  queda pendiente del diseno final del selector.
-- La composicion musical de las 63 piezas de terceros ya esta en dominio publico;
+  queda pendiente del diseno final del selector. La cubierta de `korobeiniki.jpg`
+  llego a 497 px de ancho (no 960): es el maximo que Commons sirve para ese fichero
+  y se ve algo pequena en el selector.
+- La composicion musical de las 64 piezas de terceros ya esta en dominio publico;
   la licencia del fichero MIDI concreto se documenta en `data/midi/catalog.json`.
+  `p65` (Korobeiniki / Tetris) es ademas de **uso personal**: solo la ven las
+  cuentas administradoras, nunca se publicara.
 - Las portadas nuevas se buscaron con el buscador multi-fuente de la skill
   `piano-mentor-add-piece` (`cover_search.py`): por defecto solo acepta
   dominio publico/CC0 y guarda la procedencia de cada imagen.

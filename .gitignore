@@ -36,6 +36,9 @@ next-env.d.ts
 data/*.db
 data/*.sqlite
 data/*.sqlite3
+# Sidecars de runtime de SQLite (WAL/SHM): se regeneran solos al usar la BD.
+backend/data/*.db-shm
+backend/data/*.db-wal
 data/midi/*
 data/uploads/*
 data/sessions/*

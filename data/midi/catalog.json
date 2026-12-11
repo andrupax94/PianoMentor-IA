@@ -886,6 +886,21 @@
       "duration_s": 543.0,
       "notes": 5026,
       "tracks": 3
+    },
+    {
+      "id": "p65",
+      "cover": "/assets/covers/korobeiniki.jpg",
+      "title": "Korobeiniki (Tetris Theme A)",
+      "composer": "Tradicional rusa",
+      "file": "corpus/tetris_theme_a.mid",
+      "source_url": "https://bitmidi.com/tetris-theme-a-normal-mid",
+      "source_note": "Tema A de Tetris (Korobeiniki), arreglo para piano bajado de bitmidi.com: el original traia las dos manos en una sola pista y se separo por voz (aguda = derecha) para que el etiquetado de manos funcione; ademas se reescalo de 1024 a 480 ticks por negra, la resolucion con la que MusicXML escribe la partitura. Uso personal de las cuentas administradoras; no publicar.",
+      "license": "Public Domain",
+      "difficulty": "intermedio",
+      "duration_s": 72.3,
+      "notes": 690,
+      "tracks": 3,
+      "visibility": "admin"
     }
   ]
 }

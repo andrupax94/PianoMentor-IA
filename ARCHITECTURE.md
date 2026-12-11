@@ -781,7 +781,7 @@ El script nunca modifica `architecture_base.md` ni `files.csv`; solo lee y escri
 
 ---
 
-> Anexo generado automáticamente el 2026-12-11 18:28 UTC por `docs/architecture/generate_architecture.py`. No editar a mano.
+> Anexo generado automáticamente el 2026-12-11 18:51 UTC por `docs/architecture/generate_architecture.py`. No editar a mano.
 
 ## Anexo A — Filetree real del repositorio
 
@@ -947,6 +947,7 @@ piano-mentor-ai/
 ├── backend/src/piano_mentor/migrations/0015_add_pending_llm_replies.sql
 ├── backend/src/piano_mentor/migrations/0016_add_run_to_practice_signals.sql
 ├── backend/src/piano_mentor/migrations/0017_add_anticipated_to_practice_signals.sql
+├── backend/src/piano_mentor/migrations/0018_add_piece_visibility.sql
 ├── backend/src/piano_mentor/passwords.py
 ├── backend/src/piano_mentor/practice.py
 ├── backend/src/piano_mentor/practice_channel.py
@@ -993,6 +994,7 @@ piano-mentor-ai/
 ├── backend/tests/test_measure_range.py
 ├── backend/tests/test_midi.py
 ├── backend/tests/test_passwords.py
+├── backend/tests/test_piece_admin_visibility.py
 ├── backend/tests/test_piece_contract.py
 ├── backend/tests/test_piece_dedup.py
 ├── backend/tests/test_piece_list.py
@@ -1095,6 +1097,12 @@ piano-mentor-ai/
 ├── docs/design/main_page_box.jpg
 ├── docs/design/main_page_desing.jpg
 ├── docs/design/stitch/
+├── docs/design/stitch/ajustes/
+├── docs/design/stitch/ajustes/desktop.html
+├── docs/design/stitch/ajustes/desktop.png
+├── docs/design/stitch/ajustes/mobile.html
+├── docs/design/stitch/ajustes/mobile.png
+├── docs/design/stitch/ajustes/README.md
 ├── docs/design/stitch/PROJECT-CONTEXT.md
 ├── docs/design/stitch/README.md
 ├── docs/diagnostico/
@@ -1266,6 +1274,18 @@ piano-mentor-ai/
 ├── docs/issues/U-008/U-008.2.md
 ├── docs/issues/U-008/U-008.3.md
 ├── docs/issues/U-008/U-008.md
+├── docs/issues/U-009/
+├── docs/issues/U-009/U-009.1.md
+├── docs/issues/U-009/U-009.10.md
+├── docs/issues/U-009/U-009.2.md
+├── docs/issues/U-009/U-009.3.md
+├── docs/issues/U-009/U-009.4.md
+├── docs/issues/U-009/U-009.5.md
+├── docs/issues/U-009/U-009.6.md
+├── docs/issues/U-009/U-009.7.md
+├── docs/issues/U-009/U-009.8.md
+├── docs/issues/U-009/U-009.9.md
+├── docs/issues/U-009/U-009.md
 ├── docs/TROUBLESHOOTING.md
 ├── docs/VideoDemo/
 ├── docs/VideoDemo/Proyecto sin título2.osp
@@ -1298,6 +1318,7 @@ piano-mentor-ai/
 ├── frontend/public/assets/covers/joplin_peacherine_rag.jpg
 ├── frontend/public/assets/covers/joplin_pineapple_rag.jpg
 ├── frontend/public/assets/covers/joplin_the_entertainer.jpg
+├── frontend/public/assets/covers/korobeiniki.jpg
 ├── frontend/public/assets/covers/maple_leaf_rag.jpg
 ├── frontend/public/assets/covers/mendelssohn.jpg
 ├── frontend/public/assets/covers/mozart.jpg
@@ -1332,6 +1353,7 @@ piano-mentor-ai/
 ├── frontend/public/assets/icons/piano.svg
 ├── frontend/public/assets/icons/play.svg
 ├── frontend/public/assets/icons/play2.svg
+├── frontend/public/assets/icons/Settings.svg
 ├── frontend/public/assets/icons/stars.svg
 ├── frontend/public/assets/icons/stop.svg
 ├── frontend/public/assets/images/
@@ -1371,6 +1393,10 @@ piano-mentor-ai/
 ├── frontend/src/app/(home)/layout.module.css
 ├── frontend/src/app/(home)/layout.tsx
 ├── frontend/src/app/(home)/page.tsx
+├── frontend/src/app/ajustes/
+├── frontend/src/app/ajustes/[[...seccion]]/
+├── frontend/src/app/ajustes/[[...seccion]]/page.tsx
+├── frontend/src/app/ajustes/layout.tsx
 ├── frontend/src/app/api/
 ├── frontend/src/app/api/auth/
 ├── frontend/src/app/api/auth/[...nextauth]/
@@ -1601,6 +1627,53 @@ piano-mentor-ai/
 ├── frontend/src/components/SessionStatus.tsx
 ├── frontend/src/components/SessionStatusLive.module.css
 ├── frontend/src/components/SessionStatusLive.tsx
+├── frontend/src/components/Settings/
+├── frontend/src/components/Settings/sections/
+├── frontend/src/components/Settings/sections/AccountSection.tsx
+├── frontend/src/components/Settings/sections/AdminAgentSection.tsx
+├── frontend/src/components/Settings/sections/AdminFeedbackSection.tsx
+├── frontend/src/components/Settings/sections/AdminHealthSection.tsx
+├── frontend/src/components/Settings/sections/AdminLegalSection.tsx
+├── frontend/src/components/Settings/sections/AdminOverviewSection.tsx
+├── frontend/src/components/Settings/sections/AdminPiecesSection.tsx
+├── frontend/src/components/Settings/sections/AdminSessionsSection.tsx
+├── frontend/src/components/Settings/sections/AdminUsersSection.tsx
+├── frontend/src/components/Settings/sections/AppearanceSection.tsx
+├── frontend/src/components/Settings/sections/HelpSection.tsx
+├── frontend/src/components/Settings/sections/MusicProfileSection.tsx
+├── frontend/src/components/Settings/sections/NotificationsSection.tsx
+├── frontend/src/components/Settings/sections/PracticeSection.tsx
+├── frontend/src/components/Settings/sections/PrivacySection.tsx
+├── frontend/src/components/Settings/settings-sections.test.ts
+├── frontend/src/components/Settings/settings-sections.ts
+├── frontend/src/components/Settings/settings-tree.test.ts
+├── frontend/src/components/Settings/SettingsCard/
+├── frontend/src/components/Settings/SettingsCard/SettingsCard.tsx
+├── frontend/src/components/Settings/SettingsCard/SettingsCard.types.ts
+├── frontend/src/components/Settings/SettingsControls/
+├── frontend/src/components/Settings/SettingsControls/SettingsControls.tsx
+├── frontend/src/components/Settings/SettingsControls/SettingsControls.types.ts
+├── frontend/src/components/Settings/SettingsCurrentSection/
+├── frontend/src/components/Settings/SettingsCurrentSection/SettingsCurrentSection.tsx
+├── frontend/src/components/Settings/SettingsCurrentSection/SettingsCurrentSection.types.ts
+├── frontend/src/components/Settings/SettingsPlaceholder/
+├── frontend/src/components/Settings/SettingsPlaceholder/SettingsPlaceholder.tsx
+├── frontend/src/components/Settings/SettingsPlaceholder/SettingsPlaceholder.types.ts
+├── frontend/src/components/Settings/SettingsRow/
+├── frontend/src/components/Settings/SettingsRow/SettingsRow.tsx
+├── frontend/src/components/Settings/SettingsRow/SettingsRow.types.ts
+├── frontend/src/components/Settings/SettingsSection/
+├── frontend/src/components/Settings/SettingsSection/SettingsSection.tsx
+├── frontend/src/components/Settings/SettingsSection/SettingsSection.types.ts
+├── frontend/src/components/Settings/SettingsShell/
+├── frontend/src/components/Settings/SettingsShell/SettingsShell.tsx
+├── frontend/src/components/Settings/SettingsShell/SettingsShell.types.ts
+├── frontend/src/components/Settings/SettingsSidebar/
+├── frontend/src/components/Settings/SettingsSidebar/SettingsSidebar.tsx
+├── frontend/src/components/Settings/SettingsSidebar/SettingsSidebar.types.ts
+├── frontend/src/components/Settings/SettingsTable/
+├── frontend/src/components/Settings/SettingsTable/SettingsTable.tsx
+├── frontend/src/components/Settings/SettingsTable/SettingsTable.types.ts
 ├── frontend/src/components/SoundLoadingOverlay/
 ├── frontend/src/components/SoundLoadingOverlay/SoundLoadingOverlay.tsx
 ├── frontend/src/components/Spinner/

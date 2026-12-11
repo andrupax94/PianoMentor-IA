@@ -95,6 +95,9 @@ EXPECTED_LEFT_TRACK: dict[str, int] = {
     "p62": 2,
     "p63": 2,
     "p64": 2,
+    # p65: Tetris (Korobeiniki) bajado de bitmidi con las dos manos en una sola
+    # pista; se separó por voz y la grave quedó en la pista 1.
+    "p65": 1,
 }
 
 

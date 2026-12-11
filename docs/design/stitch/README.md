@@ -38,6 +38,20 @@ Se pueden descargar con `tools.stitch.download_file` cuando se necesiten.
 
 Todas reutilizan el sistema de diseño `assets/2c36ad487dd44595822cd802495cb741`.
 
+## Proyecto de ajustes (U-009.1)
+
+Carátula de `/ajustes` generada en un proyecto aparte para no arrastrar el tema
+"Acoustic Intelligence" del proyecto original:
+
+- **Proyecto:** `projects/14083377722476727818` — *PianoMentor AI — Ajustes*
+- **Escritorio:** `projects/14083377722476727818/screens/97a4bd7e8b30484e9b32b24a4e93c5c7`
+- **Móvil:** `projects/14083377722476727818/screens/314ca94112264f21aa702077b3457bf1`
+- **Documentación, capturas y HTML:** `docs/design/stitch/ajustes/`
+
+Esta vez el prompt fija la identidad real (navy + oro, oscuro) y se acerca
+bastante; las diferencias concretas (EB Garamond por Gabriola, iconos Material
+Symbols, tokens exactos) están en `ajustes/README.md`.
+
 ## Advertencia de identidad (importante)
 
 El sistema de diseño que Stitch asignó automáticamente a este proyecto

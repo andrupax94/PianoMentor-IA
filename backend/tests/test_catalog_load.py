@@ -18,8 +18,8 @@ from piano_mentor.database import connect, init_db
 REPO_DATA_MIDI = Path(__file__).parent.parent.parent / "data" / "midi"
 CATALOG_FILE = REPO_DATA_MIDI / "catalog.json"
 
-# 63 piezas del corpus de terceros (Mutopia y Pianovera) + la pieza de práctica propia (p16).
-CATALOG_PIECES = 64
+# 64 piezas del corpus de terceros (Mutopia, Pianovera y bitmidi) + la pieza de práctica propia (p16).
+CATALOG_PIECES = 65
 
 
 def _count_pieces() -> int:

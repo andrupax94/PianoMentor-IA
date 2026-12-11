@@ -57,6 +57,8 @@ def _record(entry: dict[str, Any], base_dir: Path) -> dict[str, Any]:
         "difficulty": entry.get("difficulty"),
         # Portada pública de la pieza (retrato PD servido por el frontend).
         "cover": entry.get("cover"),
+        # Restricción de uso personal (p65): solo las cuentas autorizadas la ven.
+        "visibility": entry.get("visibility"),
         # B-005.4+: hash y procedencia, para que subir un MIDI idéntico a un
         # archivo del corpus reutilice la entrada del catálogo en vez de duplicarla.
         "content_hash": content_hash(midi_file.read_bytes()),

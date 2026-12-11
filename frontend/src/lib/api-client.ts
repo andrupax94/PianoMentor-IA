@@ -240,6 +240,42 @@ function getBaseUrl(): string {
   return (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 }
 
+// --- Sesión actual para las piezas de uso personal (p65) --------------------
+// Las piezas con `visibility: "admin"` del catálogo solo responden con el
+// header Authorization (el listado, la ficha, las notas y la partitura devuelven
+// 404 para el resto de cuentas), así que esas llamadas traen el token de la
+// sesión jwt de Auth.js (GET /api/auth/session). Se cachea por visita: sin
+// sesión el backend contesta 404 y la pieza simplemente no existe.
+let sessionTokenPromise: Promise<string | null> | null = null;
+
+function currentAccessToken(): Promise<string | null> {
+  if (!sessionTokenPromise) {
+    sessionTokenPromise = fetch("/api/auth/session", { headers: { Accept: "application/json" } })
+      .then((response: Response) =>
+        response.ok ? (response.json() as Promise<{ accessToken?: string | null } | null>) : null,
+      )
+      .then((session) => session?.accessToken ?? null)
+      .catch(() => null);
+  }
+  return sessionTokenPromise;
+}
+
+/**
+ * Cabecera Authorization con el token de la sesión actual.
+ *
+ * Devuelve `undefined` (no `{}`) cuando no hay sesión: así la petición sale
+ * sin header y el backend aplica el 404 de las piezas de uso personal.
+ */
+async function sessionHeaders(): Promise<Record<string, string> | undefined> {
+  const token = await currentAccessToken();
+  return token ? { Authorization: `Bearer ${token}` } : undefined;
+}
+
+/** Vuelca la caché del token de sesión: la piden el cierre de sesión y los tests. */
+export function resetSessionAccessToken(): void {
+  sessionTokenPromise = null;
+}
+
 /** Extrae el detalle {code, message} que FastAPI devuelve en los HTTPException del backend. */
 async function toApiError(response: Response): Promise<ApiError> {
   let code: ApiErrorCode = "unexpected_response";
@@ -477,7 +513,9 @@ export async function getPieceNotes(
   if (window?.to_s !== undefined) params.set("to_s", String(window.to_s));
   for (const [key, value] of polyphonyParams(options)) params.set(key, value);
   const query = params.size > 0 ? `?${params.toString()}` : "";
-  return request<PieceNotesResponse>(`/api/v1/pieces/${encodeURIComponent(pieceId)}/notes${query}`);
+  return request<PieceNotesResponse>(`/api/v1/pieces/${encodeURIComponent(pieceId)}/notes${query}`, {
+    headers: await sessionHeaders(),
+  });
 }
 
 /** Traduce las opciones de polifonía a los parámetros que entiende el backend (B-009.3). */
@@ -507,6 +545,7 @@ export interface PieceScoreResponse {
 export async function getPieceScore(pieceId: string): Promise<PieceScoreResponse> {
   return request<PieceScoreResponse>(
     `/api/v1/pieces/${encodeURIComponent(pieceId)}/score`,
+    { headers: await sessionHeaders() },
   );
 }
 
@@ -535,7 +574,9 @@ export async function getHealth(): Promise<HealthResponse> {
  * filtrado y no sirve para resolver una pieza concreta.
  */
 export async function getPieceDetail(pieceId: string): Promise<PieceCatalogItem> {
-  return request<PieceCatalogItem>(`/api/v1/pieces/${pieceId}`);
+  return request<PieceCatalogItem>(`/api/v1/pieces/${pieceId}`, {
+    headers: await sessionHeaders(),
+  });
 }
 
 /**

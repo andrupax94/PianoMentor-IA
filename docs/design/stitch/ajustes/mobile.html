@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ajustes — PianoMentor AI</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed": "#111c2d",
+            "surface-dim": "#071424",
+            "on-tertiary-fixed-variant": "#3b475e",
+            "surface-container-lowest": "#030e1f",
+            "primary-fixed": "#ffddb4",
+            "inverse-on-surface": "#253143",
+            "surface-container": "#142031",
+            "on-tertiary-container": "#3c475e",
+            "on-primary-fixed-variant": "#633f00",
+            "primary-container": "#f5a623",
+            "secondary-fixed": "#d8e3fb",
+            "on-secondary-fixed-variant": "#3c475a",
+            "surface-container-high": "#1f2a3c",
+            "background": "#071424",
+            "secondary-fixed-dim": "#bcc7de",
+            "primary": "#ffc880",
+            "on-background": "#d7e3fb",
+            "primary-fixed-dim": "#ffb955",
+            "on-error": "#690005",
+            "surface-variant": "#2a3548",
+            "tertiary-fixed-dim": "#bbc7e2",
+            "surface-tint": "#ffb955",
+            "on-primary-container": "#644000",
+            "inverse-surface": "#d7e3fb",
+            "on-primary": "#452b00",
+            "outline-variant": "#524534",
+            "on-secondary-container": "#aeb9d0",
+            "error-container": "#93000a",
+            "on-tertiary-fixed": "#0f1c30",
+            "tertiary-container": "#aab6d1",
+            "surface-container-low": "#101c2d",
+            "outline": "#9f8e7a",
+            "on-tertiary": "#253146",
+            "on-error-container": "#ffdad6",
+            "surface-container-highest": "#2a3548",
+            "tertiary-fixed": "#d7e3ff",
+            "secondary-container": "#3f495d",
+            "surface-bright": "#2e3a4c",
+            "on-secondary": "#263143",
+            "surface": "#071424",
+            "secondary": "#bcc7de",
+            "tertiary": "#c6d2ee",
+            "error": "#ffb4ab",
+            "on-primary-fixed": "#291800",
+            "on-surface-variant": "#d7c3ae",
+            "inverse-primary": "#835500",
+            "on-surface": "#d7e3fb"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "gutter": "1.25rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["EB Garamond"],
+            "headline-md": ["Manrope"],
+            "label-sm": ["Manrope"],
+            "body-md": ["Manrope"],
+            "title-md": ["Manrope"],
+            "headline-sm": ["Manrope"],
+            "display-lg": ["EB Garamond"],
+            "body-sm": ["Manrope"],
+            "display-lg-mobile": ["EB Garamond"],
+            "label-lg": ["Manrope"]
+          },
+          "fontSize": {
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "title-md": ["15px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "display-lg-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Custom range slider styling */
+    input[type="range"].piano-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #1f2a3c;
+      outline: none;
+    }
+    input[type="range"].piano-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #f5a623;
+      border: 2px solid #071424;
+      cursor: pointer;
+    }
+    input[type="range"].piano-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #f5a623;
+      border: 2px solid #071424;
+      cursor: pointer;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md text-body-md antialiased overflow-x-hidden min-h-screen flex flex-col items-center">
+<!-- Mobile App Shell Container (390px max width) -->
+<div class="w-full max-w-[390px] min-h-screen flex flex-col relative bg-background">
+<!-- 1. Compact Fixed App Header (56px) -->
+<header class="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] h-[56px] z-50 bg-surface-container-low shadow-sm flex items-center justify-between px-4">
+<a class="flex items-center gap-2.5 min-h-[44px] focus:outline-2 focus:outline-primary-container focus:outline-offset-2 rounded-lg pr-2" href="#">
+<!-- Small Piano Logo Mark -->
+<span class="w-7 h-7 rounded-lg bg-surface-container-high border border-outline-variant/60 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary-container text-[18px]">piano</span>
+</span>
+<span class="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface">PianoMentor AI</span>
+</a>
+<button aria-label="Abrir menú" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container-high transition-colors duration-200 focus:outline-2 focus:outline-primary-container focus:outline-offset-2" type="button">
+<span class="material-symbols-outlined text-[24px]">menu</span>
+</button>
+</header>
+<!-- Main Scrollable Content -->
+<main class="flex-1 pt-[56px] pb-[64px] px-4 space-y-5">
+<!-- 2. Page Heading Block -->
+<section class="pt-5 pb-1">
+<h1 class="font-display-lg-mobile text-display-lg-mobile text-on-surface tracking-tight">Ajustes</h1>
+<p class="font-body-sm text-body-sm text-on-secondary-container mt-1">Tu cuenta y cómo quieres practicar</p>
+<!-- Thin gold rule -->
+<div class="w-12 h-[2px] bg-primary-container mt-3 rounded-full"></div>
+<!-- Subtle faint piano-key strip -->
+<div aria-hidden="true" class="mt-3 h-2.5 w-full rounded-sm overflow-hidden flex opacity-20 border border-outline-variant/40">
+<div class="flex-1 bg-on-surface border-r border-background"></div>
+<div class="w-2 bg-background"></div>
+<div class="flex-1 bg-on-surface border-r border-background"></div>
+<div class="w-2 bg-background"></div>
+<div class="flex-1 bg-on-surface border-r border-background"></div>
+<div class="flex-1 bg-on-surface border-r border-background"></div>
+<div class="w-2 bg-background"></div>
+<div class="flex-1 bg-on-surface border-r border-background"></div>
+<div class="w-2 bg-background"></div>
+<div class="flex-1 bg-on-surface border-r border-background"></div>
+<div class="w-2 bg-background"></div>
+<div class="flex-1 bg-on-surface border-r border-background"></div>
+<div class="flex-1 bg-on-surface border-r border-background"></div>
+<div class="w-2 bg-background"></div>
+<div class="flex-1 bg-on-surface border-r border-background"></div>
+<div class="w-2 bg-background"></div>
+<div class="flex-1 bg-on-surface"></div>
+</div>
+</section>
+<!-- 3. Full-width Section Selector -->
+<section aria-label="Selector de sección" class="space-y-2.5">
+<button aria-expanded="true" class="w-full min-h-[48px] bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2 flex items-center justify-between text-left hover:bg-surface-container-high transition-colors duration-200 focus:outline-2 focus:outline-primary-container focus:outline-offset-2" id="section-toggle" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary-container text-[20px]">person</span>
+<div>
+<span class="block font-label-sm text-label-sm text-on-secondary-container">Sección</span>
+<span class="block font-label-lg text-label-lg text-on-surface" id="current-section-label">Cuenta</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-secondary-container text-[20px] transition-transform duration-200 rotate-180" id="section-chevron">expand_more</span>
+</button>
+<!-- Expanded List as Chips -->
+<div class="flex flex-wrap gap-2 pt-0.5" id="section-list">
+<button class="section-chip min-h-[44px] px-3.5 rounded-lg bg-primary-container text-on-primary-fixed font-label-sm text-label-sm flex items-center gap-1.5 focus:outline-2 focus:outline-primary-container focus:outline-offset-2" data-section="Cuenta" type="button">
+            Cuenta
+          </button>
+<button class="section-chip min-h-[44px] px-3.5 rounded-lg bg-surface-container-high border border-outline-variant/50 text-on-secondary-container font-body-sm text-body-sm hover:text-on-surface transition-colors focus:outline-2 focus:outline-primary-container focus:outline-offset-2" data-section="Perfil musical" type="button">
+            Perfil musical
+          </button>
+<button class="section-chip min-h-[44px] px-3.5 rounded-lg bg-surface-container-high border border-outline-variant/50 text-on-secondary-container font-body-sm text-body-sm hover:text-on-surface transition-colors focus:outline-2 focus:outline-primary-container focus:outline-offset-2" data-section="Práctica" type="button">
+            Práctica
+          </button>
+<button class="section-chip min-h-[44px] px-3.5 rounded-lg bg-surface-container-high border border-outline-variant/50 text-on-secondary-container font-body-sm text-body-sm hover:text-on-surface transition-colors focus:outline-2 focus:outline-primary-container focus:outline-offset-2" data-section="Apariencia" type="button">
+            Apariencia
+          </button>
+<button class="section-chip min-h-[44px] px-3.5 rounded-lg bg-surface-container-high border border-outline-variant/50 text-on-secondary-container font-body-sm text-body-sm hover:text-on-surface transition-colors focus:outline-2 focus:outline-primary-container focus:outline-offset-2" data-section="Notificaciones" type="button">
+            Notificaciones
+          </button>
+<button class="section-chip min-h-[44px] px-3.5 rounded-lg bg-surface-container-high border border-outline-variant/50 text-on-secondary-container font-body-sm text-body-sm hover:text-on-surface transition-colors focus:outline-2 focus:outline-primary-container focus:outline-offset-2" data-section="Privacidad y datos" type="button">
+            Privacidad y datos
+          </button>
+<button class="section-chip min-h-[44px] px-3.5 rounded-lg bg-surface-container-high border border-outline-variant/50 text-on-secondary-container font-body-sm text-body-sm hover:text-on-surface transition-colors focus:outline-2 focus:outline-primary-container focus:outline-offset-2" data-section="Ayuda" type="button">
+            Ayuda
+          </button>
+</div>
+</section>
+<!-- 4. Card "Cuenta" -->
+<section class="bg-surface-container-low border border-outline-variant/60 rounded-[14px] p-4 space-y-5">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Cuenta</h2>
+</div>
+<!-- User Identity Row -->
+<div class="flex items-start gap-3.5">
+<div class="w-12 h-12 rounded-full bg-primary-container text-on-primary-fixed flex items-center justify-center font-headline-md text-headline-md shrink-0" id="avatar-preview">
+            A
+          </div>
+<div class="min-w-0 flex-1">
+<p class="font-title-md text-title-md text-on-surface truncate">Andrés</p>
+<div class="flex items-center gap-1.5 mt-0.5 text-on-secondary-container">
+<span class="material-symbols-outlined text-[15px] shrink-0">lock</span>
+<span class="font-body-sm text-body-sm truncate">andres@example.com</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-secondary-container/80 mt-1 font-normal">El correo no se puede cambiar por ahora.</p>
+</div>
+</div>
+<!-- Field: Nombre visible -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<label class="font-body-sm text-body-sm font-semibold text-on-surface" for="display-name">Nombre visible</label>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high border border-outline-variant/50 text-primary font-label-sm text-label-sm">Guardado</span>
+</div>
+<input class="w-full min-h-[44px] bg-background border border-outline-variant/70 rounded-lg px-3.5 text-on-surface font-body-md text-body-md focus:border-primary-container focus:outline-2 focus:outline-primary-container focus:outline-offset-2" id="display-name" type="text" value="Andrés"/>
+</div>
+<!-- Color del avatar (8 swatches) -->
+<div class="space-y-2">
+<span class="block font-body-sm text-body-sm font-semibold text-on-surface">Color del avatar</span>
+<div aria-label="Color del avatar" class="grid grid-cols-8 gap-2" role="radiogroup">
+<button aria-checked="true" aria-label="Dorado" class="avatar-swatch w-full aspect-square min-h-[36px] rounded-full bg-primary-container ring-2 ring-primary-container ring-offset-2 ring-offset-surface-container-low focus:outline-2 focus:outline-primary-container focus:outline-offset-2" data-color="bg-primary-container text-on-primary-fixed" type="button"></button>
+<button aria-checked="false" aria-label="Ámbar claro" class="avatar-swatch w-full aspect-square min-h-[36px] rounded-full bg-primary focus:outline-2 focus:outline-primary-container focus:outline-offset-2" data-color="bg-primary text-on-primary" type="button"></button>
+<button aria-checked="false" aria-label="Azul pizarra" class="avatar-swatch w-full aspect-square min-h-[36px] rounded-full bg-secondary focus:outline-2 focus:outline-primary-container focus:outline-offset-2" data-color="bg-secondary text-on-secondary" type="button"></button>
+<button aria-checked="false" aria-label="Marfil" class="avatar-swatch w-full aspect-square min-h-[36px] rounded-full bg-primary-fixed focus:outline-2 focus:outline-primary-container focus:outline-offset-2" data-color="bg-primary-fixed text-on-primary-fixed" type="button"></button>
+<button aria-checked="false" aria-label="Acero" class="avatar-swatch w-full aspect-square min-h-[36px] rounded-full bg-tertiary focus:outline-2 focus:outline-primary-container focus:outline-offset-2" data-color="bg-tertiary text-on-tertiary" type="button"></button>
+<button aria-checked="false" aria-label="Noche" class="avatar-swatch w-full aspect-square min-h-[36px] rounded-full bg-surface-bright border border-outline-variant focus:outline-2 focus:outline-primary-container focus:outline-offset-2" data-color="bg-surface-bright text-on-surface" type="button"></button>
+<button aria-checked="false" aria-label="Bronce" class="avatar-swatch w-full aspect-square min-h-[36px] rounded-full bg-outline focus:outline-2 focus:outline-primary-container focus:outline-offset-2" data-color="bg-outline text-background" type="button"></button>
+<button aria-checked="false" aria-label="Coral suave" class="avatar-swatch w-full aspect-square min-h-[36px] rounded-full bg-error focus:outline-2 focus:outline-primary-container focus:outline-offset-2" data-color="bg-error text-on-error" type="button"></button>
+</div>
+</div>
+<!-- Contraseña -->
+<div class="pt-1 border-t border-outline-variant/40 space-y-2.5">
+<div class="flex items-center justify-between gap-3 pt-2">
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Contraseña</span>
+<button class="min-h-[44px] px-4 rounded-lg bg-surface-container-high border border-outline-variant/60 text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-variant transition-colors focus:outline-2 focus:outline-primary-container focus:outline-offset-2" type="button">
+              Cambiar contraseña
+            </button>
+</div>
+</div>
+<!-- Full-width Secondary: Cerrar sesión -->
+<button class="w-full min-h-[44px] rounded-lg bg-surface-container-high border border-outline-variant/60 text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-variant transition-colors focus:outline-2 focus:outline-primary-container focus:outline-offset-2" type="button">
+          Cerrar sesión
+        </button>
+<!-- Danger Zone -->
+<div class="pt-3 border-t border-outline-variant/40 space-y-2">
+<button class="w-full min-h-[44px] rounded-lg bg-surface-container border border-error/30 text-error/50 font-body-sm text-body-sm font-semibold cursor-not-allowed" disabled="" type="button">
+            Eliminar cuenta
+          </button>
+<p class="font-label-sm text-label-sm text-on-secondary-container/70 text-center font-normal">Disponible más adelante.</p>
+</div>
+</section>
+<!-- 5. Card "Práctica" -->
+<section class="bg-surface-container-low border border-outline-variant/60 rounded-[14px] p-4 space-y-5">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Práctica</h2>
+<!-- Switch: Modo espera (ON) -->
+<div class="flex items-start justify-between gap-3">
+<div class="space-y-0.5">
+<label class="block font-body-sm text-body-sm font-semibold text-on-surface" for="toggle-wait">Modo espera</label>
+<p class="font-body-sm text-body-sm text-on-secondary-container">La partitura se detiene en cada paso hasta que tocas.</p>
+</div>
+<button aria-checked="true" class="switch-btn relative inline-flex h-[28px] w-[48px] shrink-0 items-center rounded-full bg-primary-container transition-colors duration-200 focus:outline-2 focus:outline-primary-container focus:outline-offset-2 mt-1" id="toggle-wait" role="switch" type="button">
+<span class="switch-knob inline-block h-[22px] w-[22px] transform rounded-full bg-background transition-transform duration-200 translate-x-[23px]"></span>
+</button>
+</div>
+<!-- Select: Manos -->
+<div class="space-y-1.5 pt-2 border-t border-outline-variant/40">
+<label class="block font-body-sm text-body-sm font-semibold text-on-surface" for="hands-select">Manos</label>
+<select class="w-full min-h-[44px] bg-background border border-outline-variant/70 rounded-lg px-3.5 text-on-surface font-body-sm text-body-sm focus:border-primary-container focus:outline-2 focus:outline-primary-container focus:outline-offset-2" id="hands-select">
+<option selected="">Dos manos</option>
+<option>Mano derecha</option>
+<option>Mano izquierda</option>
+</select>
+</div>
+<!-- Slider: Velocidad inicial (80%) -->
+<div class="space-y-2 pt-2 border-t border-outline-variant/40">
+<div class="flex items-center justify-between">
+<label class="font-body-sm text-body-sm font-semibold text-on-surface" for="speed-slider">Velocidad inicial</label>
+<span class="font-label-lg text-label-lg text-primary-container" id="speed-value">80%</span>
+</div>
+<div class="min-h-[44px] flex items-center">
+<input class="piano-slider w-full focus:outline-2 focus:outline-primary-container focus:outline-offset-4" id="speed-slider" max="120" min="40" type="range" value="80"/>
+</div>
+</div>
+<!-- Switch: Reducir animaciones (OFF) -->
+<div class="flex items-center justify-between gap-3 pt-2 border-t border-outline-variant/40 min-h-[44px]">
+<label class="font-body-sm text-body-sm font-semibold text-on-surface" for="toggle-motion">Reducir animaciones</label>
+<button aria-checked="false" class="switch-btn relative inline-flex h-[28px] w-[48px] shrink-0 items-center rounded-full bg-surface-container-high border border-outline-variant/60 transition-colors duration-200 focus:outline-2 focus:outline-primary-container focus:outline-offset-2" id="toggle-motion" role="switch" type="button">
+<span class="switch-knob inline-block h-[22px] w-[22px] transform rounded-full bg-on-secondary-container transition-transform duration-200 translate-x-[3px]"></span>
+</button>
+</div>
+<!-- Switch: Colores por mano (ON) -->
+<div class="flex items-center justify-between gap-3 pt-2 border-t border-outline-variant/40 min-h-[44px]">
+<label class="font-body-sm text-body-sm font-semibold text-on-surface" for="toggle-colors">Colores por mano</label>
+<button aria-checked="true" class="switch-btn relative inline-flex h-[28px] w-[48px] shrink-0 items-center rounded-full bg-primary-container transition-colors duration-200 focus:outline-2 focus:outline-primary-container focus:outline-offset-2" id="toggle-colors" role="switch" type="button">
+<span class="switch-knob inline-block h-[22px] w-[22px] transform rounded-full bg-background transition-transform duration-200 translate-x-[23px]"></span>
+</button>
+</div>
+</section>
+<!-- 6. Locked Administration Block -->
+<section aria-label="Administración" class="pt-2 space-y-3 opacity-55">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-secondary-container">lock</span>
+<h2 class="font-label-sm text-label-sm text-on-secondary-container tracking-wider">ADMINISTRACIÓN</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-secondary-container font-normal">Solo administradores</span>
+</div>
+<div class="bg-surface-container-low border border-outline-variant/40 rounded-[14px] divide-y divide-outline-variant/30 overflow-hidden">
+<div class="min-h-[44px] px-4 flex items-center justify-between text-on-secondary-container cursor-not-allowed">
+<span class="font-body-sm text-body-sm">Resumen</span>
+<span class="material-symbols-outlined text-[16px]">lock</span>
+</div>
+<div class="min-h-[44px] px-4 flex items-center justify-between text-on-secondary-container cursor-not-allowed">
+<span class="font-body-sm text-body-sm">Catálogo de piezas</span>
+<span class="material-symbols-outlined text-[16px]">lock</span>
+</div>
+<div class="min-h-[44px] px-4 flex items-center justify-between text-on-secondary-container cursor-not-allowed">
+<span class="font-body-sm text-body-sm">Usuarios</span>
+<span class="material-symbols-outlined text-[16px]">lock</span>
+</div>
+<div class="min-h-[44px] px-4 flex items-center justify-between text-on-secondary-container cursor-not-allowed">
+<span class="font-body-sm text-body-sm">Sesiones</span>
+<span class="material-symbols-outlined text-[16px]">lock</span>
+</div>
+<div class="min-h-[44px] px-4 flex items-center justify-between text-on-secondary-container cursor-not-allowed">
+<span class="font-body-sm text-body-sm">Agente y LLM</span>
+<span class="material-symbols-outlined text-[16px]">lock</span>
+</div>
+<div class="min-h-[44px] px-4 flex items-center justify-between text-on-secondary-container cursor-not-allowed">
+<span class="font-body-sm text-body-sm">Legal</span>
+<span class="material-symbols-outlined text-[16px]">lock</span>
+</div>
+<div class="min-h-[44px] px-4 flex items-center justify-between text-on-secondary-container cursor-not-allowed">
+<span class="font-body-sm text-body-sm">Feedback</span>
+<span class="material-symbols-outlined text-[16px]">lock</span>
+</div>
+<div class="min-h-[44px] px-4 flex items-center justify-between text-on-secondary-container cursor-not-allowed">
+<span class="font-body-sm text-body-sm">Salud</span>
+<span class="material-symbols-outlined text-[16px]">lock</span>
+</div>
+</div>
+</section>
+</main>
+<!-- 7. Fixed Bottom Footer (48px) -->
+<footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] h-[48px] z-40 bg-surface-container-lowest shadow-sm flex items-center justify-between px-4">
+<span class="font-label-sm text-label-sm text-on-secondary-container font-normal">© 2025 PianoMentor AI</span>
+<nav aria-label="Enlaces legales" class="flex items-center gap-3">
+<a class="font-label-sm text-label-sm text-on-secondary-container hover:text-on-surface transition-colors focus:outline-2 focus:outline-primary-container focus:outline-offset-2 rounded" href="#">Términos</a>
+<a class="font-label-sm text-label-sm text-on-secondary-container hover:text-on-surface transition-colors focus:outline-2 focus:outline-primary-container focus:outline-offset-2 rounded" href="#">Privacidad</a>
+<a class="font-label-sm text-label-sm text-on-secondary-container hover:text-on-surface transition-colors focus:outline-2 focus:outline-primary-container focus:outline-offset-2 rounded" href="#">Contacto</a>
+</nav>
+</footer>
+</div>
+<script>
+    // Section selector toggle
+    const sectionToggle = document.getElementById('section-toggle');
+    const sectionList = document.getElementById('section-list');
+    const sectionChevron = document.getElementById('section-chevron');
+    const currentSectionLabel = document.getElementById('current-section-label');
+    const sectionChips = document.querySelectorAll('.section-chip');
+
+    sectionToggle.addEventListener('click', () => {
+      const isExpanded = sectionToggle.getAttribute('aria-expanded') === 'true';
+      sectionToggle.setAttribute('aria-expanded', String(!isExpanded));
+      sectionList.classList.toggle('hidden');
+      sectionChevron.classList.toggle('rotate-180');
+    });
+
+    sectionChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        sectionChips.forEach(c => {
+          c.classList.remove('bg-primary-container', 'text-on-primary-fixed', 'font-label-sm', 'text-label-sm');
+          c.classList.add('bg-surface-container-high', 'border', 'border-outline-variant/50', 'text-on-secondary-container', 'font-body-sm', 'text-body-sm');
+        });
+        chip.classList.remove('bg-surface-container-high', 'border', 'border-outline-variant/50', 'text-on-secondary-container', 'font-body-sm', 'text-body-sm');
+        chip.classList.add('bg-primary-container', 'text-on-primary-fixed', 'font-label-sm', 'text-label-sm');
+        currentSectionLabel.textContent = chip.dataset.section;
+      });
+    });
+
+    // Avatar color swatches
+    const swatches = document.querySelectorAll('.avatar-swatch');
+    const avatarPreview = document.getElementById('avatar-preview');
+    swatches.forEach(swatch => {
+      swatch.addEventListener('click', () => {
+        swatches.forEach(s => {
+          s.setAttribute('aria-checked', 'false');
+          s.classList.remove('ring-2', 'ring-primary-container', 'ring-offset-2', 'ring-offset-surface-container-low');
+        });
+        swatch.setAttribute('aria-checked', 'true');
+        swatch.classList.add('ring-2', 'ring-primary-container', 'ring-offset-2', 'ring-offset-surface-container-low');
+        avatarPreview.className = `w-12 h-12 rounded-full flex items-center justify-center font-headline-md text-headline-md shrink-0 ${swatch.dataset.color}`;
+      });
+    });
+
+    // Switches
+    document.querySelectorAll('.switch-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const isChecked = btn.getAttribute('aria-checked') === 'true';
+        const knob = btn.querySelector('.switch-knob');
+        btn.setAttribute('aria-checked', String(!isChecked));
+        if (!isChecked) {
+          btn.classList.remove('bg-surface-container-high', 'border', 'border-outline-variant/60');
+          btn.classList.add('bg-primary-container');
+          knob.classList.remove('translate-x-[3px]', 'bg-on-secondary-container');
+          knob.classList.add('translate-x-[23px]', 'bg-background');
+        } else {
+          btn.classList.remove('bg-primary-container');
+          btn.classList.add('bg-surface-container-high', 'border', 'border-outline-variant/60');
+          knob.classList.remove('translate-x-[23px]', 'bg-background');
+          knob.classList.add('translate-x-[3px]', 'bg-on-secondary-container');
+        }
+      });
+    });
+
+    // Speed slider
+    const speedSlider = document.getElementById('speed-slider');
+    const speedValue = document.getElementById('speed-value');
+    speedSlider.addEventListener('input', (e) => {
+      speedValue.textContent = `${e.target.value}%`;
+    });
+  </script>
+</body></html>

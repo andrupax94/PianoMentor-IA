@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "exportedAtUtc": "2026-12-07T17:06:54.7788727Z",
+  "exportedAtUtc": "2026-12-11T17:20:07.4872977Z",
   "project": {
     "owner": "andrupax94",
     "title": "@andrupax94 PianoMentor IA",
@@ -2539,9 +2539,180 @@
         "url": "https://github.com/andrupax94/PianoMentor-IA/issues/138"
       },
       "id": "PVTI_lAHOAxy1qM4Bl7PszhPPHhk",
+      "priority": "P1",
+      "repository": "https://github.com/andrupax94/PianoMentor-IA",
+      "status": "Done",
+      "target date": "2026-11-09",
+      "title": "[B-037.4] La partitura como instrumento: pulsar notas, trasladar con doble clic y arrastre, cuenta atrás 3-2-1"
+    },
+    {
+      "content": {
+        "body": "<!-- description: Issue U-009: ruta /ajustes con submenús de usuario (cuenta, perfil musical, práctica, apariencia, notificaciones, privacidad y ayuda) y administración (catálogo de piezas, usuarios, sesiones, agente, legal, feedback y salud). -->\n<!-- context: Serie U- (\"último momento\"). Continúa U-005/U-006/U-007 y el panel del mentor. Solo definición y diseño; sin implementación todavía. -->\n\n# [U-009] Ajustes de usuario y administración\n\n**Estado:** definido; carátula diseñada en Stitch (U-009.1, 2026-12-11); pendiente de implementación por fases.\n\n## Resumen\n\nUna ruta propia `/ajustes` con el header y el footer de la app siempre visibles y un sidebar de submenús fijo en escritorio (colapsable en móvil). Reúne, por un lado, los ajustes que el usuario puede cambiar —cuenta, perfil musical, práctica, apariencia, notificaciones, privacidad y ayuda— y, por otro, un bloque de administración para el catálogo de piezas, usuarios, sesiones, agente, contenido legal, feedback y salud del sistema.\n\n## Objetivo\n\nCentralizar la configuración personal y la operación del catálogo sin mezclarla con la práctica. El alumno encuentra sus preferencias en un sitio estable y el administrador tiene las herramientas mínimas para mantener piezas, cuentas y contenido.\n\n## Decisiones de partida\n\n- **Ruta propia**, no modal ni drawer superpuesto: `/ajustes` con header y footer visibles.\n- **Sidebar fijo en escritorio** (240–280 px) y navegación colapsable en móvil; el contenido es el que se desplaza.\n- **Persistencia híbrida**: perfil y preferencias de práctica en backend; apariencia en `localStorage` para aplicarla antes de cargar la sesión.\n- **Rol admin nuevo** (`users.role`): el backend comprueba el rol en cada endpoint; no basta con ocultar el submenú.\n- **Nivel de piano solo lectura**: se elige en el registro y no se edita aquí hasta que existan reglas deterministas que lo justifiquen.\n- **Correo solo lectura**: el cambio de correo queda fuera por ahora.\n- **Sin cuenta atrás configurable**, **sin filtro “solo piezas de mi nivel”** y **sin CRUD de pistas MIDI**: descartados en esta issue.\n\n## Alcance de usuario\n\n1. **Cuenta**: nombre visible, correo de solo lectura, color del avatar, contraseña (crear si entró con Google / cambiar si ya tiene), acceso con Google, cerrar sesión y eliminar cuenta (fase 2).\n2. **Perfil musical**: nivel de piano de solo lectura, géneros editables, mano por defecto y objetivo semanal.\n3. **Práctica**: modo por defecto, modo espera persistente, velocidad inicial, metrónomo, volumen del piano, colores por mano y nombres de notas en el teclado.\n4. **Apariencia y accesibilidad**: reducir animaciones, tamaño del texto, alto contraste, densidad de la cascada, posición de la burbuja, sonidos de interfaz e idioma.\n5. **Notificaciones** (fase 2): recordatorio de práctica, resumen semanal y avisos del mentor.\n6. **Privacidad y datos** (fase 2): exportar datos, borrar historial de conversación, eliminar cuenta, consentimientos y enlaces legales.\n7. **Ayuda y acerca de**: versión, atajos de teclado, documentación, contacto y estado del servicio.\n\n## Alcance de administración\n\n8. **Resumen**: métricas rápidas, estado de servicios y accesos directos.\n9. **Catálogo de piezas**: listar, filtrar, crear, editar metadatos, cambiar visibilidad, borrar, reindexar, invalidar caché y previsualizar.\n10. **Usuarios y roles**: listar, ficha, verificar correo, suspender, cambiar rol, enviar restablecimiento, borrar y exportar.\n11. **Sesiones y progreso**: listar, detalle, filtros, borrado de pruebas y exportación.\n12. **Agente y LLM**: proveedor activo, estado de claves, cola de respuestas aplazadas, decisiones y flags de desarrollo.\n13. **Contenido legal**: versiones de términos, aceptaciones y activación de pasos del registro.\n14. **Feedback y contacto**: bandeja de mensajes, estados y respuesta por email.\n15. **Auditoría y salud**: acciones admin, migraciones, almacenamiento, errores y uso del LLM.\n\n## Fuera de alcance\n\n- Editar el correo de la cuenta.\n- Editar el nivel de piano desde ajustes.\n- Filtrar el catálogo por “solo piezas de mi nivel”.\n- Configurar la cuenta atrás de arranque.\n- CRUD de pistas/tracks de un MIDI (requiere persistir `piece_tracks`; se valorará en otra issue).\n- Roles más allá de `user` y `admin`.\n\n## Criterios de aceptación\n\n- [ ] `/ajustes` existe como ruta propia con header y footer visibles.\n- [ ] En escritorio el sidebar de submenús queda siempre visible; en móvil se puede abrir y cerrar.\n- [ ] El botón “Opciones” del nav lleva a `/ajustes` y marca la sección activa.\n- [ ] Un usuario anónimo solo ve los ajustes locales (práctica y apariencia) y un aviso para iniciar sesión en el resto.\n- [ ] El perfil y las preferencias de práctica sobreviven a la recarga y al cambio de dispositivo.\n- [ ] El bloque de administración solo aparece con rol `admin` confirmado por el backend.\n- [ ] Los endpoints de administración rechazan a quien no es admin con 403.\n- [ ] Los cambios se guardan sin recargar la página y muestran confirmación visible.\n- [ ] Tests de backend y frontend cubren validación, persistencia y permisos.\n\n## Dependencias\n\n- **U-005/U-006/U-007**: tabla `users`, autenticación, registro y recuperación de contraseña.\n- **B-032/B-033**: stores de práctica, modo espera y preferencias del mentor.\n- **B-027**: catálogo y Library, para el CRUD de piezas.\n- **P-001**: textos legales y versiones de términos.\n\n## Sub-issues\n\n| ID | Título | Fase |\n|---|---|---|\n| U-009.1 | Carátula de `/ajustes` en Stitch | Diseño |\n| U-009.2 | Ruta `/ajustes`, layout y navegación | Base |\n| U-009.3 | Preferencias, perfil y rol admin: backend y hook cliente | Base |\n| U-009.4 | Cuenta y perfil musical | MVP |\n| U-009.5 | Práctica | MVP |\n| U-009.6 | Apariencia y accesibilidad | MVP |\n| U-009.7 | Administración: resumen y catálogo de piezas | Admin |\n| U-009.8 | Administración: usuarios y sesiones | Admin |\n| U-009.9 | Administración: agente, legal, feedback y salud | Admin |\n| U-009.10 | Notificaciones, privacidad, datos y ayuda | Fase 2 |\n\n## Evidencia\n\n- **Diseño de referencia (U-009.1, 2026-12-11):**\n  - Proyecto Stitch `projects/14083377722476727818` (*PianoMentor AI — Ajustes*).\n  - Escritorio: `projects/14083377722476727818/screens/97a4bd7e8b30484e9b32b24a4e93c5c7`.\n  - Móvil: `projects/14083377722476727818/screens/314ca94112264f21aa702077b3457bf1`.\n  - Capturas, HTML y handoff: `docs/design/stitch/ajustes/`.\n- Pendiente de implementación por fases (U-009.2 a U-009.10).\n",
+        "number": 139,
+        "repository": "andrupax94/PianoMentor-IA",
+        "title": "[U-009] Ajustes de usuario y administración",
+        "type": "Issue",
+        "url": "https://github.com/andrupax94/PianoMentor-IA/issues/139"
+      },
+      "id": "PVTI_lAHOAxy1qM4Bl7PszhQox24",
+      "labels": [
+        "Frontend",
+        "P2"
+      ],
+      "priority": "P2",
       "repository": "https://github.com/andrupax94/PianoMentor-IA",
       "status": "Backlog",
-      "title": "[B-037.4] La partitura como instrumento: pulsar notas, trasladar con doble clic y arrastre, cuenta atrás 3-2-1"
+      "title": "[U-009] Ajustes de usuario y administración"
+    },
+    {
+      "content": {
+        "body": "<!-- description: Sub-issue U-009.1: carátula de /ajustes en Stitch (desktop y móvil), con sidebar fijo, header/footer visibles y la identidad real navy+oro. -->\n<!-- context: Primera fase de U-009; solo diseño de referencia, sin tocar el frontend. La pantalla se adapta después a React + CSS Modules. -->\n\n# [U-009.1] Carátula de `/ajustes` en Stitch\n\n**Estado:** diseñado (2026-12-11); pendiente de implementación en U-009.2.\n\n## Resumen\n\nCrear en Stitch la pantalla de referencia de `/ajustes`: escritorio con sidebar fijo y contenido a la derecha, móvil con navegación colapsable, header y footer de la app visibles. Es una carátula visual, no implementación.\n\n## Alcance\n\n- Vista de escritorio (1440 px) con sidebar de 240–280 px y sección **Cuenta** activa.\n- Vista móvil (390 px) con selector de sección y contenido debajo.\n- Header y footer reales de PianoMentor AI, sin sustituirlos por layouts mínimos.\n- Identidad real: fondo navy, acentos oro, Gabriola para títulos y Manrope para texto. **No** adoptar el tema “Acoustic Intelligence” del proyecto Stitch existente.\n- Bloque de usuario y bloque de administración separados visualmente; el segundo con etiqueta y candado.\n- Estados de ejemplo: campo guardado, campo con error suave, switch activo/inactivo, botón secundario y zona peligrosa.\n- Notas de handoff: jerarquía, medidas, tokens y qué componentes de la app se reutilizan.\n\n## Fuera de alcance\n\n- Implementar la ruta o los componentes React.\n- Diseñar todas las subsecciones al detalle: la carátula cubre Cuenta y un ejemplo de Práctica.\n- Crear un sistema de diseño nuevo.\n\n## Criterios de aceptación\n\n- [x] La pantalla de escritorio muestra sidebar fijo, header y footer visibles.\n- [x] La pantalla móvil muestra la navegación colapsada y el contenido legible sin scroll horizontal.\n- [x] La paleta y las fuentes son las reales del proyecto.\n- [x] El bloque de administración se distingue del de usuario.\n- [x] Hay captura y enlace de Stitch guardados en `docs/design/stitch/` o en la evidencia de la issue.\n- [x] Las notas de handoff identifican tokens, componentes reutilizables y medidas.\n\n## Evidencia\n\n- **Proyecto Stitch:** `projects/14083377722476727818` (*PianoMentor AI — Ajustes*).\n- **Escritorio:** `projects/14083377722476727818/screens/97a4bd7e8b30484e9b32b24a4e93c5c7`.\n- **Móvil:** `projects/14083377722476727818/screens/314ca94112264f21aa702077b3457bf1`.\n- **Capturas, HTML y handoff:** `docs/design/stitch/ajustes/` (`desktop.png`, `desktop.html`, `mobile.png`, `mobile.html`, `README.md`).\n- Verificado en Chromium sobre el HTML exportado: sin scroll horizontal en 390 px, sin contenido tapado por el header/footer fijo, `h1`/`h2` correctos y estructura de sidebar y selector presentes.\n\n### Límites de la carátula\n\n- El estado de **error suave** del campo no se generó; queda para U-009.4 (el export solo trae el estado \"Guardado\").\n- EB Garamond sustituye a Gabriola y los iconos son Material Symbols: el handoff indica cómo volver a los tokens y SVG del proyecto.\n- Los objetivos táctiles del móvil (28–36 px) se corrigen en implementación; el detalle está en `docs/design/stitch/ajustes/README.md`.\n- El pie del export dice 2025 y no incluye el enlace Feedback; en la app deben ir el año real y el enlace.\n\n## Dependencias\n\n- Ninguna técnica. Sirve de entrada a U-009.2.\n",
+        "number": 140,
+        "repository": "andrupax94/PianoMentor-IA",
+        "title": "[U-009.1] Carátula de `/ajustes` en Stitch",
+        "type": "Issue",
+        "url": "https://github.com/andrupax94/PianoMentor-IA/issues/140"
+      },
+      "id": "PVTI_lAHOAxy1qM4Bl7PszhQoyNc",
+      "priority": "P2",
+      "repository": "https://github.com/andrupax94/PianoMentor-IA",
+      "status": "Review",
+      "title": "[U-009.1] Carátula de `/ajustes` en Stitch"
+    },
+    {
+      "content": {
+        "body": "<!-- description: Sub-issue U-009.2: ruta /ajustes, layout con header/footer, sidebar fijo en escritorio y navegación colapsable en móvil. -->\n<!-- context: Base de U-009; convierte “Opciones” del MainNav en enlace real y monta el armazón de secciones. -->\n\n# [U-009.2] Ruta `/ajustes`, layout y navegación\n\n**Estado:** definido; pendiente de implementar.\n\n## Resumen\n\nCrear la ruta `/ajustes` como página propia con el header y el footer de la app, un sidebar de submenús siempre visible en escritorio y una navegación colapsable en móvil. Cada sección tiene URL propia para poder enlazar y usar atrás/adelante.\n\n## Alcance\n\n- `frontend/src/app/ajustes/layout.tsx` y `page.tsx` (redirección a la primera sección).\n- `SettingsShell` (dos columnas), `SettingsSidebar` y `SettingsSection` con el trío `.tsx/.module.css/.types.ts`.\n- Rutas: `/ajustes/cuenta`, `/ajustes/perfil`, `/ajustes/practica`, `/ajustes/apariencia`, `/ajustes/notificaciones`, `/ajustes/privacidad`, `/ajustes/ayuda` y `/ajustes/admin/*`.\n- `MainNav`: “Opciones” deja de ser un `span` deshabilitado y pasa a `Link` a `/ajustes`.\n- Sidebar con iconos, estado activo, `aria-current` y separación visual del bloque admin.\n- Responsive: sidebar sticky en escritorio; en móvil, botón/selector que muestra la sección actual.\n- Manejo de foco al cambiar de sección y título de página.\n- Tests de navegación y renderizado.\n\n## Fuera de alcance\n\n- Contenido real de cada sección (llega en U-009.4 a U-009.10).\n- Autenticación y permisos (U-009.3).\n- Diseño visual definitivo (U-009.1).\n\n## Criterios de aceptación\n\n- [ ] `/ajustes` redirige a `/ajustes/cuenta`.\n- [ ] Header y footer se mantienen visibles en todas las secciones.\n- [ ] En escritorio el sidebar no desaparece al hacer scroll.\n- [ ] En móvil se puede navegar entre secciones sin scroll horizontal.\n- [ ] “Opciones” del nav lleva a `/ajustes` y se marca como activo.\n- [ ] Cada sección tiene URL propia y funciona el botón atrás.\n- [ ] Tests de frontend en verde.\n\n## Dependencias\n\n- U-009.1 (referencia visual).\n",
+        "number": 141,
+        "repository": "andrupax94/PianoMentor-IA",
+        "title": "[U-009.2] Ruta `/ajustes`, layout y navegación",
+        "type": "Issue",
+        "url": "https://github.com/andrupax94/PianoMentor-IA/issues/141"
+      },
+      "id": "PVTI_lAHOAxy1qM4Bl7PszhQoyRI",
+      "priority": "P2",
+      "repository": "https://github.com/andrupax94/PianoMentor-IA",
+      "status": "Backlog",
+      "title": "[U-009.2] Ruta `/ajustes`, layout y navegación"
+    },
+    {
+      "content": {
+        "body": "<!-- description: Sub-issue U-009.3: migración de preferencias y rol, endpoints /me, guard admin y hook cliente con persistencia híbrida. -->\n<!-- context: Base técnica de U-009; sin esta capa las secciones no pueden guardar nada. -->\n\n# [U-009.3] Preferencias, perfil y rol admin: backend y hook cliente\n\n**Estado:** definido; pendiente de implementar.\n\n## Resumen\n\nAñadir a `users` las preferencias de usuario y el rol, exponer el perfil y las preferencias por API, proteger los endpoints de administración y crear el hook cliente que mezcla backend y `localStorage`.\n\n## Alcance\n\n### Backend\n\n- Migración `0019_add_user_preferences_and_role.sql`:\n  - `preferences TEXT` (JSON validado; NULL = defaults).\n  - `role TEXT NOT NULL DEFAULT 'user'` (`user` | `admin`).\n- `GET /api/v1/me`: perfil (`id`, `email`, `name`, `picture`, `bubble_color`, `level`, `genres`, `role`, `email_verified`) y preferencias.\n- `PATCH /api/v1/me`: nombre visible y color del avatar.\n- `PUT /api/v1/me/preferences`: preferencias de práctica y perfil musical, con validación y defaults.\n- `POST /api/v1/me/password`: crear contraseña si no existe o cambiarla verificando la actual.\n- `DELETE /api/v1/me`: fase 2, con confirmación y política de borrado.\n- `require_admin` como dependencia reutilizable; 403 `auth_forbidden` para el resto.\n- Tests de validación, persistencia y permisos.\n\n### Frontend\n\n- `api-client.ts`: `getMe`, `updateMe`, `updatePreferences`, `changePassword`.\n- `preferences-store.ts`: estado puro con `useSyncExternalStore`.\n- `use-preferences.ts`: carga inicial, guardado con debounce y mezcla con `localStorage` para apariencia.\n- `AuthUser` ampliado con `role` y `level` (solo lectura).\n\n## Fuera de alcance\n\n- UI de las secciones.\n- Edición de correo y nivel.\n- Eliminar cuenta (se deja preparado el contrato, se activa en U-009.10).\n\n## Criterios de aceptación\n\n- [ ] La migración se aplica sobre una base existente sin perder datos.\n- [ ] `GET /me` devuelve perfil y preferencias con defaults si no hay nada guardado.\n- [ ] `PATCH /me` rechaza nombres vacíos y colores inválidos.\n- [ ] `PUT /me/preferences` ignora claves desconocidas y valida rangos.\n- [ ] Un usuario sin rol admin recibe 403 en los endpoints admin.\n- [ ] El hook guarda sin recargar y no pierde cambios al navegar.\n- [ ] Tests de backend y frontend en verde.\n\n## Dependencias\n\n- U-005/U-006/U-007.\n- U-009.2 para consumir el hook desde la ruta.\n",
+        "number": 142,
+        "repository": "andrupax94/PianoMentor-IA",
+        "title": "[U-009.3] Preferencias, perfil y rol admin: backend y hook cliente",
+        "type": "Issue",
+        "url": "https://github.com/andrupax94/PianoMentor-IA/issues/142"
+      },
+      "id": "PVTI_lAHOAxy1qM4Bl7PszhQoyWU",
+      "priority": "P2",
+      "repository": "https://github.com/andrupax94/PianoMentor-IA",
+      "status": "Backlog",
+      "title": "[U-009.3] Preferencias, perfil y rol admin: backend y hook cliente"
+    },
+    {
+      "content": {
+        "body": "<!-- description: Sub-issue U-009.4: secciones Cuenta y Perfil musical de /ajustes. -->\n<!-- context: Primer bloque visible del MVP; nivel de piano y correo quedan de solo lectura. -->\n\n# [U-009.4] Cuenta y perfil musical\n\n**Estado:** definido; pendiente de implementar.\n\n## Resumen\n\nLas dos primeras secciones del panel: lo que identifica al usuario y lo que orienta su aprendizaje. El correo y el nivel de piano se muestran, pero no se editan.\n\n## Alcance\n\n### Cuenta\n\n- **Nombre visible**: campo de texto, guardado con confirmación.\n- **Correo**: solo lectura, con nota de que el cambio llegará más adelante.\n- **Color del avatar**: paleta de colores de burbuja; se aplica al `UserAvatar`.\n- **Contraseña**: crear si la cuenta entró con Google, cambiar si ya tiene (verificando la actual).\n- **Acceso con Google**: indicador de cuenta vinculada.\n- **Cerrar sesión**: reutiliza el flujo existente.\n- **Eliminar cuenta**: zona peligrosa, visible pero desactivada hasta U-009.10.\n- **Foto**: se muestra la de Google si existe; sin edición.\n\n### Perfil musical\n\n- **Nivel de piano**: solo lectura, con el texto elegido en el registro y una nota de que solo cambiará por reglas futuras.\n- **Géneros**: chips editables con el catálogo `GENRES`.\n- **Mano por defecto**: izquierda, derecha o dos manos.\n- **Objetivo semanal**: minutos o sesiones por semana.\n\n## Fuera de alcance\n\n- Editar correo.\n- Editar nivel.\n- Filtrar el catálogo por nivel.\n- Subir una foto propia.\n\n## Criterios de aceptación\n\n- [ ] El nombre se guarda y se refleja en la cabecera y en el chat sin recargar.\n- [ ] El correo se muestra deshabilitado con una explicación.\n- [ ] El color elegido se guarda y se ve en el avatar.\n- [ ] Se puede crear contraseña en una cuenta de Google y cambiarla en una cuenta con contraseña.\n- [ ] El nivel se muestra como dato, sin control editable.\n- [ ] Los géneros y la mano por defecto persisten.\n- [ ] Tests de componentes y de API en verde.\n\n## Dependencias\n\n- U-009.2 y U-009.3.\n",
+        "number": 143,
+        "repository": "andrupax94/PianoMentor-IA",
+        "title": "[U-009.4] Cuenta y perfil musical",
+        "type": "Issue",
+        "url": "https://github.com/andrupax94/PianoMentor-IA/issues/143"
+      },
+      "id": "PVTI_lAHOAxy1qM4Bl7PszhQoybA",
+      "priority": "P2",
+      "repository": "https://github.com/andrupax94/PianoMentor-IA",
+      "status": "Backlog",
+      "title": "[U-009.4] Cuenta y perfil musical"
+    },
+    {
+      "content": {
+        "body": "<!-- description: Sub-issue U-009.5: preferencias de práctica (modo, espera, velocidad, metrónomo, volumen y ayudas visuales). -->\n<!-- context: Segundo bloque del MVP; conecta los stores existentes y el motor de audio con preferencias persistentes. -->\n\n# [U-009.5] Práctica\n\n**Estado:** definido; pendiente de implementar.\n\n## Resumen\n\nPreferencias que cambian cómo se abre y se escucha una pieza: modo de práctica por defecto, modo espera, velocidad inicial, metrónomo, volumen y ayudas visuales.\n\n## Alcance\n\n- **Modo al abrir una pieza**: observar / mano izquierda / mano derecha / dos manos.\n- **Modo espera por defecto**: conectado al store existente y persistido (hoy se pierde al recargar).\n- **Velocidad inicial**: porcentaje del tempo original (50–100 %), aplicado al crear la sesión.\n- **Metrónomo**: on/off, volumen y acento; primer pulso audible.\n- **Volumen del piano**: 0–100 y silencio, aplicado al sampler y a la voz de reserva.\n- **Colores por mano**: interruptor de la cascada.\n- **Nombres de notas en el teclado**: mostrar u ocultar.\n\nLa UI vive en `/ajustes/practica`; los valores se leen al abrir una pieza y se pueden cambiar sin sesión activa.\n\n## Fuera de alcance\n\n- Cuenta atrás configurable: se queda como está (B-038).\n- Cambiar la tolerancia de evaluación o las reglas del agente.\n- Guardar el tempo de cada pieza por separado.\n\n## Criterios de aceptación\n\n- [ ] El modo por defecto se aplica al abrir una pieza nueva.\n- [ ] El modo espera sobrevive a la recarga y coincide con el switch del reproductor.\n- [ ] La velocidad inicial se refleja en el tempo del motor y se puede cambiar después.\n- [ ] El metrónomo suena al activarlo y respeta volumen y acento.\n- [ ] El volumen del piano afecta a la reproducción y no rompe la voz de reserva.\n- [ ] Los colores por mano y los nombres de notas se pueden alternar.\n- [ ] Tests de stores, motor y componentes en verde.\n\n## Dependencias\n\n- U-009.3.\n- B-032.4/B-033.2 (modos y modo espera).\n- B-007.5/B-030 (audio).\n",
+        "number": 144,
+        "repository": "andrupax94/PianoMentor-IA",
+        "title": "[U-009.5] Práctica",
+        "type": "Issue",
+        "url": "https://github.com/andrupax94/PianoMentor-IA/issues/144"
+      },
+      "id": "PVTI_lAHOAxy1qM4Bl7PszhQoyf4",
+      "priority": "P2",
+      "repository": "https://github.com/andrupax94/PianoMentor-IA",
+      "status": "Backlog",
+      "title": "[U-009.5] Práctica"
+    },
+    {
+      "content": {
+        "body": "<!-- description: Sub-issue U-009.6: apariencia y accesibilidad (reducir animaciones, tamaño de texto, contraste, densidad, burbuja, sonidos e idioma). -->\n<!-- context: Tercer bloque del MVP; se aplica desde <html> y se guarda en localStorage para evitar parpadeos. -->\n\n# [U-009.6] Apariencia y accesibilidad\n\n**Estado:** definido; pendiente de implementar.\n\n## Resumen\n\nAjustes visuales que se aplican a toda la app y sobreviven a la recarga. La mayoría son locales al navegador, así que se cargan antes de la primera pintura.\n\n## Alcance\n\n- **Reducir animaciones**: respeta `prefers-reduced-motion` y añade un interruptor manual.\n- **Tamaño del texto**: normal / grande para chat, paneles y controles.\n- **Alto contraste**: sube el contraste de textos, bordes y estados de foco.\n- **Densidad de la cascada**: cómoda / compacta.\n- **Posición de la burbuja del mentor**: restablecer a la esquina por defecto.\n- **Sonidos de interfaz**: clics y avisos on/off.\n- **Idioma**: español; inglés queda preparado pero desactivado.\n\nImplementación: atributos `data-*` en `<html>`, tokens en `globals.css` y un store local. Nada de estilos inline nuevos en los componentes.\n\n## Fuera de alcance\n\n- Tema claro: la identidad es oscura y no se cambia en esta issue.\n- Traducción completa al inglés.\n- Preferencias por dispositivo sincronizadas en backend.\n\n## Criterios de aceptación\n\n- [ ] Reducir animaciones desactiva las transiciones no esenciales sin romper el layout.\n- [ ] El tamaño de texto grande no provoca recortes ni scroll horizontal.\n- [ ] El alto contraste mantiene legibles los estados de foco y error.\n- [ ] La densidad de la cascada cambia sin desalinear las notas.\n- [ ] Restablecer la burbuja la devuelve a su posición inicial.\n- [ ] Las preferencias se aplican antes de la primera pintura y sobreviven a la recarga.\n- [ ] Revisión manual en escritorio y móvil.\n\n## Dependencias\n\n- U-009.2 y U-009.3.\n- `globals.css` y tokens existentes.\n",
+        "number": 145,
+        "repository": "andrupax94/PianoMentor-IA",
+        "title": "[U-009.6] Apariencia y accesibilidad",
+        "type": "Issue",
+        "url": "https://github.com/andrupax94/PianoMentor-IA/issues/145"
+      },
+      "id": "PVTI_lAHOAxy1qM4Bl7PszhQoyk4",
+      "priority": "P2",
+      "repository": "https://github.com/andrupax94/PianoMentor-IA",
+      "status": "Backlog",
+      "title": "[U-009.6] Apariencia y accesibilidad"
+    },
+    {
+      "content": {
+        "body": "<!-- description: Sub-issue U-009.7: administración — resumen y CRUD del catálogo de piezas (metadatos, visibilidad, borrado, reindexado y caché). -->\n<!-- context: Primera sub-issue admin; requiere rol admin de U-009.3. Sin CRUD de pistas/tracks. -->\n\n# [U-009.7] Administración: resumen y catálogo de piezas\n\n**Estado:** definido; pendiente de implementar.\n\n## Resumen\n\nEl bloque de administración empieza con una portada de estado y las herramientas para mantener el catálogo de piezas. No incluye edición de pistas MIDI.\n\n## Alcance\n\n### Resumen\n\n- Métricas rápidas: usuarios, sesiones, piezas y errores recientes.\n- Estado de servicios: API, SQLite/Litestream, R2, Resend y proveedor LLM.\n- Accesos directos a las acciones más usadas.\n\n### Catálogo de piezas\n\n- Listar, buscar y filtrar por fuente, dificultad, visibilidad y estado.\n- Crear pieza: subir MIDI y rellenar metadatos.\n- Editar metadatos: título, compositor, dificultad, tempo, géneros, portada y fuente.\n- Cambiar visibilidad: pública o solo admin (`pieces.visibility`).\n- Borrar pieza con confirmación (borrado lógico o físico, a decidir).\n- Reindexar el catálogo desde los MIDI.\n- Invalidar la caché de partituras de una pieza.\n- Previsualizar partitura, notas y audio antes de publicar.\n\n### Backend\n\n- `GET /api/v1/admin/pieces` con filtros y paginación.\n- `POST /api/v1/admin/pieces` (subida y metadatos).\n- `PATCH /api/v1/admin/pieces/{id}`.\n- `DELETE /api/v1/admin/pieces/{id}`.\n- `POST /api/v1/admin/catalog/reindex`.\n- `DELETE /api/v1/admin/pieces/{id}/score-cache`.\n- Todos con `require_admin`.\n\n## Fuera de alcance\n\n- CRUD de pistas/tracks de un MIDI.\n- Edición del MIDI original.\n- Gestión de usuarios y sesiones (U-009.8).\n\n## Criterios de aceptación\n\n- [ ] El resumen muestra datos reales y no inventados.\n- [ ] Se puede crear una pieza y verla en la Library.\n- [ ] Se pueden editar metadatos y visibilidad sin reiniciar.\n- [ ] El borrado pide confirmación y no rompe sesiones activas.\n- [ ] Reindexar e invalidar caché son operaciones explícitas y muestran resultado.\n- [ ] Un usuario sin rol admin recibe 403.\n- [ ] Tests de endpoints y componentes en verde.\n\n## Dependencias\n\n- U-009.3 (rol admin y cliente API).\n- B-003/B-027 (catálogo y Library).\n- B-037.1 (caché de partituras).\n",
+        "number": 146,
+        "repository": "andrupax94/PianoMentor-IA",
+        "title": "[U-009.7] Administración: resumen y catálogo de piezas",
+        "type": "Issue",
+        "url": "https://github.com/andrupax94/PianoMentor-IA/issues/146"
+      },
+      "id": "PVTI_lAHOAxy1qM4Bl7PszhQoyso",
+      "priority": "P2",
+      "repository": "https://github.com/andrupax94/PianoMentor-IA",
+      "status": "Backlog",
+      "title": "[U-009.7] Administración: resumen y catálogo de piezas"
+    },
+    {
+      "content": {
+        "body": "<!-- description: Sub-issue U-009.8: administración — usuarios, roles, sesiones y progreso. -->\n<!-- context: Segunda sub-issue admin; operación sobre cuentas y sesiones existentes. -->\n\n# [U-009.8] Administración: usuarios y sesiones\n\n**Estado:** definido; pendiente de implementar.\n\n## Resumen\n\nHerramientas para revisar cuentas y actividad: quién está registrado, qué nivel tiene, qué ha practicado y cómo se comportan las sesiones.\n\n## Alcance\n\n### Usuarios y roles\n\n- Listar y buscar por correo, nombre o fecha de alta.\n- Ficha: nivel, géneros, verificación, piezas y sesiones.\n- Verificar correo manualmente.\n- Suspender / reactivar cuenta.\n- Cambiar rol (`user` / `admin`).\n- Enviar enlace de restablecimiento de contraseña.\n- Borrar usuario con anonimización de sesiones y piezas.\n- Exportar listado a CSV.\n\n### Sesiones y progreso\n\n- Listar sesiones con usuario, pieza, estado, duración y fecha.\n- Ver detalle e informe de práctica.\n- Filtrar por fecha, estado o usuario.\n- Borrar sesiones de prueba.\n- Exportar métricas: uso, retención y piezas más practicadas.\n\n### Backend\n\n- `GET /api/v1/admin/users`, `GET /api/v1/admin/users/{id}`.\n- `PATCH /api/v1/admin/users/{id}` (rol, suspensión, verificación).\n- `DELETE /api/v1/admin/users/{id}`.\n- `POST /api/v1/admin/users/{id}/reset-password`.\n- `GET /api/v1/admin/sessions`, `GET /api/v1/admin/sessions/{id}`.\n- `DELETE /api/v1/admin/sessions/{id}`.\n- Todos con `require_admin`.\n\n## Fuera de alcance\n\n- Gestión de pistas o del catálogo (U-009.7).\n- Facturación o planes.\n- Impersonar usuarios.\n\n## Criterios de aceptación\n\n- [ ] Listados paginados y buscables.\n- [ ] El cambio de rol se refleja en el siguiente inicio de sesión.\n- [ ] Suspender impide entrar sin borrar datos.\n- [ ] Borrar usuario pide confirmación y no deja sesiones huérfanas.\n- [ ] El restablecimiento reutiliza el flujo de U-007.\n- [ ] La exportación CSV no incluye secretos ni hashes.\n- [ ] Tests de endpoints y componentes en verde.\n\n## Dependencias\n\n- U-009.3 y U-009.7.\n- U-005/U-006/U-007.\n",
+        "number": 147,
+        "repository": "andrupax94/PianoMentor-IA",
+        "title": "[U-009.8] Administración: usuarios y sesiones",
+        "type": "Issue",
+        "url": "https://github.com/andrupax94/PianoMentor-IA/issues/147"
+      },
+      "id": "PVTI_lAHOAxy1qM4Bl7PszhQoyww",
+      "priority": "P2",
+      "repository": "https://github.com/andrupax94/PianoMentor-IA",
+      "status": "Backlog",
+      "title": "[U-009.8] Administración: usuarios y sesiones"
+    },
+    {
+      "content": {
+        "body": "<!-- description: Sub-issue U-009.9: administración — agente/LLM, contenido legal, feedback y salud del sistema. -->\n<!-- context: Tercera sub-issue admin; observabilidad y contenido, sin tocar el motor musical. -->\n\n# [U-009.9] Administración: agente, legal, feedback y salud\n\n**Estado:** definido; pendiente de implementar.\n\n## Resumen\n\nLa parte operativa que no es catálogo ni cuentas: cómo está respondiendo el agente, qué versión legal han aceptado los usuarios, qué mensajes llegan por feedback y cómo está el sistema.\n\n## Alcance\n\n### Agente y LLM\n\n- Proveedor activo (`mock` / `groq` / `gemini`).\n- Estado de claves: configuradas o no, sin mostrarlas.\n- Cola de respuestas aplazadas y reintento manual.\n- Historial de decisiones del agente (`agent_decisions`).\n- Parámetros de reintento y fallback en solo lectura.\n- Flags de desarrollo (`/dev/llm/chaos`) visibles solo fuera de producción.\n\n### Contenido legal\n\n- Versiones de términos y fechas de aceptación.\n- Usuarios que aceptaron cada versión.\n- Activación de los pasos de géneros y términos del registro.\n- Enlaces a los documentos publicados.\n\n### Feedback y contacto\n\n- Bandeja de mensajes con estado (nuevo, leído, resuelto).\n- Respuesta por email.\n- Exportación.\n\n### Auditoría y salud\n\n- Registro de acciones admin: quién cambió qué y cuándo.\n- Migraciones aplicadas y estado de la base de datos.\n- Almacenamiento (R2, caché de partituras) y espacio.\n- Errores recientes y uso del LLM.\n\n## Fuera de alcance\n\n- Editar el prompt del sistema (solo lectura en esta versión).\n- Redactar los textos legales definitivos (P-001).\n- Métricas de negocio avanzadas.\n\n## Criterios de aceptación\n\n- [ ] El proveedor y el estado de claves se muestran sin filtrar secretos.\n- [ ] La cola permite reintentar una respuesta aplazada.\n- [ ] Las aceptaciones legales se consultan por versión.\n- [ ] El feedback se puede marcar y responder.\n- [ ] La auditoría registra las acciones admin con fecha y autor.\n- [ ] Los datos de salud son reales y actualizados.\n- [ ] Tests de endpoints y componentes en verde.\n\n## Dependencias\n\n- U-009.3 y U-009.7.\n- P-001 (textos legales).\n- B-036 (reintentos y fallback del LLM).\n",
+        "number": 148,
+        "repository": "andrupax94/PianoMentor-IA",
+        "title": "[U-009.9] Administración: agente, legal, feedback y salud",
+        "type": "Issue",
+        "url": "https://github.com/andrupax94/PianoMentor-IA/issues/148"
+      },
+      "id": "PVTI_lAHOAxy1qM4Bl7PszhQoy1o",
+      "priority": "P2",
+      "repository": "https://github.com/andrupax94/PianoMentor-IA",
+      "status": "Backlog",
+      "title": "[U-009.9] Administración: agente, legal, feedback y salud"
+    },
+    {
+      "content": {
+        "body": "<!-- description: Sub-issue U-009.10: notificaciones, privacidad/datos y ayuda (fase 2). -->\n<!-- context: Última fase de U-009; depende de cron/Resend y del contrato de borrado de cuenta. -->\n\n# [U-009.10] Notificaciones, privacidad, datos y ayuda\n\n**Estado:** definido; pendiente de implementar (fase 2).\n\n## Resumen\n\nCierra el panel con lo que miran los usuarios cuando ya llevan tiempo: avisos por email, control de sus datos y una ayuda clara.\n\n## Alcance\n\n### Notificaciones\n\n- Recordatorio de práctica: off / diario / semanal, con hora.\n- Resumen semanal con progreso y rachas.\n- Avisos del mentor dentro de la app.\n- Consentimiento explícito y enlace de baja en cada email.\n- Cron y envío por Resend.\n\n### Privacidad y datos\n\n- Exportar mis datos en JSON (perfil, sesiones, piezas y conversaciones).\n- Borrar historial de conversación (hoy en `localStorage`).\n- Eliminar cuenta con confirmación y periodo de gracia.\n- Estado de consentimientos (términos y cookies).\n- Enlaces a privacidad, cookies, términos y aviso legal.\n\n### Ayuda y acerca de\n\n- Versión y fecha de compilación.\n- Atajos de teclado del piano y del reproductor.\n- Enlace a `/documentacion`.\n- Contacto y feedback.\n- Estado del servicio.\n\n## Fuera de alcance\n\n- Push notifications nativas.\n- Traducción completa al inglés.\n- Portal de privacidad separado.\n\n## Criterios de aceptación\n\n- [ ] Los recordatorios respetan la frecuencia y la hora elegidas.\n- [ ] Cada email incluye enlace de baja y funciona.\n- [ ] La exportación descarga un JSON completo y legible.\n- [ ] El borrado de historial no afecta al resto de preferencias.\n- [ ] Eliminar cuenta pide confirmación y respeta el periodo de gracia.\n- [ ] La ayuda muestra la versión real y los atajos existentes.\n- [ ] Textos legales marcados como borrador para revisión.\n- [ ] Tests de backend y frontend en verde.\n\n## Dependencias\n\n- U-009.3, U-009.4 y U-009.6.\n- U-006/U-007 y `mailer.py`.\n- P-001 y la skill `rgpd`.\n",
+        "number": 149,
+        "repository": "andrupax94/PianoMentor-IA",
+        "title": "[U-009.10] Notificaciones, privacidad, datos y ayuda",
+        "type": "Issue",
+        "url": "https://github.com/andrupax94/PianoMentor-IA/issues/149"
+      },
+      "id": "PVTI_lAHOAxy1qM4Bl7PszhQoy7I",
+      "priority": "P2",
+      "repository": "https://github.com/andrupax94/PianoMentor-IA",
+      "status": "Backlog",
+      "title": "[U-009.10] Notificaciones, privacidad, datos y ayuda"
     }
   ],
   "notes": [

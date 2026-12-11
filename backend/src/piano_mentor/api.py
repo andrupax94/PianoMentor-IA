@@ -1142,6 +1142,52 @@ def auth_reset_password(payload: AuthResetPasswordRequest) -> AuthResetPasswordR
     return AuthResetPasswordResponse()
 
 
+# --- Piezas de uso personal (p65) -------------------------------------------
+# `visibility: "admin"` en el catálogo restringe una pieza a estas cuentas:
+# sin sesión (o con cualquier otra cuenta) el listado, la ficha, las notas y la
+# partitura responden 404 `piece_not_found`, igual que una pieza inexistente.
+ADMIN_PIECE_EMAILS = frozenset(
+    email
+    for email in (settings.admin_email.strip().lower(), "palenciadj94@gmail.com")
+    if email
+)
+
+
+def _piece_is_restricted(row) -> bool:
+    """True si la pieza es de uso personal (visibility = 'admin')."""
+    return str(row["visibility"] or "") == "admin"
+
+
+def _may_see_restricted(user) -> bool:
+    """True si el usuario resuelto del header pertenece a `ADMIN_PIECE_EMAILS`."""
+    if user is None:
+        return False
+    email = getattr(user, "email", None)
+    if email is None and isinstance(user, dict):
+        email = user.get("email")
+    return bool(email) and str(email).strip().lower() in ADMIN_PIECE_EMAILS
+
+
+def _can_serve_piece(row, authorization: str | None) -> bool:
+    """Gate de las piezas restringidas para ficha, notas y partitura.
+
+    Sin header la pieza no existe para el cliente; con header inválido se
+    propaga el 401 de `_current_user`, igual que en `GET /pieces`.
+    """
+    if not _piece_is_restricted(row):
+        return True
+    if not authorization or not authorization.strip():
+        return False
+    return _may_see_restricted(_current_user(authorization))
+
+
+def _piece_not_found(piece_id: str) -> HTTPException:
+    return HTTPException(
+        status_code=404,
+        detail={"code": "piece_not_found", "message": f"No existe la pieza: {piece_id}"},
+    )
+
+
 @router.get("/pieces", response_model=list[PieceSummary])
 def list_pieces(source: str | None = Query(default=None), authorization: str | None = Header(default=None)) -> list[PieceSummary]:
     """Lista las piezas disponibles para el selector (B-027.3).
@@ -1151,6 +1197,9 @@ def list_pieces(source: str | None = Query(default=None), authorization: str | N
 
     Antes de listar se siembra el corpus si la base está vacía (B-027.4), para
     que un arranque limpio no sirva la Library vacía.
+
+    Las piezas con `visibility: "admin"` (p65) solo aparecen para
+    `ADMIN_PIECE_EMAILS`; para el resto son invisibles, tengan o no biblioteca.
     """
     ensure_catalog_loaded()
     # U-005: anónimo si no hay header; con header presente e inválido, 401
@@ -1162,15 +1211,13 @@ def list_pieces(source: str | None = Query(default=None), authorization: str | N
         if user_sub is None and isinstance(user, dict):
             user_sub = user.get("id")
     else:
+        user = None
         user_sub = None
+    may_see_restricted = _may_see_restricted(user)
     rows = find_pieces(source, owner_id=user_sub, include_anonymous=(user_sub is None))
-    if user_sub is None:
-        rows = [
-            r
-            for r in rows
-            if r["source"] == "upload" or (r["difficulty"] == "principiante" and r["id"] != "p16")
-        ]
-    else:
+
+    allowed: set[str] = set()
+    if user_sub is not None:
         with open_db() as conn:
             allowed = {
                 str(r[0])
@@ -1179,32 +1226,36 @@ def list_pieces(source: str | None = Query(default=None), authorization: str | N
                     (user_sub,),
                 )
             }
-        rows = [
-            r
-            for r in rows
-            if r["source"] == "upload"
-            or (r["difficulty"] == "principiante" and r["id"] != "p16")
-            or r["id"] in allowed
-        ]
-    return [_piece_summary_from_row(row) for row in rows]
+
+    def visible(row) -> bool:
+        # Restringida: solo la cuenta autorizada, pase lo que pase en el resto
+        # de condiciones (ni dificultad ni biblioteca la abren para otros).
+        if _piece_is_restricted(row):
+            return may_see_restricted
+        if row["source"] == "upload":
+            return True
+        if row["difficulty"] == "principiante" and row["id"] != "p16":
+            return True
+        return row["id"] in allowed
+
+    return [_piece_summary_from_row(row) for row in rows if visible(row)]
 
 
 @router.get("/pieces/{piece_id}", response_model=PieceSummary)
-def get_piece_detail(piece_id: str) -> PieceSummary:
+def get_piece_detail(piece_id: str, authorization: str | None = Header(default=None)) -> PieceSummary:
     """Ficha de UNA pieza del catálogo (B-027.3): título, autor y portada.
 
     El listado del selector viene filtrado (principiante + biblioteca del
     usuario) y no sirve para resolver una pieza concreta: el chat al colocar
     una pieza por `client_action` y la sesión al reconciliar necesitan la
-    ficha completa por id. Público como las notas de la pieza.
+    ficha completa por id. Como las notas, es pública salvo las piezas de
+    uso personal (`visibility: "admin"`), que responden 404 sin la cuenta
+    autorizada.
     """
     ensure_catalog_loaded()
     row = database.find_piece_by_id(piece_id)
-    if row is None:
-        raise HTTPException(
-            status_code=404,
-            detail={"code": "piece_not_found", "message": f"No existe la pieza: {piece_id}"},
-        )
+    if row is None or not _can_serve_piece(row, authorization):
+        raise _piece_not_found(piece_id)
     return _piece_summary_from_row(row)
 
 
@@ -1383,6 +1434,7 @@ def get_piece_notes(
     to_measure: int | None = Query(default=None, ge=0),
     with_hands: bool = Query(default=False),
     with_chords: bool = Query(default=False),
+    authorization: str | None = Header(default=None),
 ) -> PieceNotesResponse:
     # B-006.1 + B-008.2/B-008.3: partitura con ventana opcional (segundos o compases)
     # y la rejilla de compases para que el front sitúe el compás actual.
@@ -1422,11 +1474,9 @@ def get_piece_notes(
         )
 
     row = find_piece_by_id(piece_id)
-    if row is None:
-        raise HTTPException(
-            status_code=404,
-            detail={"code": "piece_not_found", "message": f"No existe la pieza: {piece_id}"},
-        )
+    # Piezas de uso personal (p65): sin la cuenta autorizada no existen.
+    if row is None or not _can_serve_piece(row, authorization):
+        raise _piece_not_found(piece_id)
 
     midi_path = (
         Path(settings.midi_storage_path) / row["midi_path"]
@@ -1489,18 +1539,16 @@ def get_piece_notes(
 
 
 @router.get("/pieces/{piece_id}/score", response_model=ScoreResponse)
-def get_piece_score(piece_id: str) -> ScoreResponse:
+def get_piece_score(piece_id: str, authorization: str | None = Header(default=None)) -> ScoreResponse:
     # B-037.1: la partitura grabada en MusicXML, determinista y cacheada por
     # content_hash. Read-only como /notes: el cliente nunca manda rutas ni
     # archivos, la pieza se resuelve por id (corpus o subida). El pentagrama
     # es petición lazy del front; nunca entra en el camino de reproducción.
     ensure_catalog_loaded()
     row = find_piece_by_id(piece_id)
-    if row is None:
-        raise HTTPException(
-            status_code=404,
-            detail={"code": "piece_not_found", "message": f"No existe la pieza: {piece_id}"},
-        )
+    # Piezas de uso personal (p65): sin la cuenta autorizada no existen.
+    if row is None or not _can_serve_piece(row, authorization):
+        raise _piece_not_found(piece_id)
 
     midi_path = (
         Path(settings.midi_storage_path) / row["midi_path"]

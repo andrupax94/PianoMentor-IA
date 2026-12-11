@@ -101,6 +101,8 @@ PIECE_COLUMNS = (
     "source_url",
     "difficulty",
     "cover",
+    # Visibilidad de la pieza: NULL (normal) o 'admin' (solo cuentas autorizadas).
+    "visibility",
 )
 
 

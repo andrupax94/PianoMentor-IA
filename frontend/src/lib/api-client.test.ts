@@ -12,6 +12,7 @@ import {
   getSessionState,
   previewPiece,
   registerUser,
+  resetSessionAccessToken,
   runAgentStep,
   sendAgentMessage,
   setLlmChaos,
@@ -39,7 +40,37 @@ const PIECE_RESPONSE = {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  // Cada test vuelve a pedir la sesión: la caché del token no puede filtrarse.
+  resetSessionAccessToken();
 });
+
+/** Respuestas del fetch simulado: una `Response` nueva por llamada. */
+type FetchMock = { mock: { calls: unknown[][] } };
+
+/**
+ * fetch que responde a la petición de sesión (`GET /api/auth/session`) sin
+ * token y a cualquier otra llamada con `body`. Cada llamada recibe su propia
+ * `Response`: el cuerpo de un `Response` solo se lee una vez.
+ */
+function fetchWithoutSession(body: unknown, status = 200) {
+  return vi.fn().mockImplementation((url: string | URL | Request) => {
+    const isSession = String(url).includes("/api/auth/session");
+    return Promise.resolve(
+      new Response(JSON.stringify(isSession ? { user: null, accessToken: null } : body), {
+        status: isSession ? 200 : status,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+  });
+}
+
+/** Llamada de fetch hacia las notas (la petición de sesión va justo antes). */
+function notesCall(fetchMock: FetchMock): [string, RequestInit?] {
+  const call = fetchMock.mock.calls.find(([url]) =>
+    String(url).includes("/notes"),
+  ) as [unknown, RequestInit?] | undefined;
+  return [String(call?.[0]), call?.[1]];
+}
 
 describe("uploadPiece", () => {
   it("devuelve los metadatos cuando el backend responde 200", async () => {
@@ -125,12 +156,7 @@ describe("getPieceNotes", () => {
   };
 
   it("pide la partitura con la ventana por segundos", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify(NOTES_RESPONSE), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }),
-    );
+    const fetchMock = fetchWithoutSession(NOTES_RESPONSE);
     vi.stubGlobal("fetch", fetchMock);
 
     const score = await getPieceNotes("abc123", { from_s: 1.0, to_s: 5.0 });
@@ -138,7 +164,7 @@ describe("getPieceNotes", () => {
     expect(score).toEqual(NOTES_RESPONSE);
     expect(score.measures?.count).toBe(2);
 
-    const [url] = fetchMock.mock.calls[0] as [string];
+    const [url] = notesCall(fetchMock);
     expect(url).toMatch(/\/api\/v1\/pieces\/abc123\/notes\?/);
     expect(url).toContain("from_s=1");
     expect(url).toContain("to_s=5");
@@ -160,12 +186,7 @@ describe("getPieceNotes", () => {
       ],
       chords: [{ start_seconds: 1.0, pitches: [60, 64, 67] }],
     };
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify(enriched), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }),
-    );
+    const fetchMock = fetchWithoutSession(enriched);
     vi.stubGlobal("fetch", fetchMock);
 
     const score = await getPieceNotes("abc123", undefined, {
@@ -178,25 +199,66 @@ describe("getPieceNotes", () => {
     // Los campos nuevos son opcionales: sin pedirlos la nota no trae mano.
     expect(score.notes[0].hand).toBeUndefined();
 
-    const [url] = fetchMock.mock.calls[0] as [string];
+    const [url] = notesCall(fetchMock);
     expect(url).toContain("with_hands=true");
     expect(url).toContain("with_chords=true");
   });
 
   it("no pide nada extra cuando no se le pide", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify(NOTES_RESPONSE), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }),
-    );
+    const fetchMock = fetchWithoutSession(NOTES_RESPONSE);
     vi.stubGlobal("fetch", fetchMock);
 
     await getPieceNotes("abc123");
 
-    const [url] = fetchMock.mock.calls[0] as [string];
+    const [url] = notesCall(fetchMock);
     expect(url).not.toContain("with_hands");
     expect(url).not.toContain("with_chords");
+  });
+
+  it("trae el token de la sesión para que las piezas de uso personal respondan", async () => {
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      const body = String(url).includes("/api/auth/session")
+        ? { user: { id: "u-1" }, accessToken: "token-de-sesion" }
+        : NOTES_RESPONSE;
+      return Promise.resolve(
+        new Response(JSON.stringify(body), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await getPieceNotes("p65");
+
+    const [, init] = notesCall(fetchMock);
+    expect((init?.headers as Record<string, string>).Authorization).toBe(
+      "Bearer token-de-sesion",
+    );
+  });
+
+  it("sin sesión no manda Authorization y el backend responde 404", async () => {
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      const body = String(url).includes("/api/auth/session")
+        ? { user: null, accessToken: null }
+        : { detail: { code: "piece_not_found", message: "No existe la pieza: p65" } };
+      const status = String(url).includes("/api/auth/session") ? 200 : 404;
+      return Promise.resolve(
+        new Response(JSON.stringify(body), {
+          status,
+          headers: { "Content-Type": "application/json" },
+        }),
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getPieceNotes("p65")).rejects.toMatchObject({
+      code: "piece_not_found",
+      status: 404,
+    });
+
+    const [, init] = notesCall(fetchMock);
+    expect(init?.headers).toBeUndefined();
   });
 
   it("traduce el 404 de pieza inexistente a piece_not_found", async () => {
