@@ -1,4 +1,4 @@
-// description: Franja de partitura grabada (B-037.2): pentagrama de Verovio que fluye bajo una aguja Aguja SIEMPRE en el centro (2026-12-11, peticion del usuario): relleno izquierdo clonado de pauta igual al ancla (50% del viewport) que coloca la primera medida bajo la aguja sin desplazar el canvas; re-medida con ResizeObserver del viewport porque el padding izquierdo depende de su ancho. El preroll conserva el viaje de la cuenta (needleXAt).
+// description: Franja de partitura grabada (B-037.2): pentagrama de Verovio que fluye bajo una aguja Aguja SIEMPRE en el centro (2026-12-11, peticion del usuario): relleno izquierdo clonado de pauta igual al ancla (50% del viewport) que coloca la primera medida bajo la aguja sin desplazar el canvas; re-medida con ResizeObserver del viewport porque el padding izquierdo depende de su ancho. El preroll conserva el viaje de la cuenta (needleXAt). La ventana muerta del bloqueo tras un seek desaparece (2026-12-11, peticion del usuario): el easing gana un tope temporal (700 ms — el residual invisible se asienta, la cola del exponencial bajaba de 0.5 px medio segundo despues de verse quieto) y un pointerdown durante el easing deja empezar el gesto — el arrastre retira el easing al cruzar el umbral y el drop aplica el seek; los doble clics siguen bloqueados durante el asentado.
 // context: colapsable tipo Flowkey
 
 "use client";
@@ -36,6 +36,15 @@ const FOLLOW_TAU_MS = 110;
 
 /** Convergencia del easing (px): por debajo, el motor manda directo y se desbloquea (B-037.4). */
 const FOLLOW_EPS_PX = 0.5;
+
+/**
+ * Tope temporal del easing (ms): la cola del exponencial es tan lenta que el
+ * dibujo SE VE asentado mucho antes de bajar del umbral de 0.5 px — un salto
+ * largo seguía bloqueado medio segundo tras quedar visualmente quieto
+ * (petición del usuario, 2026-12-11: «tras un doble clic el primer arrastre
+ * se bloquea»). Pasado el tope se asienta el residual invisible y se libera
+ * el bloqueo. */
+const FOLLOW_MAX_MS = 700;
 
 /** Delta mínimo (s) para que un clic/drop cuente como cambio de posición (anti-no-op). */
 const SEEK_MIN_DELTA_S = 0.05;
@@ -141,7 +150,7 @@ export function ScoreStrip({ player }: ScoreStripProps) {
   // easing hacia el motor en followRef; y lockedRef cierra la puerta a nuevos
   // gestos hasta que el dibujo asienta en la posición del motor.
   const lastXRef = useRef<number | null>(null);
-  const followRef = useRef<{ x: number; at: number } | null>(null);
+  const followRef = useRef<{ x: number; at: number; startedAt: number } | null>(null);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -370,11 +379,14 @@ export function ScoreStrip({ player }: ScoreStripProps) {
         } else if (follow !== null) {
           const rate = 1 - Math.exp(-(ts - follow.at) / FOLLOW_TAU_MS);
           const next = follow.x + (x - follow.x) * rate;
-          if (Math.abs(next - x) < FOLLOW_EPS_PX) {
+          if (
+            Math.abs(next - x) < FOLLOW_EPS_PX ||
+            ts - follow.startedAt >= FOLLOW_MAX_MS
+          ) {
             followRef.current = null;
             lockedRef.current = false; // el motor está en posición
           } else {
-            followRef.current = { x: next, at: ts };
+            followRef.current = { x: next, at: ts, startedAt: follow.startedAt };
             x = next;
           }
         }
@@ -490,7 +502,8 @@ export function ScoreStrip({ player }: ScoreStripProps) {
     // bloqueado hasta que el dibujo asiente en la posición nueva (clics repetidos)
     lockedRef.current = true;
     if (lastXRef.current !== null) {
-      followRef.current = { x: lastXRef.current, at: performance.now() };
+      const now = performance.now();
+      followRef.current = { x: lastXRef.current, at: now, startedAt: now };
     }
   };
 
@@ -549,7 +562,12 @@ export function ScoreStrip({ player }: ScoreStripProps) {
   };
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (lockedRef.current) return; // un gesto cada vez: nada de tormentas de clics
+    // un gesto cada vez: nada de tormentas de clics. CON el easing de un seek
+    // aún en curso SÍ se puede empezar a arrastrar: el gesto manda y retira el
+    // easing al moverse (petición del usuario, 2026-12-11 — el bloqueo que
+    // sobrevivía al asentado visual mataba el primer arrastre tras un doble
+    // clic). Sin easing en curso, el bloqueo sigue cerrando la puerta.
+    if (lockedRef.current && followRef.current === null) return;
     if (!seekAllowed(player.status)) return; // preroll/espera: el motor no está en posición
     if (event.target instanceof Element && event.target.closest("button")) return;
     if (!expanded || svg === null || boxesRef.current.length === 0 || startsRef.current.length === 0) {
@@ -582,6 +600,10 @@ export function ScoreStrip({ player }: ScoreStripProps) {
     if (!drag.moved && Math.abs(dx) > DRAG_THRESHOLD_PX) {
       drag.moved = true;
       setGrabbing(true);
+      // el gesto manda: el easing del seek anterior se retira y el bloqueo se
+      // libera — el scrub parte del dibujo tal como está pintado (sin salto)
+      followRef.current = null;
+      lockedRef.current = false;
     }
     if (drag.moved) {
       // arrastrar = scrub: la x bajo la aguja sigue al gesto, saturada a la
@@ -629,7 +651,8 @@ export function ScoreStrip({ player }: ScoreStripProps) {
     setGrabbing(false);
     if (drag.moved) {
       // cancelado: sin seek — el dibujo vuelve suavemente a la posición del motor
-      followRef.current = { x: drag.scrubX, at: performance.now() };
+      const now = performance.now();
+      followRef.current = { x: drag.scrubX, at: now, startedAt: now };
     }
   };
 
