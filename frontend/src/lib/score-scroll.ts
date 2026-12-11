@@ -1,5 +1,5 @@
-// description: Aguja de la franja (B-037.2) e interaccion (B-037.4): scoreXAt interpola linealmente DENTRO del compas (starts_s de la rejilla contra cajas de compas medidas en pixeles del SVG; el ultimo compas usa end_s o dura lo que el anterior) y scrollTranslate devuelve ancla − x SIN saturacion (modelo Flowkey: la aguja viaja hasta el ancla y ahi se planta); needleXAt satura la aguja a [0, ancla]. timeAtX es la INVERSA para la interaccion: de la x del canvas al instante de partitura por biseccion de bordes derechos, con la x saturada al tramo grabado (un clic antes del inicio o pasado el fin cae en el primer/ultimo instante).
-// context: B-037.2/B-037.4; puro y sin DOM. Misma conversion de tiempo que measures.ts/musicalPosition. Posiciones negativas (cuenta atras del preroll) extrapolan hacia la izquierda con la velocidad del compas 1 (B-038). Los tests fijan bordes, interpolacion, anclas, la inversa y el roundtrip scoreXAt∘timeAtX.
+// description: Aguja de la franja (B-037.2) e interaccion (B-037.4): scoreXAt interpola linealmente DENTRO del compas (starts_s de la rejilla contra cajas de compas medidas en pixeles del SVG; el ultimo compas usa end_s o dura lo que el anterior) y scrollTranslate devuelve ancla − x SIN saturacion (modelo Flowkey: la aguja viaja hasta el ancla y ahi se planta); needleXAt satura la aguja a [0
+// context: ancla]. timeAtX es la INVERSA para la interaccion: de la x del canvas al instante de partitura por biseccion de bordes derechos 2026-12-11: con el relleno izquierdo del canvas (igual al ancla), la primera medida nace YA bajo la aguja (x = ancla => translate 0) y la aguja vive en el centro toda la pieza; las funciones no cambian (las cajas se miden contra el canvas, el padding entra solo).
 
 /** Caja de un compás dentro del SVG, en píxeles del SVG tal como se pinta. */
 export interface MeasureBox {
@@ -84,17 +84,21 @@ export function scoreXAt(
 
 /**
  * translateX del canvas y posición de la aguja (B-037.2, modelo Flowkey —
- * decisión del usuario, 2026-12-03):
+ * decisión del usuario, 2026-12-03; evolucionado el 2026-12-11):
  *
- * - Al PRINCIPIO la partitura está pegada a la izquierda y la aguja se MUEVE
- *   con la x real hasta la mitad del contenedor (el ancla).
- * - Cuando la x alcanza el ancla, la aguja se PLANTA ahí y lo que se mueve es
- *   la partitura hacia la izquierda (translate = ancla − x, sin saturar: al
- *   final la cola pasa por delante de la aguja con hueco a la derecha).
+ * - Desde el 2026-12-11 el canvas lleva un relleno izquierdo igual al ancla,
+ *   así que la primera medida nace YA bajo la aguja (x = ancla ⇒ translate 0)
+ *   y la aguja vive en el centro durante toda la pieza.
+ * - Cuando la x pasa del ancla, lo que se mueve es la partitura hacia la
+ *   izquierda (translate = ancla − x, sin saturar: al final la cola pasa por
+ *   delante de la aguja con hueco a la derecha).
+ * - El preroll negativo conserva el viaje de la cuenta: la x extrapolada es
+ *   menor que el ancla, la aguja la sigue (needleXAt) y el contenido no se
+ *   desplaza.
  *
- * La x llega en coordenadas del canvas (con el preroll negativo incluido,
- * que la extrapolación de scoreXAt ya trae); la aguja se satura a los bordes
- * del contenedor ([0, ancla]).
+ * La x llega en coordenadas del canvas (el padding izquierdo ya está dentro:
+ * las cajas de compás se miden contra el canvas); la aguja se satura a los
+ * bordes del contenedor ([0, ancla]).
  */
 export function scrollTranslate(
   x: number,

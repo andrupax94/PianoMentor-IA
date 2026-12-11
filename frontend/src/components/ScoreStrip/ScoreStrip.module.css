@@ -1,5 +1,5 @@
-/* description: Estilos de la franja: viewport de 210 px con overflow hidden y BORDER-RADIUS 14 px (peticion del usuario, B-037.4), cursor grab/grabbing segun arrastre, cursor pointer sobre las notas (pulsables, B-037.4), touch-action pan-y (el gesto horizontal es de la partitura, el scroll vertical de pagina sigue), user-select none; canvas flex con el SVG CENTRADO en vertical (con los margenes de Verovio a 0 el grabado llena la franja), fondo blanco, aguja dorada, hover de nota en oro (y ACORDES enteros via g.chord:has(g.note:hover): notas conjuntas, peticion del usuario) excluyendo el area de golpe con :not(.note-hit) (los rects invisibles que permiten pulsar el hueco de las blancas), nota sonando en oro, boton flotante circular y boton de ocultar. El papel de carga (2026-12-09): mientras Verovio renderiza, la franja muestra papel blanco con las 10 lineas de pauta vacias a todo el ancho (geometria real medida a escala 40, cacheada del ultimo render) y el Spinner compartido centrado; error y subida a mano conservan el texto de placeholder oscuro. */
-/* context: B-037.2/B-037.4; identidad navy+oro, CSS Modules sin frameworks nuevos. Los estados de carga y error se pintan como texto de placeholder y el modo inmersivo vive en AppHeader.module.css y en el layout (home), no aqui. */
+/* description: Estilos de la franja: viewport de 210 px con overflow hidden y BORDER-RADIUS 14 px (peticion del usuario El canvas lleva padding-left 50% (el ancla): el relleno izquierdo (SVG gemelo clonado por el componente) nace la partitura bajo la aguja del centro y el gesto de arrastre tiene recorrido desde el primer instante. */
+/* context: B-037.4) */
 
 .strip {
   display: flex;
@@ -65,9 +65,12 @@
   will-change: transform;
   display: flex;
   align-items: center;
-  /* Modelo Flowkey (B-037.2): SIN padding izquierdo — la partitura nace en el
-     borde y la aguja viaja sobre ella hasta el centro. El padding derecho
-     aloja el relleno clonado que cubre el hueco del final. */
+  /* Modelo Flowkey (B-037.2): relleno DERECHO con el clon de pautas que cubre
+     el hueco del final. 2026-12-11 (petición del usuario): la aguja vive
+     SIEMPRE en el centro — el relleno IZQUIERDO (50 % del viewport, igual que
+     el ancla) coloca la primera medida bajo la aguja sin desplazar el canvas,
+     y el gesto de arrastre ya no se queda sin recorrido al principio. */
+  padding-left: 50%;
   background: #ffffff;
   padding-right: var(--pad, 1600px);
 }

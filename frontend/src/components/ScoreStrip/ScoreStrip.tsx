@@ -1,5 +1,5 @@
-// description: Franja de partitura grabada (B-037.2): pentagrama de Verovio que fluye bajo una aguja, colapsable tipo Flowkey, montada en PlaybackArea bajo PianoStage. B-037.4: la partitura es INTERACTIVA — doble clic situa el motor en el punto pulsado (el dibujo viaja con easing exponencial de constante FOLLOW_TAU_MS y el motor hace seek via player.seek(t/factor)), un clic sobre una nota (o sobre un ACORDE entero: las g.note de su g.chord) la dispara por el puerto note-input (emitNoteOn/off source screen: TransportProvider la suena y Keyboard hunde la tecla, como el teclado del PC) y el arrastre hace scrub visual (scrubX = x inicial − dx, saturada a la partitura) cuyo cambio del motor se aplica SOLO al soltar; todo gesto se ignora mientras el dibujo no haya asentido en la posicion del motor (lockedRef, liberado al converger el easing) y en estados preroll/waiting (seekAllowed exportado y testeado: en preroll el seek se perderia, en waiting hay un gate). El oro de las notas sigue a la x PINTADA durante la interaccion (timeAtX). El papel de carga (2026-12-09): mientras Verovio renderiza, la franja muestra papel blanco con las 10 lineas de pauta vacias a todo el ancho (geometria real medida a escala 40, cacheada del ultimo render) y el Spinner compartido centrado; error y subida a mano conservan el texto de placeholder oscuro.
-// context: Vista de estudio del mismo reloj (B-032.2). La interaccion usa Pointer Events con captura (try/catch para eventos sinteticos) y touch-action pan-y en CSS; las notas bajo el puntero se leen en el POINTERDOWN (con captura activa el pointerup apunta al viewport, no a la nota) y los extremos los satura timeAtX (ni antes del inicio ni despues del fin). Las notas pulsadas nunca quedan colgadas (pluckRef apaga el pluck anterior antes de re-disparar). Sin barra de titulo: toggle flotante anclado con ResizeObserver y toggle en la esquina de la franja; html[data-immersive] al desplegarse o en tablet. Exporta stripTarget, stripErrorMessage y seekAllowed. La animacion de carga de la pagina (loading-service + LoadingOverlay) perdio sus keyframes con la migracion a Tailwind y vive ahora en el componente Spinner compartido.
+// description: Franja de partitura grabada (B-037.2): pentagrama de Verovio que fluye bajo una aguja Aguja SIEMPRE en el centro (2026-12-11, peticion del usuario): relleno izquierdo clonado de pauta igual al ancla (50% del viewport) que coloca la primera medida bajo la aguja sin desplazar el canvas; re-medida con ResizeObserver del viewport porque el padding izquierdo depende de su ancho. El preroll conserva el viaje de la cuenta (needleXAt).
+// context: colapsable tipo Flowkey
 
 "use client";
 
@@ -189,15 +189,18 @@ export function ScoreStrip({ player }: ScoreStripProps) {
     };
   }, [expanded, pieceId]);
 
-  // 2) Medidas del dibujo + relleno del hueco. Todo relativo al CANVAS (que
-  //    lleva padding a cada lado del pentagrama). El relleno clona las líneas
-  //    de pauta REALES (los 5 <path> de trazo de cada staff del primer
-  //    compás) en un SVG gemelo dentro del padding derecho: grosor,
-  //    interlineado, color y alineación vertical exactos por construcción, y
-  //    pegado al grabado (el SVG sale sin márgenes laterales). Petición del
-  //    usuario: «modificar el svg directamente para rellenar el hueco».
-  //    B-037.2 modelo Flowkey: SIN relleno a la izquierda — la partitura va
-  //    pegada al borde y la aguja viaja sobre ella hasta el centro.
+  // 2) Medidas del dibujo + rellenos del hueco. Todo relativo al CANVAS (que
+  //    lleva padding a CADA lado del pentagrama). Los rellenos clonan las
+  //    líneas de pauta REALES (los 5 <path> de trazo de cada staff del primer
+  //    compás) en SVG gemelos dentro de los padding: grosor, interlineado,
+  //    color y alineación vertical exactos por construcción, y pegados al
+  //    grabado (el SVG sale sin márgenes laterales). Petición del usuario:
+  //    «modificar el svg directamente para rellenar el hueco».
+  //    B-037.2 modelo Flowkey, evolucionado (2026-12-11, petición del
+  //    usuario): el padding izquierdo = 50 % del viewport coloca la primera
+  //    medida bajo la aguja del centro SIN desplazar el canvas — la aguja
+  //    vive en el centro desde el primer instante y el arrastre tiene
+  //    recorrido por el relleno antes del inicio.
   useEffect(() => {
     // dibujo nuevo (o franja cerrada): todo gesto en curso queda sin sentido
     dragRef.current = null;
@@ -214,106 +217,129 @@ export function ScoreStrip({ player }: ScoreStripProps) {
     }
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const svgEl = canvas.querySelector("svg");
-    if (!svgEl) return;
-    const svgRect = svgEl.getBoundingClientRect();
-    const canvasRect = canvas.getBoundingClientRect();
-    const padWidth = parseFloat(getComputedStyle(canvas).paddingRight) || 0;
+    const viewport = canvas.parentElement;
 
-    // líneas de pauta reales: los <path> hijos directos de los dos primeros
-    // g.staff (sol y fa del primer compás; el bbox del staff incluye la clave
-    // y las notas, así que la pauta se toma de sus propias líneas)
-    const lines: { y: number; width: number; color: string }[] = [];
-    const staves = Array.from(canvas.querySelectorAll("g.staff")).slice(0, 2);
-    for (const staff of staves) {
-      for (const child of Array.from(staff.children)) {
-        if (child.tagName.toLowerCase() !== "path") continue;
-        const rect = child.getBoundingClientRect();
-        const style = getComputedStyle(child);
-        // El grosor del trazo viaja en unidades internas de Verovio (el SVG se
-        // escala ~13:1 al CSS): el valor de getComputedStyle es el del
-        // atributo SIN escalar, así que se multiplica por el factor de la
-        // matriz de pantalla del propio path (getScreenCTM().a).
-        const attrWidth = parseFloat(child.getAttribute("stroke-width") ?? "") || 0;
-        const screen = (child as SVGGraphicsElement).getScreenCTM?.();
-        const scale = screen && Math.abs(screen.a) > 1e-6 ? Math.abs(screen.a) : 1;
-        const strokeWidth = attrWidth > 0 ? attrWidth * scale : parseFloat(style.strokeWidth) || 1;
-        lines.push({
-          y: rect.top - svgRect.top,
-          width: strokeWidth,
-          color: style.stroke,
-        });
+    const measure = () => {
+      const svgEl = canvas.querySelector("svg");
+      if (!svgEl) return;
+      const svgRect = svgEl.getBoundingClientRect();
+      const canvasRect = canvas.getBoundingClientRect();
+      const padWidth = parseFloat(getComputedStyle(canvas).paddingRight) || 0;
+      const padLeft = parseFloat(getComputedStyle(canvas).paddingLeft) || 0;
+
+      // líneas de pauta reales: los <path> hijos directos de los dos primeros
+      // g.staff (sol y fa del primer compás; el bbox del staff incluye la clave
+      // y las notas, así que la pauta se toma de sus propias líneas)
+      const lines: { y: number; width: number; color: string }[] = [];
+      const staves = Array.from(canvas.querySelectorAll("g.staff")).slice(0, 2);
+      for (const staff of staves) {
+        for (const child of Array.from(staff.children)) {
+          if (child.tagName.toLowerCase() !== "path") continue;
+          const rect = child.getBoundingClientRect();
+          const style = getComputedStyle(child);
+          // El grosor del trazo viaja en unidades internas de Verovio (el SVG se
+          // escala ~13:1 al CSS): el valor de getComputedStyle es el del
+          // atributo SIN escalar, así que se multiplica por el factor de la
+          // matriz de pantalla del propio path (getScreenCTM().a).
+          const attrWidth = parseFloat(child.getAttribute("stroke-width") ?? "") || 0;
+          const screen = (child as SVGGraphicsElement).getScreenCTM?.();
+          const scale = screen && Math.abs(screen.a) > 1e-6 ? Math.abs(screen.a) : 1;
+          const strokeWidth = attrWidth > 0 ? attrWidth * scale : parseFloat(style.strokeWidth) || 1;
+          lines.push({
+            y: rect.top - svgRect.top,
+            width: strokeWidth,
+            color: style.stroke,
+          });
+        }
       }
-    }
 
-    // rellenos de renders previos fuera (React solo reescribe su innerHTML)
-    canvas.querySelectorAll("svg[data-score-filler]").forEach((el) => el.remove());
-    const NS = "http://www.w3.org/2000/svg";
-    // Cache del papel de carga: posiciones de las 10 líneas RELATIVAS AL
-    // VIEWPORT (el canvas es inset 0, así que su top coincide). La siguiente
-    // carga sin SVG pinta el papel donde estuvo el grabado real.
-    if (lines.length >= 10) {
-      pautaCache = lines.map((l) => l.y + (svgRect.top - canvasRect.top));
-    }
-    if (padWidth > 0 && lines.length >= 10) {
+      // rellenos de renders previos fuera (React solo reescribe su innerHTML)
+      canvas.querySelectorAll("svg[data-score-filler]").forEach((el) => el.remove());
+      const NS = "http://www.w3.org/2000/svg";
+      // Cache del papel de carga: posiciones de las 10 líneas RELATIVAS AL
+      // VIEWPORT (el canvas es inset 0, así que su top coincide). La siguiente
+      // carga sin SVG pinta el papel donde estuvo el grabado real.
+      if (lines.length >= 10) {
+        pautaCache = lines.map((l) => l.y + (svgRect.top - canvasRect.top));
+      }
+      // Rellenos clonados de pauta (los mismos <path> medidos, gemelos del
+      // grabado): el DERECHO cubre el hueco que deja la cola al final, y el
+      // IZQUIERDO (2026-12-11, petición del usuario) coloca la primera medida
+      // bajo la aguja del centro: el canvas nace con la partitura en el medio
+      // y el gesto de arrastre tiene recorrido desde el primer instante.
       const svgHeight = svgRect.height;
-      // SOLO lado derecho: al final la partitura corre hacia la izquierda y el
-      // hueco que deja la cola lo cubre este relleno (el izquierdo no existe).
-      const filler = document.createElementNS(NS, "svg");
-      filler.setAttribute("viewBox", `0 0 ${padWidth} ${svgHeight}`);
-      filler.setAttribute("width", String(padWidth));
-      filler.setAttribute("height", String(svgHeight));
-      filler.dataset.scoreFiller = "right";
-      filler.style.position = "absolute";
-      // el SVG queda centrado en vertical dentro del canvas (zoom, B-037.4):
-      // el relleno sigue su top real, no el del canvas
-      filler.style.top = `${svgRect.top - canvasRect.top}px`;
-      filler.style.right = "0";
-      filler.style.pointerEvents = "none";
-      filler.style.overflow = "visible";
-      for (const { y, width, color } of lines) {
-        const line = document.createElementNS(NS, "line");
-        // solapa 1px con el grabado: sin costura de subpíxel
-        line.setAttribute("x1", "-1");
-        line.setAttribute("x2", String(padWidth + 1));
-        line.setAttribute("y1", String(y));
-        line.setAttribute("y2", String(y));
-        line.setAttribute("stroke", color);
-        line.setAttribute("stroke-width", String(width));
-        filler.appendChild(line);
+      const buildFiller = (side: "left" | "right") => {
+        const width = side === "left" ? padLeft : padWidth;
+        if (width <= 0 || lines.length < 10) return;
+        const filler = document.createElementNS(NS, "svg");
+        filler.setAttribute("viewBox", `0 0 ${width} ${svgHeight}`);
+        filler.setAttribute("width", String(width));
+        filler.setAttribute("height", String(svgHeight));
+        filler.dataset.scoreFiller = side;
+        filler.style.position = "absolute";
+        // el SVG queda centrado en vertical dentro del canvas (zoom, B-037.4):
+        // el relleno sigue su top real, no el del canvas
+        filler.style.top = `${svgRect.top - canvasRect.top}px`;
+        if (side === "left") filler.style.left = "0";
+        else filler.style.right = "0";
+        filler.style.pointerEvents = "none";
+        filler.style.overflow = "visible";
+        for (const { y, width: strokeWidth, color } of lines) {
+          const line = document.createElementNS(NS, "line");
+          // solapa 1px con el grabado: sin costura de subpíxel
+          line.setAttribute("x1", "-1");
+          line.setAttribute("x2", String(width + 1));
+          line.setAttribute("y1", String(y));
+          line.setAttribute("y2", String(y));
+          line.setAttribute("stroke", color);
+          line.setAttribute("stroke-width", String(strokeWidth));
+          filler.appendChild(line);
+        }
+        canvas.appendChild(filler);
+      };
+      buildFiller("left");
+      buildFiller("right");
+
+      // Áreas de golpe (B-037.4): las cabezas huecas (blancas, punteadas…) son
+      // anillos — el agujero no pinta y con `visiblePainted` el puntero lo
+      // atraviesa: ni hover dorado ni clic. Un rect invisible por nota, cubriendo
+      // su caja entera (bbox local del grupo), lo captura: hueco incluido.
+      // `fill="none"` (atributo) + el :not(.note-hit) de las reglas de oro lo
+      // mantiene siempre invisible; `pointer-events: all` lo hace pulsable.
+      for (const note of Array.from(canvas.querySelectorAll("g.note"))) {
+        if (note.querySelector(".note-hit")) continue;
+        const bbox = (note as SVGGraphicsElement).getBBox();
+        if (bbox.width <= 0 || bbox.height <= 0) continue;
+        const hit = document.createElementNS(NS, "rect");
+        hit.setAttribute("class", "note-hit");
+        hit.setAttribute("x", String(bbox.x));
+        hit.setAttribute("y", String(bbox.y));
+        hit.setAttribute("width", String(bbox.width));
+        hit.setAttribute("height", String(bbox.height));
+        hit.setAttribute("fill", "none");
+        hit.setAttribute("stroke", "none");
+        hit.setAttribute("pointer-events", "all");
+        note.appendChild(hit);
       }
-      canvas.appendChild(filler);
-    }
 
-    // Áreas de golpe (B-037.4): las cabezas huecas (blancas, punteadas…) son
-    // anillos — el agujero no pinta y con `visiblePainted` el puntero lo
-    // atraviesa: ni hover dorado ni clic. Un rect invisible por nota, cubriendo
-    // su caja entera (bbox local del grupo), lo captura: hueco incluido.
-    // `fill="none"` (atributo) + el :not(.note-hit) de las reglas de oro lo
-    // mantiene siempre invisible; `pointer-events: all` lo hace pulsable.
-    for (const note of Array.from(canvas.querySelectorAll("g.note"))) {
-      if (note.querySelector(".note-hit")) continue;
-      const bbox = (note as SVGGraphicsElement).getBBox();
-      if (bbox.width <= 0 || bbox.height <= 0) continue;
-      const hit = document.createElementNS(NS, "rect");
-      hit.setAttribute("class", "note-hit");
-      hit.setAttribute("x", String(bbox.x));
-      hit.setAttribute("y", String(bbox.y));
-      hit.setAttribute("width", String(bbox.width));
-      hit.setAttribute("height", String(bbox.height));
-      hit.setAttribute("fill", "none");
-      hit.setAttribute("stroke", "none");
-      hit.setAttribute("pointer-events", "all");
-      note.appendChild(hit);
-    }
+      const boxes: MeasureBox[] = [];
+      canvas.querySelectorAll("g.measure").forEach((element) => {
+        const rect = element.getBoundingClientRect();
+        boxes.push({ left: rect.left - canvasRect.left, width: rect.width });
+      });
+      boxesRef.current = boxes;
+      totalWidthRef.current = canvasRect.width;
+    };
 
-    const boxes: MeasureBox[] = [];
-    canvas.querySelectorAll("g.measure").forEach((element) => {
-      const rect = element.getBoundingClientRect();
-      boxes.push({ left: rect.left - canvasRect.left, width: rect.width });
-    });
-    boxesRef.current = boxes;
-    totalWidthRef.current = canvasRect.width;
+    measure();
+    // El relleno izquierdo mide 50 % del viewport: al redimensionar cambia el
+    // padding del canvas y con él las coordenadas de las cajas — re-medir. El
+    // canvas es absolute (no afecta al tamaño del viewport): sin bucles.
+    if (viewport && typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver(() => measure());
+      observer.observe(viewport);
+      return () => observer.disconnect();
+    }
   }, [svg, expanded]);
 
   // 3) La aguja: un rAF local traslada la tirada sin re-render de React, con
@@ -353,8 +379,10 @@ export function ScoreStrip({ player }: ScoreStripProps) {
           }
         }
         lastXRef.current = x;
-        // Modelo Flowkey (B-037.2): la aguja viaja hasta el ancla y desde ahí
-        // se planta mientras corre la partitura.
+        // Modelo Flowkey (B-037.2): con el relleno izquierdo (2026-12-11), la
+        // aguja nace plantada en el ancla — el primer compás ya está en el
+        // centro (translate 0) y solo corre la partitura al sonar. El
+        // preroll negativo mantiene el viaje de la cuenta (needleXAt).
         const viewportWidth = canvas.parentElement?.clientWidth ?? 0;
         canvas.style.transform = `translateX(${scrollTranslate(x, viewportWidth)}px)`;
         const needle = needleRef.current;
