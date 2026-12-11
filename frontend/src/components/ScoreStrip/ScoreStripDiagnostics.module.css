@@ -1,0 +1,96 @@
+/* description: Panel de diagnostico de sincronia (dev): tabla oscura monoespaciada con conteos, deriva de reloj Verovio<->rejilla por compas (verde/ambra/rojo), error de x pintada y lectura en vivo del delta de reloj. */
+/* context: Es dev-only (el toggle solo existe en development); utilidad primero con los tokens de la casa (--panel, --gold). Fijo sobre la esquina inferior izquierda para no tapar el teclado. */
+
+.backdrop {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  width: 380px;
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+  z-index: 60;
+  background: var(--panel, #10192b);
+  border: 1px solid rgba(245, 166, 35, 0.35);
+  border-radius: 10px;
+  color: rgba(232, 237, 247, 0.92);
+  font-size: 11px;
+  line-height: 1.5;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  position: sticky;
+  top: 0;
+  background: var(--panel, #10192b);
+}
+
+.title {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--gold, #d4af37);
+}
+
+.close {
+  border: none;
+  background: transparent;
+  color: rgba(232, 237, 247, 0.7);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 6px;
+}
+
+.body {
+  padding: 8px 10px 12px;
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+}
+
+.block {
+  margin-bottom: 10px;
+}
+
+.blockTitle {
+  font-family: inherit;
+  font-weight: 700;
+  color: rgba(232, 237, 247, 0.75);
+  margin-bottom: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 10px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 64px 1fr 1fr 1fr;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ok {
+  color: #7ad48a;
+}
+.warn {
+  color: #e8b13e;
+}
+.bad {
+  color: #ff9d8a;
+}
+.muted {
+  color: rgba(232, 237, 247, 0.45);
+}
+
+.live {
+  font-size: 13px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+}
