@@ -1,5 +1,5 @@
-/* description: Panel de diagnostico de sincronia (dev): tabla oscura monoespaciada con conteos, deriva de reloj Verovio<->rejilla por compas (verde/ambra/rojo), error de x pintada y lectura en vivo del delta de reloj. */
-/* context: Es dev-only (el toggle solo existe en development); utilidad primero con los tokens de la casa (--panel, --gold). Fijo sobre la esquina inferior izquierda para no tapar el teclado. */
+/* description: Estilos del panel de diagnostico: tabla oscura monoespaciada con tokens de la casa (--panel, --gold), fija sobre la esquina inferior izquierda. */
+/* context: Dev-only: utilidad primero; filas de deriva coloreadas por umbral. */
 
 .backdrop {
   position: fixed;
@@ -18,15 +18,43 @@
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
 
+/* Variante incrustada en la pestaña «Sincronía» del menú Depurar: mismo
+   aspecto, pero fluye dentro de la columna (sin fixed ni alto máximo). */
+.inline {
+  background: var(--panel, #10192b);
+  border: 1px solid rgba(245, 166, 35, 0.35);
+  border-radius: 10px;
+  color: rgba(232, 237, 247, 0.92);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Sin datos medidos: la tarjeta pide abrir la franja y volver a medir. */
+.empty {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-style: dashed;
+  color: rgba(232, 237, 247, 0.6);
+}
+
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding: 8px 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   position: sticky;
   top: 0;
   background: var(--panel, #10192b);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .title {
@@ -42,6 +70,23 @@
   cursor: pointer;
   font-size: 14px;
   padding: 2px 6px;
+}
+
+/* Botón «Limpiar y volver a medir»: pequeño y con el oro apagado. */
+.remeasure {
+  border: 1px solid rgba(245, 166, 35, 0.35);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(232, 237, 247, 0.85);
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.remeasure:hover {
+  border-color: var(--gold, #d4af37);
+  color: #fff;
 }
 
 .body {

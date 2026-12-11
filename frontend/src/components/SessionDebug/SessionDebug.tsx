@@ -1,5 +1,5 @@
 // description: Pestaña «Depurar» del panel de estado (B-033.2, dev-only) con cuatro sub-pestañas: «Escenarios» (lanzar los escenarios del pianista robot de B-033.1 con relanzar y parar), «Registro» (registro en vivo de señales e intervenciones, trazas [audio] si «Traza de audio» está activa e interruptor «rec» de grabación temporal), «Informe» (el informe técnico JSON de B-033.3 + unzip descargable de B-033.5 y el botón «Reiniciar sesión») y «LLM» (caos de verificación de B-036.1: simular 429 una vez o siempre para probar los reintentos sin saturar el proveedor).
-// context: Solo se carga con NODE_ENV !== "production" (lazy en SessionStatusLive). No gobierna el transporte directamente: al lanzar un escenario hace stop + play desde 0 por las vías existentes y el resto es disparar-observar (eventos practice:scenario-* que captura PracticeBridge). El log vive en practice-debug.ts (las trazas [audio] entran por audio-trace, canal audio); el interruptor rec lo gobierna rec-store (arranque automático con robot/demostración, WAV temporal en memoria); «Reiniciar sesión» para robot/transporte/rec/registro/consola/grabación y abre una sesión NUEVA de la misma pieza (el informe y la evaluación parten de cero con el id nuevo); el informe es fetch on-demand en su sub-pestaña (la interpretación pedagógica del mentor vive en el chat, B-033.4). B-038: el preroll síncrono del lanzador de escenarios fija START_LEAD_S (antes defaultPreroll_s, que dependía del tempo). Desde 2026-12-07 la pestaña «Señal» (dev) prueba el bocadillo del mentor apuntando al logo, en modo señalizar y en modo enfocar.
+// context: Solo se carga con NODE_ENV !== "production" (lazy en SessionStatusLive). No gobierna el transporte directamente: al lanzar un escenario hace stop + play desde 0 por las vías existentes y el resto es disparar-observar (eventos practice:scenario-* que captura PracticeBridge). El log vive en practice-debug.ts (las trazas [audio] entran por audio-trace, canal audio); el interruptor rec lo gobierna rec-store (arranque automático con robot/demostración, WAV temporal en memoria); «Reiniciar sesión» para robot/transporte/rec/registro/consola/grabación y abre una sesión NUEVA de la misma pieza (el informe y la evaluación parten de cero con el id nuevo); el informe es fetch on-demand en su sub-pestaña (la interpretación pedagógica del mentor vive en el chat, B-033.4). B-038: el preroll síncrono del lanzador de escenarios fija START_LEAD_S (antes defaultPreroll_s, que dependía del tempo). Desde 2026-12-07 la pestaña «Señal» (dev) prueba el bocadillo del mentor apuntando al logo, en modo señalizar y en modo enfocar. 2026-12-11: sub-pestaña «Sincronía» con el panel de diagnóstico de la partitura (no necesita sesión: el early-return de «sin sesión» lo exime como informe/llm/señal).
 
 "use client";
 
@@ -34,11 +34,12 @@ import { getWaitModeSnapshot, setWaitModeEnabled, subscribeWaitMode } from "../.
 import { useRouter } from "next/navigation";
 import { LlmDebug } from "./LlmDebug/LlmDebug";
 import { PracticeReport } from "./PracticeReport/PracticeReport";
+import { ScoreStripDiagnostics } from "../ScoreStrip/ScoreStripDiagnostics";
 import { usePracticeModeChange } from "../PracticeModeBridge";
 import styles from "./SessionDebug.module.css";
 
-/** Sub-pestañas internas del panel Depurar (escenarios/registro/informe/llm/señal). */
-type DebugTab = "escenarios" | "registro" | "informe" | "llm" | "senal";
+/** Sub-pestañas internas del panel Depurar (escenarios/registro/informe/llm/señal/sincronía). */
+type DebugTab = "escenarios" | "registro" | "informe" | "llm" | "senal" | "sincronia";
 
 /** Etiqueta y descripción corta de cada escenario (menú v1). */
 const SCENARIO_LABELS: Record<ScenarioId, { label: string; desc: string }> = {
@@ -152,11 +153,12 @@ export function SessionDebug() {
     }
   };
 
-  if (session.sessionId === null && tab !== "informe" && tab !== "llm" && tab !== "senal") {
+  if (session.sessionId === null && tab !== "informe" && tab !== "llm" && tab !== "senal" && tab !== "sincronia") {
     // Antes todo el panel callaba sin sesión; con sub-pestañas, «Informe»
     // sigue navegable y las otras dos explican (como hacía B-033.2). La pestaña
     // LLM tampoco necesita sesión: el caos es global del proceso del backend.
     // «Señal» es pura interfaz: el logo está en la cabecera de todas las rutas.
+    // «Sincronía» tampoco: lee las medidas de la franja, no de la sesión.
     return (
       <div className={styles.debug}>
         <DebugTabstrip tab={tab} setTab={setTab} />
@@ -324,6 +326,11 @@ export function SessionDebug() {
           </span>
         </>
       )}
+
+      {/* Diagnóstico de sincronía (plan A, 2026-12-11): el mismo panel del
+          toggle D de la franja, incrustado. ScoreStrip publica las medidas;
+          sin franja abierta el panel pide volver a medir. */}
+      {tab === "sincronia" && <ScoreStripDiagnostics variant="inline" />}
     </div>
   );
 }
@@ -386,6 +393,15 @@ function DebugTabstrip({
         onClick={() => setTab("senal")}
       >
         Señal
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={tab === "sincronia"}
+        className={tab === "sincronia" ? styles.subtabActive : styles.subtab}
+        onClick={() => setTab("sincronia")}
+      >
+        Sincronía
       </button>
     </div>
   );

@@ -1,14 +1,23 @@
+// description: Panel DEV-ONLY del diagnostico de sincronia: conteos (rejilla/pintados/notas/onsets), tabla de deriva de reloj por compas coloreada (verde<30ms, ambra<120, rojo), peores notas por error de x y lectura en vivo del delta de reloj a 4 Hz. Vive en DOS sitios (2026-12-11): overlay fijo de la franja (floating, toggle D) y pestaña «Sincronía» del menú Depurar (inline) — se alimenta del almacén score-diag-store y del transporte por useTransport, sin props de datos. El botón «Limpiar y volver a medir» vacía el snapshot y pide re-medición.
+// context: El toggle que lo abre solo existe en development (plan A: instrumento de medicion, no correccion). El informe es puro (score-diagnostics); los datos crudos los mide ScoreStrip. Sin grabado no se monta.
+
 "use client";
-// description: Panel de diagnóstico de sincronía partitura↔sonido (plan A, 2026-12-11): conteos, deriva de reloj Verovio(ms)↔rejilla(s) por primera nota de cada compás, error de x pintada (interpolación lineal por compás contra la nota pintada) y lectura en vivo del delta de reloj mientras suena.
-// context: DEV-ONLY (el toggle que lo abre solo existe en development). Es el instrumento de medición del plan acordado: nada aquí corrige, todo mide — el informe es puro (score-diagnostics) y los datos crudos los mide ScoreStrip del SVG. Sin datos (sin grabado) no se monta.
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
+import { useTransport } from "../../lib/transport-context";
 import {
   analyzeScoreSync,
   liveClockDelta,
   type ClockDriftSample,
 } from "../../lib/score-diagnostics";
+import {
+  clearScoreDiag,
+  getScoreDiagSnapshot,
+  requestScoreDiagRemeasure,
+  subscribeScoreDiag,
+} from "../../lib/score-diag-store";
+import { getTimemap } from "../../lib/verovio-loader";
 import styles from "./ScoreStripDiagnostics.module.css";
 import type { ScoreStripDiagnosticsProps } from "./ScoreStripDiagnostics.types";
 
@@ -21,7 +30,22 @@ function clase(ms: number): string {
 
 const n = (value: number, digits = 1): string => value.toFixed(digits);
 
-export function ScoreStripDiagnostics({ player, input, onClose }: ScoreStripDiagnosticsProps) {
+export function ScoreStripDiagnostics({ variant = "floating", onClose }: ScoreStripDiagnosticsProps) {
+  const transport = useTransport();
+  const data = useSyncExternalStore(subscribeScoreDiag, getScoreDiagSnapshot, getScoreDiagSnapshot);
+
+  const input = useMemo(() => {
+    if (data === null) return null;
+    return {
+      starts_s: transport.measures?.starts_s ?? [],
+      boxes: data.boxes,
+      timemap: getTimemap(),
+      noteX: data.noteX,
+      noteMeasure: data.noteMeasure,
+      end_s: transport.measures?.end_s,
+    };
+  }, [data, transport.measures]);
+
   const report = useMemo(
     () => (input === null ? null : analyzeScoreSync(input)),
     [input],
@@ -32,25 +56,55 @@ export function ScoreStripDiagnostics({ player, input, onClose }: ScoreStripDiag
   useEffect(() => {
     if (input === null) return;
     const tick = () => {
-      const s = player.getDisplayPosition() / (player.tempoFactor || 1);
+      const s = transport.getDisplayPosition() / (transport.tempoFactor || 1);
       setLive({ s, deltaMs: liveClockDelta(input.timemap, s) });
     };
     tick();
     const handle = window.setInterval(tick, 250);
     return () => window.clearInterval(handle);
-  }, [input, player]);
+  }, [input, transport]);
 
-  if (report === null) return null;
+  if (report === null) {
+    return (
+      <aside
+        className={variant === "floating" ? `${styles.backdrop} ${styles.empty}` : `${styles.inline} ${styles.empty}`}
+        aria-label="Diagnóstico de sincronía (dev)"
+      >
+        <p>Sin datos medidos: despliega la partitura y vuelve a medir.</p>
+        <button type="button" className={styles.remeasure} onClick={() => requestScoreDiagRemeasure()}>
+          Volver a medir
+        </button>
+      </aside>
+    );
+  }
   const drift = report.clockDrift;
   const xErr = report.xError;
 
   return (
-    <aside className={styles.backdrop} aria-label="Diagnóstico de sincronía (dev)">
+    <aside
+      className={variant === "floating" ? styles.backdrop : styles.inline}
+      aria-label="Diagnóstico de sincronía (dev)"
+    >
       <div className={styles.header}>
         <span className={styles.title}>Diagnóstico partitura ↔ sonido</span>
-        <button type="button" className={styles.close} onClick={onClose} aria-label="Cerrar diagnóstico">
-          ✕
-        </button>
+        <span className={styles.headerActions}>
+          <button
+            type="button"
+            className={styles.remeasure}
+            onClick={() => {
+              clearScoreDiag();
+              requestScoreDiagRemeasure();
+            }}
+            title="Descarta las medidas y pide a la franja que vuelva a medir el SVG"
+          >
+            Limpiar y volver a medir
+          </button>
+          {variant === "floating" && onClose !== undefined && (
+            <button type="button" className={styles.close} onClick={onClose} aria-label="Cerrar diagnóstico">
+              ✕
+            </button>
+          )}
+        </span>
       </div>
       <div className={styles.body}>
         <div className={styles.block}>

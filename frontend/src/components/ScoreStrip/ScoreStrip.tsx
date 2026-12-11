@@ -1,9 +1,9 @@
-// description: Franja de partitura grabada (B-037.2): pentagrama de Verovio que fluye bajo una aguja Aguja SIEMPRE en el centro (2026-12-11, peticion del usuario): relleno izquierdo clonado de pauta igual al ancla (50% del viewport) que coloca la primera medida bajo la aguja sin desplazar el canvas; re-medida con ResizeObserver del viewport porque el padding izquierdo depende de su ancho. El preroll conserva el viaje de la cuenta (needleXAt). La ventana muerta del bloqueo tras un seek desaparece (2026-12-11, peticion del usuario): el easing gana un tope temporal (700 ms — el residual invisible se asienta, la cola del exponencial bajaba de 0.5 px medio segundo despues de verse quieto) y un pointerdown durante el easing deja empezar el gesto — el arrastre retira el easing al cruzar el umbral y el drop aplica el seek; los doble clics siguen bloqueados durante el asentado. Panel DEV-ONLY de diagnostico (plan A 2026-12-11): el toggle D mide conteos, deriva de reloj Verovio<->rejilla y error de x pintada (en Minuet in G: relojes en 0.2 ms, error de x hasta 66.7 px — el intra-compas es el culpable del «disparejo»).
-// context: colapsable tipo Flowkey
+// description: Franja de partitura grabada (B-037.2): pentagrama de Verovio que fluye bajo una aguja, colapsable tipo Flowkey, montada en PlaybackArea bajo PianoStage. B-037.4: la partitura es INTERACTIVA — doble clic situa el motor en el punto pulsado (el dibujo viaja con easing exponencial de constante FOLLOW_TAU_MS y el motor hace seek via player.seek(t/factor)), un clic sobre una nota (o sobre un ACORDE entero: las g.note de su g.chord) la dispara por el puerto note-input (emitNoteOn/off source screen: TransportProvider la suena y Keyboard hunde la tecla, como el teclado del PC) y el arrastre hace scrub visual (scrubX = x inicial − dx, saturada a la partitura) cuyo cambio del motor se aplica SOLO al soltar; todo gesto se ignora mientras el dibujo no haya asentido en la posicion del motor (lockedRef, liberado al converger el easing) y en estados preroll/waiting (seekAllowed exportado y testeado: en preroll el seek se perderia, en waiting hay un gate). El oro de las notas sigue a la x PINTADA durante la interaccion (timeAtX). El papel de carga (2026-12-09): mientras Verovio renderiza, la franja muestra papel blanco con las 10 lineas de pauta vacias a todo el ancho (geometria real medida a escala 40, cacheada del ultimo render) y el Spinner compartido centrado; error y subida a mano conservan el texto de placeholder oscuro. Aguja SIEMPRE en el centro (2026-12-11, peticion del usuario): relleno izquierdo clonado de pauta igual al ancla (50% del viewport) que coloca la primera medida bajo la aguja sin desplazar el canvas; re-medida con ResizeObserver del viewport porque el padding izquierdo depende de su ancho. El preroll conserva el viaje de la cuenta (needleXAt). La ventana muerta del bloqueo tras un seek desaparece (2026-12-11, peticion del usuario): el easing gana un tope temporal (700 ms — el residual invisible se asienta, la cola del exponencial bajaba de 0.5 px medio segundo despues de verse quieto) y un pointerdown durante el easing deja empezar el gesto — el arrastre retira el easing al cruzar el umbral y el drop aplica el seek; los doble clics siguen bloqueados durante el asentado. Panel DEV-ONLY de diagnostico (plan A 2026-12-11): el toggle D mide conteos, deriva de reloj Verovio<->rejilla y error de x pintada (en Minuet in G: relojes en 0.2 ms, error de x hasta 66.7 px — el intra-compas es el culpable del «disparejo»). Publica las medidas del diagnóstico en score-diag-store (el panel las consume desde la franja o desde Depurar) y atiende las peticiones de re-medida del panel.
+// context: Vista de estudio del mismo reloj (B-032.2). La interaccion usa Pointer Events con captura (try/catch para eventos sinteticos) y touch-action pan-y en CSS; las notas bajo el puntero se leen en el POINTERDOWN (con captura activa el pointerup apunta al viewport, no a la nota) y los extremos los satura timeAtX (ni antes del inicio ni despues del fin). Las notas pulsadas nunca quedan colgadas (pluckRef apaga el pluck anterior antes de re-disparar). Sin barra de titulo: toggle flotante anclado con ResizeObserver y toggle en la esquina de la franja; html[data-immersive] al desplegarse o en tablet. Exporta stripTarget, stripErrorMessage y seekAllowed. La animacion de carga de la pagina (loading-service + LoadingOverlay) perdio sus keyframes con la migracion a Tailwind y vive ahora en el componente Spinner compartido.
 
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 
 import { ApiError } from "../../lib/api-client";
 import { emitNoteOff, emitNoteOn } from "../../lib/note-input";
@@ -20,11 +20,14 @@ import {
   subscribeScoreStrip,
 } from "../../lib/score-strip-store";
 import { getScoreXml, isScoreUnsupported } from "../../lib/score-xml";
-import type { ScoreSyncInput } from "../../lib/score-diagnostics";
+import {
+  publishScoreDiag,
+  subscribeScoreDiagRemeasure,
+} from "../../lib/score-diag-store";
 // El umbral de tablet es único (lib/use-is-tablet): el modo inmersivo y el
 // swap panel → burbuja de MentorColumn tienen que entrar a la vez a 1200 px.
 import { TABLET_MAX_WIDTH_PX } from "../../lib/use-is-tablet";
-import { getTimemap, notePitchFor, notesStartingBetween, renderStripSvg } from "../../lib/verovio-loader";
+import { notePitchFor, notesStartingBetween, renderStripSvg } from "../../lib/verovio-loader";
 import { Spinner } from "../Spinner/Spinner";
 import { ScoreStripDiagnostics } from "./ScoreStripDiagnostics";
 import styles from "./ScoreStrip.module.css";
@@ -165,15 +168,11 @@ export function ScoreStrip({ player }: ScoreStripProps) {
   } | null>(null);
   const lockedRef = useRef(false);
   const [grabbing, setGrabbing] = useState(false);
-  // Diagnóstico de sincronía (dev, plan A 2026-12-11): los datos crudos que
-  // mide el panel del SVG (x pintada y compás de cada nota, cajas). El estado
-  // se rellena en la medida del grabado; el toggle solo existe en development.
+  // Diagnóstico de sincronía (dev, plan A 2026-12-11): los datos crudos se
+  // PUBLICAN en score-diag-store tras cada medición (el panel los consume
+  // desde la franja o desde la pestaña «Sincronía» del menú Depurar); el
+  // toggle D solo existe en development.
   const [diagOpen, setDiagOpen] = useState(false);
-  const [diagData, setDiagData] = useState<{
-    noteX: Map<string, number>;
-    noteMeasure: Map<string, number>;
-    boxes: MeasureBox[];
-  } | null>(null);
   // Audición de notas pulsadas (B-037.4): qué teclas están pujadas ahora
   // mismo y su timeout de apagado, para que un clic rápido nunca deje nota
   // colgada. Va por el puerto note-input (no directo al sampler): así el
@@ -365,18 +364,25 @@ export function ScoreStrip({ player }: ScoreStripProps) {
         const index = measureElement === null ? undefined : measureIndexByElement.get(measureElement);
         if (index !== undefined) noteMeasure.set(note.id, index);
       }
-      setDiagData({ noteX, noteMeasure, boxes });
+      publishScoreDiag(noteX, noteMeasure, boxes);
     };
 
     measure();
     // El relleno izquierdo mide 50 % del viewport: al redimensionar cambia el
     // padding del canvas y con él las coordenadas de las cajas — re-medir. El
     // canvas es absolute (no afecta al tamaño del viewport): sin bucles.
+    // El panel de diagnóstico también puede pedirlo («Limpiar y volver a
+    // medir», que limpia el snapshot y nos notifica la petición).
+    const stopRemeasure = subscribeScoreDiagRemeasure(() => measure());
     if (viewport && typeof ResizeObserver !== "undefined") {
       const observer = new ResizeObserver(() => measure());
       observer.observe(viewport);
-      return () => observer.disconnect();
+      return () => {
+        stopRemeasure();
+        observer.disconnect();
+      };
     }
+    return () => stopRemeasure();
   }, [svg, expanded]);
 
   // 3) La aguja: un rAF local traslada la tirada sin re-render de React, con
@@ -515,19 +521,6 @@ export function ScoreStrip({ player }: ScoreStripProps) {
   }, [expanded]);
 
   const placeholder = target.kind === "upload" ? UPLOAD_MESSAGE : error;
-
-  // Datos para el panel de diagnóstico (dev): la entrada del análisis puro.
-  const diagInput: ScoreSyncInput | null = useMemo(() => {
-    if (diagData === null) return null;
-    return {
-      starts_s: player.measures?.starts_s ?? [],
-      boxes: diagData.boxes,
-      timemap: getTimemap(),
-      noteX: diagData.noteX,
-      noteMeasure: diagData.noteMeasure,
-      end_s: player.measures?.end_s,
-    };
-  }, [diagData, player.measures]);
 
   // --- Interacción con la partitura (B-037.4) ---
 
@@ -806,7 +799,7 @@ export function ScoreStrip({ player }: ScoreStripProps) {
         </div>
       )}
       {process.env.NODE_ENV === "development" && diagOpen && (
-        <ScoreStripDiagnostics player={player} input={diagInput} onClose={() => setDiagOpen(false)} />
+        <ScoreStripDiagnostics onClose={() => setDiagOpen(false)} />
       )}
     </section>
   );
