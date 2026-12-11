@@ -11,6 +11,7 @@ import { usePathname } from "next/navigation";
 import { MentorChat } from "../MentorPanel/MentorChat/MentorChat";
 import styles from "./AgentDock.module.css";
 import { useCornerBubbleDrag } from "../../lib/use-corner-bubble-drag";
+import type { AgentDockProps } from "./AgentDock.types";
 
 /** Ruta de la página principal, donde ya vive el chat dentro del panel del mentor. */
 const HOME_PATH = "/";
@@ -23,8 +24,11 @@ const SESSION_PATH = /^\/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 /**
  * true si en esta ruta debe verse el chat flotante: en todas menos en la principal
  * y en la de práctica, porque en ambas ya está el del mentor y dos chats serían ruido.
+ * forceShow (vista tablet, vía MentorColumn) salta ese gate: en tablet el panel
+ * del mentor no se monta y esta burbuja es el único chat de la portada.
  */
-export function shouldShowDock(pathname: string | null): boolean {
+export function shouldShowDock(pathname: string | null, forceShow = false): boolean {
+  if (forceShow) return true;
   return pathname !== HOME_PATH && !SESSION_PATH.test(pathname ?? "");
 }
 
@@ -39,7 +43,7 @@ export function shouldCollapseOnNavigate(
   return prevPath !== nextPath;
 }
 
-export function AgentDock() {
+export function AgentDock({ forceShow = false }: AgentDockProps) {
   const pathname = usePathname();
   /** Estado del panel: arranca cerrado en todas las rutas. */
   const [open, setOpen] = useState(false);
@@ -69,7 +73,7 @@ export function AgentDock() {
     }
   }, []);
 
-  if (!shouldShowDock(pathname)) return null;
+  if (!shouldShowDock(pathname, forceShow)) return null;
 
   return (
     <div

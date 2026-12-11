@@ -31,6 +31,18 @@
   flex-basis: 680px;
 }
 
+/* Vista tablet (≤1200 px): el panel derecho se oculta y MentorColumn monta en
+   su lugar el chat en burbuja (AgentDock). El número debe coincidir con
+   TABLET_MAX_WIDTH_PX de lib/use-is-tablet.ts (los media queries no admiten
+   var()). La regla CSS tapa el primer pintado — el servidor no conoce el
+   ancho y pinta el panel — para que no parpadee antes de que useIsTablet
+   confirme el ancho y el swap desmonte el panel. */
+@media (max-width: 1200px) {
+  .panel {
+    display: none;
+  }
+}
+
 /* Contenedor del estado de sesión, fuera de las pestañas. Hereda la estética
    del bloque de pestañas para que el panel no cambie de look. No se encoge:
    .tabs tiene flex:1 y se llevaría el alto disponible si no se fija este. */

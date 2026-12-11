@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 import AppFooter from "../../components/AppFooter/AppFooter";
 import { AppHeader } from "../../components/AppHeader/AppHeader";
-import { MentorPanel } from "../../components/MentorPanel/MentorPanel";
+import { MentorColumn } from "../../components/MentorColumn/MentorColumn";
 import { PlaybackArea } from "../../components/PlaybackArea/PlaybackArea";
 import { AudioLoadingBridge } from "../../components/AudioLoadingBridge";
 import { LoadingOverlay } from "../../components/LoadingOverlay/LoadingOverlay";
@@ -19,7 +19,9 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
       <TransportProvider>
         <div className={styles.layout}>
           <PlaybackArea />
-          <MentorPanel />
+          {/* MentorColumn: panel del mentor en escritorio, burbuja (AgentDock)
+              en vista tablet (≤1200 px), donde el panel derecho se oculta. */}
+          <MentorColumn />
         </div>
         {children}
         <AudioLoadingBridge />

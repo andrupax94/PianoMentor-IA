@@ -27,6 +27,12 @@ describe("shouldShowDock", () => {
   it("sin pathname definido se muestra, para no dejar al usuario sin chat", () => {
     expect(shouldShowDock(null)).toBe(true);
   });
+
+  it("con forceShow (modo burbuja de tablet) se ve también en la portada y en una sesión", () => {
+    expect(shouldShowDock("/", true)).toBe(true);
+    expect(shouldShowDock("/23252e42-a929-4c04-bde7-df2443758119", true)).toBe(true);
+    expect(shouldShowDock("/library", true)).toBe(true);
+  });
 });
 
 describe("shouldCollapseOnNavigate", () => {

@@ -76,7 +76,7 @@
   z-index: 5;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
   .dock {
     right: 12px;
     bottom: 12px;

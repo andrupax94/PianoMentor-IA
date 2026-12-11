@@ -28,6 +28,7 @@ import { Keyboard } from "./PianoStage/Keyboard/Keyboard";
 import { SvgKeyboard } from "./PianoStage/Keyboard/SvgKeyboard/SvgKeyboard";
 import { NoteFallGrid } from "./PianoStage/NoteFallGrid/NoteFallGrid";
 import { MentorPanel } from "./MentorPanel/MentorPanel";
+import { MentorColumn } from "./MentorColumn/MentorColumn";
 import { MentorChat } from "./MentorPanel/MentorChat/MentorChat";
 import { ModeSelector } from "./MentorPanel/ModeSelector/ModeSelector";
 import { PerformanceStats } from "./MentorPanel/PerformanceStats/PerformanceStats";
@@ -53,6 +54,7 @@ const TREE = {
   SvgKeyboard,
   NoteFallGrid,
   MentorPanel,
+  MentorColumn,
   MentorChat,
   ModeSelector,
   PerformanceStats,
@@ -61,8 +63,8 @@ const TREE = {
 };
 
 describe("component tree", () => {
-  it("expone los 23 componentes del armazón", () => {
-    expect(Object.keys(TREE)).toHaveLength(23);
+  it("expone los 24 componentes del armazón", () => {
+    expect(Object.keys(TREE)).toHaveLength(24);
     for (const [name, component] of Object.entries(TREE)) {
       expect(typeof component, name).toBe("function");
     }
