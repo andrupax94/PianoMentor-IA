@@ -1,5 +1,5 @@
-// description: Tests del diagnóstico de sincronía: cero ideal con geometría proporcional, crecimiento por tramos de la deriva de reloj, conteo desalineado y el delta en vivo.
-// context: El informe es puro sobre datos crudos; aquí se fijan sus números con geometrías sintéticas.
+// description: Tests del diagnostico: cero ideal con geometria proporcional, desfase creciente por tramos, conteo desalineado, error de x pintada y delta en vivo.
+// context: Geometrias sinteticas de 4 compases de 100 px; fija que el informe solo mide.
 
 import { describe, expect, it } from "vitest";
 

@@ -1,5 +1,5 @@
-// description: Diagnóstico de sincronía partitura↔sonido (A del plan 2026-12-11): análisis PURO sobre los datos ya cargados — deriva de reloj (timemap de Verovio en ms contra la rejilla starts_s del motor, por primera nota de cada compás) y error de x pintada (la x que la aguja interpolaría para el instante de cada nota contra su x real en el grabado).
-// context: El informe cuantifica las dos hipótesis del «va disparejo»: relojes distintos (Verovio ms ≠ segundos del motor, con crecimiento = cambios de tempo; salto = anacrusa/repetición) y espaciado no lineal dentro del compás (la interpolación lineal por compás). Solo lectura, sin DOM ni React: los mapas id→x/compás los mide ScoreStrip del SVG. Los tests fijan el cero ideal, el crecimiento por tramos y el conteo desalineado.
+// description: Diagnostico de sincronia partitura<->sonido (plan A 2026-12-11): analisis PURO sobre datos crudos — deriva de reloj (timemap Verovio ms contra la rejilla del motor, por primera nota de cada compas) y error de x pintada (la x que la aguja interpolaria por compas contra la x real de cada nota), mas liveClockDelta para la lectura en vivo.
+// context: El informe cuantifica las hipotesis del «va disparejo» sin corregir nada: relojes distintos (crecimiento = cambios de tempo; salto = anacrusa/repeticion) y espaciado no lineal intra-compas. Los mapas id->x/compas los mide ScoreStrip del SVG; los tests fijan el cero ideal, el crecimiento por tramos y el conteo desalineado.
 
 import { scoreXAt, type MeasureBox } from "./score-scroll";
 
