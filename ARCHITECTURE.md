@@ -781,7 +781,7 @@ El script nunca modifica `architecture_base.md` ni `files.csv`; solo lee y escri
 
 ---
 
-> Anexo generado automáticamente el 2026-12-11 18:20 UTC por `docs/architecture/generate_architecture.py`. No editar a mano.
+> Anexo generado automáticamente el 2026-12-11 18:28 UTC por `docs/architecture/generate_architecture.py`. No editar a mano.
 
 ## Anexo A — Filetree real del repositorio
 
@@ -1410,6 +1410,7 @@ piano-mentor-ai/
 ├── frontend/src/components/AgentDock/AgentDock.module.css
 ├── frontend/src/components/AgentDock/AgentDock.test.ts
 ├── frontend/src/components/AgentDock/AgentDock.tsx
+├── frontend/src/components/AgentDock/AgentDock.types.ts
 ├── frontend/src/components/AppFooter/
 ├── frontend/src/components/AppFooter/AppFooter.module.css
 ├── frontend/src/components/AppFooter/AppFooter.tsx
@@ -1478,6 +1479,8 @@ piano-mentor-ai/
 ├── frontend/src/components/LibrarySection/TablePagination/TablePagination.types.ts
 ├── frontend/src/components/LoadingOverlay/
 ├── frontend/src/components/LoadingOverlay/LoadingOverlay.tsx
+├── frontend/src/components/MentorColumn/
+├── frontend/src/components/MentorColumn/MentorColumn.tsx
 ├── frontend/src/components/MentorPanel/
 ├── frontend/src/components/MentorPanel/MentorChat/
 ├── frontend/src/components/MentorPanel/MentorChat/AgentHintButton/
@@ -1705,6 +1708,8 @@ piano-mentor-ai/
 ├── frontend/src/lib/practice-scenarios.ts
 ├── frontend/src/lib/rec-store.ts
 ├── frontend/src/lib/ronda-final-store.ts
+├── frontend/src/lib/score-diag-store.test.ts
+├── frontend/src/lib/score-diag-store.ts
 ├── frontend/src/lib/score-diagnostics.test.ts
 ├── frontend/src/lib/score-diagnostics.ts
 ├── frontend/src/lib/score-highlight.test.ts
@@ -1736,6 +1741,8 @@ piano-mentor-ai/
 ├── frontend/src/lib/synth.ts
 ├── frontend/src/lib/transport-context.ts
 ├── frontend/src/lib/use-corner-bubble-drag.ts
+├── frontend/src/lib/use-is-tablet.test.ts
+├── frontend/src/lib/use-is-tablet.ts
 ├── frontend/src/lib/use-spotlight-anchor.ts
 ├── frontend/src/lib/useComputerKeyboard.ts
 ├── frontend/src/lib/usePlayback.ts
