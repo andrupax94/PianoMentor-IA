@@ -31,6 +31,53 @@ cmd /c "gh issue view 4 --json body --jq .body > %TEMP%\salida.json"
 - Usar `ARCHITECTURE.md` como fuente de verdad para estructura, capas y contratos técnicos.
 - Mantener el motor musical determinista separado de FastAPI, Next.js y el LLM.
 
+## Varios chats en paralelo: un worktree y una rama por chat (2026-12-11)
+
+Hay varios chats de agente trabajando el MISMO repositorio a la vez. Editar directamente
+el árbol principal (`E:\Proyectos\PianoMentor IA`) está RETIRADO: ese árbol es solo el
+**área de integración** (fusionar ramas + regenerar arquitectura), no de edición — con tres
+chats editando a la vez, el `--write` global del generador de arquitectura contamina
+cabeceras ajenas y genera cambios fantasma que nadie reconoce.
+
+Cada chat edita en **su worktree y su rama** (creados el 2026-12-11 y persistentes):
+
+| Chat (vertical) | Rama | Directorio |
+|---|---|---|
+| Partitura / cascada / teclado | `work/partitura` | `…\worktree\<hash>\partitura` |
+| Chatbot / mentor | `work/chatbot` | `…\worktree\<hash>\chatbot` |
+| Catálogo / portadas | `work/catalogo` | `…\worktree\<hash>\catalogo` |
+
+El `<hash>` intermedio cambia por sesión (es el prefijo del id de sesión de quien lo creó):
+**identifica tu worktree por el final del directorio (`…\<tu-vertical>`), nunca por el hash.**
+
+Protocolo al empezar una sesión de TRABAJO (editar ficheros):
+
+1. `tools.opencode.worktree_list` y busca el directorio que acabe en tu vertical
+   (`…\partitura`, `…\chatbot`, `…\catalogo`). Si existe, NO lo recrees: es tuyo y sus
+   commits persisten ahí. Si no existe todavía (vertical nueva), créalo con
+   `worktree_create({ name: "<tu-vertical>" })`.
+2. Entra en él y ponte en tu rama:
+   `git -C "<tu worktree>" switch work/<tu-vertical>` (si la rama no existiera aún:
+   `git switch -c work/<tu-vertical>`).
+3. Muévete a él: `tools.opencode.session.move({ directory: "<tu worktree>" })` — desde
+   ese momento TODAS las herramientas (leer, escribir, tests, commits) operan allí.
+4. Antes de editar: `git fetch origin && git rebase origin/main` (o merge) para partir
+   de lo último.
+5. Commitea en TU rama y publica: `git push -u origin work/<tu-vertical>`.
+6. Para integrar en `main`: rebase/merge de `origin/main` sobre tu rama y
+   `git push origin work/<tu-vertical>:main` (si el push lo rechaza, no está al día:
+   repite el paso 4). Tras fusionar, regenera la arquitectura UNA vez en el árbol
+   principal (`python docs/architecture/generate_architecture.py`) y commitea si cambió.
+7. Las sesiones que solo LEEN, preguntan o revisan no necesitan worktree.
+
+Reglas del reparto:
+
+- `docs/architecture/files.csv`: cada chat edita SOLO las filas de SUS ficheros.
+- `generate_architecture.py --write`: solo con `--dry-run` previo, revisando el diff, y
+  idealmente sobre ficheros propios; NUNCA global con ficheros ajenos sin commitear en el
+  árbol (incidente del 2026-12-07: 34 ficheros truncados, y el churn de cabeceras de
+  2026-12-11 que motivó este worktree).
+
 ## Herramientas de diseño UI disponibles
 
 - **Stitch MCP** (`tools.stitch.*`): genera pantallas y diseños UI a partir de texto/imagen y exporta HTML. Usarlo para crear nuevas pantallas o rediseñar flujos visuales; siempre dentro de un proyecto Stitch existente (o crear uno). El HTML generado es **referencia**: adaptarlo a los componentes React, tokens y reglas del proyecto, nunca copiarlo tal cual.
