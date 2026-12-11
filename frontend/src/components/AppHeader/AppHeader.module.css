@@ -23,7 +23,7 @@
    vive detrás de data-immersive. */
 :global(html[data-immersive="1"]) .bar {
   position: fixed;
-  top: 12px;
+  top: 90px;
   left: 12px;
   width: auto;
   max-width: 96px;
@@ -33,7 +33,8 @@
   gap: 14px;
   padding: 14px 8px;
   border-radius: 20px;
-  background: #0a1424; /* azul más oscuro que el panel, pedido en tablet */
+  background: #0a1424;
+  /* azul más oscuro que el panel, pedido en tablet */
   opacity: 0.8;
   z-index: 40;
   transition: opacity 0.25s ease;
@@ -44,20 +45,20 @@
 }
 
 /* Marca: solo el icono, sin el texto (la referencia no lleva logotipo largo). */
-:global(html[data-immersive="1"]) .bar > div > strong {
+:global(html[data-immersive="1"]) .bar>div>strong {
   display: none;
 }
 
 /* Navegación apilada en vertical: flex column del contenedor y de cada ítem. */
-:global(html[data-immersive="1"]) .bar > nav {
+:global(html[data-immersive="1"]) .bar>nav {
   flex-direction: column;
   align-items: center;
   gap: 14px;
   margin-left: 0;
 }
 
-:global(html[data-immersive="1"]) .bar > nav > a,
-:global(html[data-immersive="1"]) .bar > nav > span {
+:global(html[data-immersive="1"]) .bar>nav>a,
+:global(html[data-immersive="1"]) .bar>nav>span {
   flex-direction: column;
   gap: 4px;
   height: auto;
@@ -65,36 +66,36 @@
 }
 
 /* Iconos un poco más grandes en la burbuja (petición del usuario). */
-:global(html[data-immersive="1"]) .bar > nav > a > span,
-:global(html[data-immersive="1"]) .bar > nav > span > span {
+:global(html[data-immersive="1"]) .bar>nav>a>span,
+:global(html[data-immersive="1"]) .bar>nav>span>span {
   width: 26px;
   height: 26px;
   margin-left: 0;
 }
 
-:global(html[data-immersive="1"]) .bar > nav p {
+:global(html[data-immersive="1"]) .bar>nav p {
   margin: 0;
   font-size: 10px;
   text-align: center;
 }
 
 /* Activo: dorado y sin el subrayado horizontal (en vertical no pinta nada). */
-:global(html[data-immersive="1"]) .bar > nav > a[aria-current="page"] {
+:global(html[data-immersive="1"]) .bar>nav>a[aria-current="page"] {
   color: var(--gold);
   border-bottom: none;
 }
 
-:global(html[data-immersive="1"]) .bar > nav > a[aria-current="page"] p {
+:global(html[data-immersive="1"]) .bar>nav>a[aria-current="page"] p {
   color: var(--gold);
 }
 
 /* Estado MIDI: solo el punto de color (la clase «status»); el mensaje viaja
    como tooltip (title en el propio <p>, puesto en MidiStatus). */
-:global(html[data-immersive="1"]) .bar > p[role="status"] {
+:global(html[data-immersive="1"]) .bar>p[role="status"] {
   gap: 0;
 }
 
-:global(html[data-immersive="1"]) .bar > p[role="status"] > span:last-child {
+:global(html[data-immersive="1"]) .bar>p[role="status"]>span:last-child {
   display: none;
 }
 
@@ -107,7 +108,7 @@
   font-size: 22px;
 }
 
-:global(html[data-immersive="1"]) .bar button > span:last-child {
+:global(html[data-immersive="1"]) .bar button>span:last-child {
   display: none;
 }
 
@@ -120,4 +121,125 @@
   overflow-wrap: anywhere;
   line-height: 1.2;
   text-align: center;
+}
+
+/* ---------------------------------------------------------------------------
+   Cabecera responsive (2026-12-11). El header es el mismo en todas las
+   páginas; sin estos tramos, marca + nav + MIDI + sesión suman ~1175 px y
+   desbordan desde 390 hasta ~1100 px en /documentacion, /library, /ajustes
+   y las legales. En la portada, el modo inmersivo vertical de ScoreStrip
+   sigue mandando porque sus selectores llevan `html[data-immersive="1"]`
+   y tienen más especificidad.
+   --------------------------------------------------------------------------- */
+
+/* 1) Espaciado compacto: se recorta el aire antes que el contenido. */
+@media (max-width: 1200px) {
+  .bar {
+    gap: 12px;
+    padding: 10px 12px;
+  }
+
+  .bar>div>strong>span {
+    font-size: 17px;
+  }
+
+  .bar>nav {
+    margin-left: 16px;
+    gap: 14px;
+  }
+}
+
+/* 2) Navegación solo con iconos. La etiqueta sigue en el DOM (oculta a la
+   vista, no a lectores de pantalla), así que el nombre accesible del enlace
+   no cambia. «Contacto» se retira del nav: el pie conserva su botón y abre
+   el mismo formulario. */
+@media (max-width: 1080px) {
+  .bar>nav {
+    gap: 10px;
+  }
+
+  .bar>nav>a>p,
+  .bar>nav>span>p {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Sin etiqueta, el icono puede crecer y el ítem se queda en el icono: fuera
+     padding y márgenes (los del icono ahora viven en MainNav.module.css). */
+  .bar>nav>a>span,
+  .bar>nav>span>span {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+  }
+
+  .bar>nav>a,
+  .bar>nav>span {
+    height: 40px;
+    padding: 0;
+  }
+
+  /* El ítem de contacto es el último span del nav (Progreso también es span). */
+  .bar>nav>span:last-child {
+    display: none;
+  }
+}
+
+/* 3) Móvil: la marca queda en el icono, el estado MIDI en el punto y la
+   sesión en su icono. Todo el texto sigue disponible como nombre accesible
+   o tooltip, y el header cabe desde 320 px. */
+@media (max-width: 700px) {
+  .bar {
+    gap: 10px;
+  }
+
+  .bar>div>strong {
+    display: none;
+  }
+
+  /* La marca sola ya deja sitio; el nav no necesita el empuje de escritorio. */
+  .bar>nav {
+    margin-left: 0;
+  }
+
+  .bar>p[role="status"] {
+    margin: 0;
+    gap: 0;
+  }
+
+  .bar>p[role="status"]>span:last-child {
+    display: none;
+  }
+
+  .bar button .material-symbols-outlined {
+    display: block;
+    font-size: 22px;
+  }
+
+  .bar button>span:last-child {
+    display: none;
+  }
+
+  .bar button {
+    padding: 6px 8px;
+  }
+}
+
+/* 4) Pantallas muy estrechas (~320 px): último ajuste de aire. */
+@media (max-width: 380px) {
+  .bar {
+    gap: 8px;
+    padding: 10px 8px;
+  }
+
+  .bar>nav {
+    gap: 8px;
+  }
 }

@@ -149,8 +149,13 @@ export function AuthUserMenu({ fallbackInitial = "A" }: AuthUserMenuProps) {
     content = (
       <span className={styles.signed}>
         <UserAvatar initial={initial} color={user?.color} src={user?.picture} />
-        <button type="button" className={styles.signOut} onClick={handleSignOut}>
-          Salir
+        <button type="button" className={styles.signOut} onClick={handleSignOut} title="Salir">
+          {/* Icono solo visible en móvil (AppHeader.module.css); en escritorio
+              el botón sigue siendo solo texto, como siempre. */}
+          <span className="material-symbols-outlined" aria-hidden="true">
+            logout
+          </span>
+          <span>Salir</span>
         </button>
       </span>
     );

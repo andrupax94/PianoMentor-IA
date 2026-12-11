@@ -19,8 +19,15 @@
   background: transparent;
   color: inherit;
   padding: 6px 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   font: inherit;
   cursor: pointer;
+}
+
+.signInLabel {
+  margin-left: 5px;
 }
 
 /* El icono solo existe en el modo inmersivo (AppHeader.module.css lo
@@ -41,6 +48,15 @@
   font: inherit;
   opacity: 0.65;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* El icono solo existe en móvil (AppHeader.module.css lo activa); en la
+   cabecera normal el botón es solo texto. */
+.signOut .material-symbols-outlined {
+  display: none;
 }
 
 .signOut:hover {

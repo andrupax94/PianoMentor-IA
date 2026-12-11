@@ -1,7 +1,7 @@
 // description: Navegación principal: Learn y Library son enlaces reales (next/link) a / y /library; Progress y Settings siguen deshabilitadas.
 // context: B-006.4/B-027.3; resalta la sección activa que llega por props. En código 'Progress' (el diseño pone 'Progess').
 
-// Settings siguen sin ruta y no navegan.
+// U-009.2: "Opciones" ya navega a /ajustes; redirect de "Progreso" sigue pendiente.
 
 "use client";
 
@@ -16,7 +16,7 @@ const ITEMS = [
   { id: "library", label: "Biblioteca", icon: "Library", href: "/library" },
   { id: "docs", label: "Docs", icon: "Info", href: "/documentacion" },
   { id: "progress", label: "Progreso", icon: "Lock", href: null },
-  { id: "settings", label: "Opciones", icon: "Lock", href: null },
+  { id: "settings", label: "Opciones", icon: "Settings", href: "/ajustes" },
 ] as const;
 
 export function MainNav({ active = "learn" }: MainNavProps) {
@@ -27,7 +27,7 @@ export function MainNav({ active = "learn" }: MainNavProps) {
         const pending = href === null;
         const content = (
           <>
-            <p style={{ color: pending ? `gray` : `white` }}>{label}</p>
+
             {/* B-006.4 + ajuste del usuario: los iconos van con mask-image para
                 teñirlos todos al mismo tono (#ddd, el blanco grisáceo de los
                 demás) — info.svg traía relleno dorado propio y desentonaba. */}
@@ -41,10 +41,13 @@ export function MainNav({ active = "learn" }: MainNavProps) {
                 WebkitMaskPosition: "center",
                 maskSize: "contain",
                 WebkitMaskSize: "contain",
-                backgroundColor: pending ? `gray` : `#ddd`,
+                backgroundColor: pending ? `gray` : `#ddd`
+
               }}
             ></span>
+            <p style={{ color: pending ? `gray` : `white` }}>{label}</p>
           </>
+
         );
 
         if (href === null) {
