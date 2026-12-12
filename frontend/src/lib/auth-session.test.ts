@@ -3,7 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { fetchSignedIn, resetSignedIn } from "./auth-session";
+import { fetchAuthSession, fetchSignedIn, resetSignedIn } from "./auth-session";
 
 /** Respuesta mínima con la forma que consume auth-session. */
 function jsonResponse(body: unknown): Response {
@@ -75,5 +75,46 @@ describe("fetchSignedIn", () => {
     resetSignedIn();
     await fetchSignedIn();
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("fetchAuthSession normaliza identidad y color con el mismo criterio", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        jsonResponse({
+          user: {
+            id: "u1",
+            name: "Andrés",
+            email: "andres@ejemplo.com",
+            image: "https://ejemplo/foto.png",
+            color: "#42be2c",
+          },
+          accessToken: "token",
+        }),
+      ),
+    );
+
+    await expect(fetchAuthSession()).resolves.toEqual({
+      user: {
+        id: "u1",
+        name: "Andrés",
+        email: "andres@ejemplo.com",
+        picture: "https://ejemplo/foto.png",
+        color: "#42be2c",
+      },
+      accessToken: "token",
+    });
+  });
+
+  it("fetchAuthSession comparte la petición y fetchSignedIn usa la misma caché", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({ user: { id: "u1" }, accessToken: "token" }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await Promise.all([fetchAuthSession(), fetchSignedIn()]);
+    await fetchAuthSession();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

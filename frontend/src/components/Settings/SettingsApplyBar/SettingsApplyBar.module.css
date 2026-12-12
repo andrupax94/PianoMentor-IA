@@ -1,0 +1,49 @@
+/* description: Barra fija de cambios sin guardar, abajo a la derecha y desplazada a la izquierda de la burbuja del chat (FAB de 56px con margen de 8px), por debajo del dock (z-index 40). */
+/* context: U-009.4; el desplazamiento de 88px deja 24px de aire con la burbuja cerrada. Si el panel del chat se abre, queda por encima (z-index 40) y la tapa mientras está abierto; no se toca el comportamiento del dock. */
+
+.bar {
+  position: fixed;
+  right: 88px;
+  bottom: 16px;
+  z-index: 30;
+  display: flex;
+  justify-content: flex-end;
+  max-width: calc(100vw - 108px);
+  pointer-events: none;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: 1px solid var(--gold-soft);
+  border-radius: 999px;
+  background: var(--gold);
+  color: #0b1728;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.button:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.button:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 3px;
+}
+
+.icon {
+  font-size: 18px;
+  line-height: 1;
+}

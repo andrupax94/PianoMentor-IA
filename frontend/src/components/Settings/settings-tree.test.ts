@@ -10,6 +10,7 @@ import { SettingsCard } from "./SettingsCard/SettingsCard";
 import { SettingsRow } from "./SettingsRow/SettingsRow";
 import { SettingsPlaceholder } from "./SettingsPlaceholder/SettingsPlaceholder";
 import { SettingsTable } from "./SettingsTable/SettingsTable";
+import { SettingsApplyBar } from "./SettingsApplyBar/SettingsApplyBar";
 import {
   SettingsButton,
   SettingsChips,
@@ -32,6 +33,7 @@ const TREE = {
   SettingsRow,
   SettingsPlaceholder,
   SettingsTable,
+  SettingsApplyBar,
   SettingsInput,
   SettingsSelect,
   SettingsSwitch,
