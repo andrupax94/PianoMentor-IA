@@ -36,9 +36,15 @@ export interface SessionStatusLiveProps {
   userEmail?: string | null;
   /** Fuerza el modo depuración (sobrescribe ?debugmode de la URL). Útil en tests. */
   debugMode?: boolean;
+  /** Margen del globo frente a los bordes; en tablet separa el debug del chat. */
+  bubbleMargin?: number;
 }
 
-export function SessionStatusLive({ userEmail: userEmailProp, debugMode: debugModeProp }: SessionStatusLiveProps = {}) {
+export function SessionStatusLive({
+  userEmail: userEmailProp,
+  debugMode: debugModeProp,
+  bubbleMargin = 8,
+}: SessionStatusLiveProps = {}) {
   const session = useSyncExternalStore(subscribeSession, getSessionSnapshot, getSessionSnapshot);
   const transport = useTransport();
   const [open, setOpen] = useState(false);
@@ -119,7 +125,7 @@ export function SessionStatusLive({ userEmail: userEmailProp, debugMode: debugMo
     open,
     storageKey: "pm-bubble-corner-debug",
     userId: effectiveUserEmail ?? null,
-    margin: 8,
+    margin: bubbleMargin,
   });
 
   const visible = isDebugBubbleVisible({

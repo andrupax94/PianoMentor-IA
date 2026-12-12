@@ -1,16 +1,26 @@
-// description: Columna del mentor de la portada: panel lateral en escritorio y chat en burbuja (AgentDock) en vista tablet (≤1200 px).
-// context: Petición del usuario: en tablet no hay sitio para las dos columnas
+// description: Columna del mentor de la portada: panel lateral en escritorio y chat + burbuja independiente de estado/depuración en vista tablet (≤1200 px).
+// context: En tablet no hay sitio para las dos columnas; se conserva el acceso a depuración como burbuja flotante junto al chat.
 
 "use client";
 
 import { AgentDock } from "../AgentDock/AgentDock";
 import { MentorPanel } from "../MentorPanel/MentorPanel";
+import { SessionStatusLive } from "../SessionStatusLive";
 import { useIsTablet } from "../../lib/use-is-tablet";
 
 export function MentorColumn() {
   const isTablet = useIsTablet();
 
-  // En tablet la columna se convierte en la burbuja flotante del mismo chat.
-  if (isTablet) return <AgentDock forceShow />;
+  // En tablet, el chat y el estado/depuración siguen accesibles como burbujas
+  // independientes. El margen extra desplaza la de depuración arriba y a la
+  // izquierda de la del chat, cuyo anclaje por defecto es abajo a la derecha.
+  if (isTablet) {
+    return (
+      <>
+        <AgentDock forceShow />
+        <SessionStatusLive bubbleMargin={72} />
+      </>
+    );
+  }
   return <MentorPanel />;
 }
