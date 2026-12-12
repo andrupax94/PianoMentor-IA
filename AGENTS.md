@@ -96,6 +96,42 @@ Reglas del reparto:
   árbol (incidente del 2026-12-07: 34 ficheros truncados, y el churn de cabeceras de
   2026-12-11 que motivó este worktree).
 
+## Puertos de desarrollo: un par fijo por vertical (2026-12-12)
+
+Cada worktree tiene su `.env` de raíz y su `frontend/.env.local` (git-ignorados, con
+secretos reales copiados del árbol principal) apuntando a SU par de puertos. Así dos
+chats pueden tener la app levantada a la vez sin pisarse:
+
+| Vertical | Frontend (`next dev -p`) | Backend (`uvicorn --port`) |
+|---|---|---|
+| Árbol principal (integración) | 3000 | 8000 |
+| partitura | 3001 | 8101 |
+| chatbot | 3002 | 8102 |
+| catalogo | 3003 | 8103 |
+
+Arranque en un worktree (mismo patrón que `docs/DEMO_AGENT.md`, desde la raíz del
+worktree):
+
+```powershell
+# backend (lee el .env de la RAIZ DEL WORKTREE: CORS apunta al 300X de arriba)
+$env:PYTHONPATH = "$PWD\backend\src"
+E:\Python312\python.exe -m uvicorn piano_mentor.main:app --port 810X
+
+# frontend (lee frontend/.env.local: API/WS apuntan al 81XX de arriba)
+Set-Location frontend; npm run dev -- -p 300X
+```
+
+Notas:
+
+- Cada worktree tiene SU propia copia de los datos (`data/*.db` local y la BD del
+  backend): las sesiones y piezas que crees en el 810X solo existen ahí. Es
+  aislamiento a propósito — el servidor "bueno" para probar integrado es el árbol
+  principal (3000/8000) o producción.
+- `node_modules` y los caches (`.next`) son por worktree: la primera vez toca
+  `npm ci` en `frontend/` del worktree.
+- Los tests (vitest/pytest) NO necesitan servidores: es la verificación por
+  defecto de los chats; los puertos son solo para verificación visual/navegador.
+
 ## Herramientas de diseño UI disponibles
 
 - **Stitch MCP** (`tools.stitch.*`): genera pantallas y diseños UI a partir de texto/imagen y exporta HTML. Usarlo para crear nuevas pantallas o rediseñar flujos visuales; siempre dentro de un proyecto Stitch existente (o crear uno). El HTML generado es **referencia**: adaptarlo a los componentes React, tokens y reglas del proyecto, nunca copiarlo tal cual.
