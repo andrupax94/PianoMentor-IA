@@ -74,7 +74,9 @@ Protocolo al empezar una sesión de TRABAJO (editar ficheros):
 1. `tools.opencode.worktree_list` y busca el directorio que acabe en tu vertical
    (`…\partitura`, `…\chatbot`, `…\catalogo`). Si existe, NO lo recrees: es tuyo y sus
    commits persisten ahí. Si no existe todavía (vertical nueva), créalo con
-   `worktree_create({ name: "<tu-vertical>" })`.
+   `worktree_create({ name: "<tu-vertical>" })`. Al crearlo, deja sus `.env` con el
+   par de puertos asignado y **siembra la cuenta admin en su BD** (ver «Cuenta admin
+   en la BD de un worktree nuevo»), o `AUTOLOGIN` devolverá 401 con la BD vacía.
 2. Entra en él y ponte en tu rama:
    `git -C "<tu worktree>" switch work/<tu-vertical>` (si la rama no existiera aún:
    `git switch -c work/<tu-vertical>`).
@@ -154,6 +156,31 @@ Notas:
   `npm ci` en `frontend/` del worktree.
 - Los tests (vitest/pytest) NO necesitan servidores: es la verificación por
   defecto de los chats; los puertos son solo para verificación visual/navegador.
+
+### Cuenta admin en la BD de un worktree nuevo (2026-12-12)
+
+`AUTOLOGIN` no crea cuentas: inicia sesión con la fila que ya exista para
+`ADMIN_EMAIL`. Un worktree recién creado tiene su `data/piano_mentor.db` vacía,
+así que el autologin falla con 401 (`CredentialsSignin`) hasta sembrarla. Hazlo
+una vez por worktree, desde su raíz y con sus `.env` ya copiados (el `connect()`
+aplica las migraciones y deja el esquema al día):
+
+```powershell
+# Crea ADMIN_EMAIL como cuenta verificada (idempotente; no fija contraseña).
+$env:PYTHONPATH = "$PWD\backend\src"
+E:\Python312\python.exe -c "from piano_mentor.config import settings; from piano_mentor.database import connect, find_user_by_email, new_user_google; c=connect(); e=settings.admin_email.strip().lower(); r=find_user_by_email(c,e) or new_user_google(c, f'manual:{e}', e, 'Administrador (dev)', None); print('admin listo:', r['email'], 'verificado=', r['email_verified'])"
+```
+
+- Para probar con usuario: `AUTOLOGIN=true` en `.env` y
+  `NEXT_PUBLIC_AUTOLOGIN=true` en `frontend/.env.local`.
+- No copies `data/piano_mentor.db` del árbol principal en caliente: el backend
+  trabaja en WAL y un `.db` copiado a mano puede quedar inconsistente. Si
+  necesitas sus datos, para el backend de origen o usa la API de backup de
+  SQLite; para verificar la UI basta la cuenta admin (el catálogo se siembra
+  solo en el primer `GET /pieces`).
+- La cuenta vive solo en la BD del worktree y desaparece al borrarlo.
+- Para volver al modo anónimo: `AUTOLOGIN=false` y `NEXT_PUBLIC_AUTOLOGIN=false`
+  en los `.env` del worktree, y reiniciar los servidores.
 
 ## Herramientas de diseño UI disponibles
 
