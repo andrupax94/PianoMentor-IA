@@ -364,9 +364,17 @@ export function ScoreStrip({ player }: ScoreStripProps) {
       boxesRef.current = boxes;
       totalWidthRef.current = canvasRect.width;
       // Datos crudos del diagnóstico: x pintada (borde izquierdo de la nota,
-      // donde debe estar la aguja en su onset) y compás pintado por id.
+      // donde debe estar la aguja en su onset), compás y pentagrama pintados
+      // por id (el pentagrama distingue las manos para el pack de sincronía).
       const noteX = new Map<string, number>();
       const noteMeasure = new Map<string, number>();
+      const noteStaff = new Map<string, number>();
+      const staffIndexByElement = new Map<Element, number>();
+      for (const element of measuresList) {
+        Array.from(element.querySelectorAll(":scope > g.staff")).forEach((staff, index) => {
+          staffIndexByElement.set(staff, index);
+        });
+      }
       for (const note of Array.from(canvas.querySelectorAll("g.note[id]"))) {
         const rect = note.getBoundingClientRect();
         if (rect.width <= 0 && rect.height <= 0) continue;
@@ -374,8 +382,11 @@ export function ScoreStrip({ player }: ScoreStripProps) {
         const measureElement = note.closest("g.measure");
         const index = measureElement === null ? undefined : measureIndexByElement.get(measureElement);
         if (index !== undefined) noteMeasure.set(note.id, index);
+        const staffElement = note.closest("g.staff");
+        const staffIndex = staffElement === null ? undefined : staffIndexByElement.get(staffElement);
+        if (staffIndex !== undefined) noteStaff.set(note.id, staffIndex);
       }
-      publishScoreDiag(noteX, noteMeasure, boxes);
+      publishScoreDiag(noteX, noteMeasure, noteStaff, boxes);
       // B-037.5: el mapa onset→x se reconstruye con cada medida (noteX/noteMeasure/
       // boxes cambian con el viewport; el timemap es estable por pieza renderizada).
       onsetMapRef.current = buildOnsetMap({

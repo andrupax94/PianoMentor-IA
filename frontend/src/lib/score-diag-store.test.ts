@@ -15,6 +15,7 @@ import {
 
 const notaX = new Map([["n1", 466]]);
 const notaM = new Map([["n1", 0]]);
+const pentas = new Map([["n1", 0]]);
 const cajas = [{ left: 466, width: 100 }];
 
 beforeEach(() => resetScoreDiag());
@@ -24,7 +25,7 @@ describe("score-diag-store", () => {
   it("publica y notifica una tanda nueva", () => {
     const listener = vi.fn();
     const unsubscribe = subscribeScoreDiag(listener);
-    publishScoreDiag(notaX, notaM, cajas);
+    publishScoreDiag(notaX, notaM, pentas, cajas);
     expect(listener).toHaveBeenCalledTimes(1);
     expect(getScoreDiagSnapshot()?.stamp).toBe(1);
     expect(getScoreDiagSnapshot()?.noteX.get("n1")).toBe(466);
@@ -34,14 +35,14 @@ describe("score-diag-store", () => {
   it("no notifica si la medición es idéntica a la anterior", () => {
     const listener = vi.fn();
     const unsubscribe = subscribeScoreDiag(listener);
-    publishScoreDiag(notaX, notaM, cajas);
-    publishScoreDiag(notaX, notaM, cajas);
+    publishScoreDiag(notaX, notaM, pentas, cajas);
+    publishScoreDiag(notaX, notaM, pentas, cajas);
     expect(listener).toHaveBeenCalledTimes(1);
     unsubscribe();
   });
 
   it("limpiar borra el snapshot y avisa", () => {
-    publishScoreDiag(notaX, notaM, cajas);
+    publishScoreDiag(notaX, notaM, pentas, cajas);
     const listener = vi.fn();
     const unsubscribe = subscribeScoreDiag(listener);
     clearScoreDiag();
@@ -59,8 +60,9 @@ describe("score-diag-store", () => {
   });
 
   it("el stamp crece entre tandas distintas", () => {
-    publishScoreDiag(notaX, notaM, cajas);
-    publishScoreDiag(new Map([["n2", 500]]), notaM, cajas);
+    publishScoreDiag(notaX, notaM, pentas, cajas);
+    publishScoreDiag(new Map([["n2", 500]]), notaM, pentas, cajas);
     expect(getScoreDiagSnapshot()?.stamp).toBe(2);
   });
 });
+

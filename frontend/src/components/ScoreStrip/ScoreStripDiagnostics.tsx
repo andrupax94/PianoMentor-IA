@@ -1,10 +1,11 @@
-// description: Panel DEV-ONLY del diagnostico de sincronia: conteos (rejilla/pintados/notas/onsets), tabla de deriva de reloj por compas coloreada (verde<30ms, ambra<120, rojo), peores notas por error de x y lectura en vivo del delta de reloj a 4 Hz. Vive en DOS sitios (2026-12-11): overlay fijo de la franja (floating, toggle D) y pestaña «Sincronía» del menú Depurar (inline) — se alimenta del almacén score-diag-store y del transporte por useTransport, sin props de datos. El botón «Limpiar y volver a medir» vacía el snapshot y pide re-medición.
+// description: Panel DEV-ONLY del diagnostico de sincronia: conteos (rejilla/pintados/notas/onsets), tabla de deriva de reloj por compas coloreada (verde<30ms, ambra<120, rojo), peores notas por error de x y lectura en vivo del delta de reloj a 4 Hz. Vive en DOS sitios (2026-12-11): overlay fijo de la franja (floating, toggle D) y pestaña «Sincronía» del menú Depurar (inline) — se alimenta del almacén score-diag-store y del transporte por useTransport, sin props de datos. El botón «Limpiar y volver a medir» vacía el snapshot y pide re-medición. B-037.5: «Pack .zip» baja el paquete de sincronía (momento capturado + cruce escrito↔MIDI por mano + mapa de anclas + timemap + notas + MusicXML) para depurarlo con agentes externos.
 // context: El toggle que lo abre solo existe en development (plan A: instrumento de medicion, no correccion). El informe es puro (score-diagnostics); los datos crudos los mide ScoreStrip. Sin grabado no se monta.
 
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
+import { getPieceNotes } from "../../lib/api-client";
 import { useTransport } from "../../lib/transport-context";
 import {
   analyzeScoreSync,
@@ -17,6 +18,9 @@ import {
   requestScoreDiagRemeasure,
   subscribeScoreDiag,
 } from "../../lib/score-diag-store";
+import { getPianoPiece } from "../../lib/piece-store";
+import { getScoreXml } from "../../lib/score-xml";
+import { downloadSyncPack, type SyncCaptureInput } from "../../lib/sync-pack";
 import { getTimemap } from "../../lib/verovio-loader";
 import styles from "./ScoreStripDiagnostics.module.css";
 import type { ScoreStripDiagnosticsProps } from "./ScoreStripDiagnostics.types";
@@ -64,6 +68,42 @@ export function ScoreStripDiagnostics({ variant = "floating", onClose }: ScoreSt
     return () => window.clearInterval(handle);
   }, [input, transport]);
 
+  // B-037.5: el pack de sincronía congela el instante ACTUAL — posición, oro,
+  // cascada, cruce por mano, mapa y las fuentes crudas — y lo baja como .zip.
+  const [pack, setPack] = useState<"idle" | "busy" | "ok" | "error">("idle");
+  const downloadPack = () => {
+    const snap = data;
+    if (input === null || snap === null) return;
+    setPack("busy");
+    const piece = getPianoPiece();
+    const pieceId = piece?.kind === "catalog" ? piece.id : null;
+    void Promise.all(
+      pieceId !== null
+        ? [getScoreXml(pieceId), getPieceNotes(pieceId, undefined, { withHands: true })]
+        : ([null, null] as const),
+    )
+      .then(([xml, notes]) =>
+        downloadSyncPack({
+          contexto: { pieceId, pieceTitle: piece?.kind === "catalog" ? piece.title : piece?.filename ?? null },
+          scoreXml: xml?.musicxml ?? null,
+          notas: notes ?? null,
+          timemap: getTimemap(),
+          noteX: snap.noteX,
+          noteMeasure: snap.noteMeasure,
+          noteStaff: snap.noteStaff,
+          boxes: snap.boxes,
+          starts_s: transport.measures?.starts_s ?? [],
+          end_s: transport.measures?.end_s,
+          estado: transport.status,
+          position_s: transport.getPosition(),
+          displayPosition_s: transport.getDisplayPosition(),
+          tempoFactor: transport.tempoFactor ?? 1,
+        }),
+      )
+      .then(() => setPack("ok"))
+      .catch(() => setPack("error"));
+  };
+
   if (report === null) {
     return (
       <aside
@@ -88,6 +128,15 @@ export function ScoreStripDiagnostics({ variant = "floating", onClose }: ScoreSt
       <div className={styles.header}>
         <span className={styles.title}>Diagnóstico partitura ↔ sonido</span>
         <span className={styles.headerActions}>
+          <button
+            type="button"
+            className={styles.remeasure}
+            onClick={downloadPack}
+            disabled={pack === "busy"}
+            title="Baja un .zip con el instante capturado (aguja, oro, cascada), el cruce escrito↔MIDI por mano compás a compás, el mapa de anclas y las fuentes crudas — para depurar la sincronía con ChatGPT u otro agente"
+          >
+            {pack === "busy" ? "Empacando…" : "Pack .zip"}
+          </button>
           <button
             type="button"
             className={styles.remeasure}
@@ -166,6 +215,8 @@ export function ScoreStripDiagnostics({ variant = "floating", onClose }: ScoreSt
           <span className={live.deltaMs === null ? styles.muted : clase(live.deltaMs)}>
             {live.deltaMs === null ? "—" : `${n(live.deltaMs)} ms`}
           </span>
+          {pack === "ok" && <div className={styles.muted}>pack bajado ✓</div>}
+          {pack === "error" && <div className={styles.bad}>el pack no salió — mira la consola</div>}
         </div>
       </div>
     </aside>

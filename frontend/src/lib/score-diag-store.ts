@@ -10,6 +10,12 @@ export interface ScoreDiagSnapshot {
   noteX: ReadonlyMap<string, number>;
   /** id de nota → índice del compás pintado que la contiene. */
   noteMeasure: ReadonlyMap<string, number>;
+  /**
+   * id de nota → índice de pentagrama DENTRO de su compás (0 = superior, la
+   * mano derecha; 1 = inferior, la izquierda). Lo consume el pack de
+   * sincronía para cruzar escritos contra el MIDI por mano (B-037.5).
+   */
+  noteStaff: ReadonlyMap<string, number>;
   /** Cajas de compás pintadas (coordenadas del canvas). */
   boxes: readonly MeasureBox[];
 }
@@ -38,15 +44,17 @@ export function subscribeScoreDiag(listener: Listener): () => void {
 export function publishScoreDiag(
   noteX: ReadonlyMap<string, number>,
   noteMeasure: ReadonlyMap<string, number>,
+  noteStaff: ReadonlyMap<string, number>,
   boxes: readonly MeasureBox[],
 ): void {
   const stamp = (snapshot?.stamp ?? 0) + 1;
-  const next: ScoreDiagSnapshot = { stamp, noteX, noteMeasure, boxes };
+  const next: ScoreDiagSnapshot = { stamp, noteX, noteMeasure, noteStaff, boxes };
   if (
     snapshot !== null &&
     snapshot.stamp === stamp - 1 &&
     sameKeys(snapshot.noteX, noteX) &&
     sameKeys(snapshot.noteMeasure, noteMeasure) &&
+    sameKeys(snapshot.noteStaff, noteStaff) &&
     snapshot.boxes.length === boxes.length &&
     snapshot.boxes.every((box, i) => box.left === boxes[i].left && box.width === boxes[i].width)
   ) {
