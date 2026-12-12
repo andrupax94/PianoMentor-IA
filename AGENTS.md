@@ -64,6 +64,7 @@ Cada chat edita en **su worktree y su rama** (creados el 2026-12-11 y persistent
 | Partitura / cascada / teclado | `work/partitura` | `…\worktree\<hash>\partitura` |
 | Chatbot / mentor | `work/chatbot` | `…\worktree\<hash>\chatbot` |
 | Catálogo / portadas | `work/catalogo` | `…\worktree\<hash>\catalogo` |
+| Settings / ajustes | `work/settings` | `…\worktree\<hash>\settings` |
 
 El `<hash>` intermedio cambia por sesión (es el prefijo del id de sesión de quien lo creó):
 **identifica tu worktree por el final del directorio (`…\<tu-vertical>`), nunca por el hash.**
@@ -108,6 +109,7 @@ chats pueden tener la app levantada a la vez sin pisarse:
 | partitura | 3001 | 8101 |
 | chatbot | 3002 | 8102 |
 | catalogo | 3003 | 8103 |
+| settings | 3004 | 8104 |
 
 Arranque en un worktree (mismo patrón que `docs/DEMO_AGENT.md`, desde la raíz del
 worktree):
