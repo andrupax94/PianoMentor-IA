@@ -1,5 +1,5 @@
 // description: Columna principal: consume el transporte único de la portada (useTransport) y decide qué suena, por este orden: la pieza publicada en el almacén (subida a mano, o pieza del catálogo elegida en la Library, que pide sus notas al backend), o la demo p01 (el Minuet in G major, BWV Anh. 114, del catálogo). Además gestiona las intervenciones del agente: la demostración (B-012.5) recorta con demoSubScore la ventana de compases de la pieza de la sesión y la carga al tempo pedido; el acompañamiento (B-012.7) suena solo la mano que mandó el backend desde el inicio de la sección, con la pieza entera aún en la cascada, y al acabar la sección vuelve la pieza normal. Reparte player a PlayerBar y PianoStage, se suscribe al canal de comandos del agente para pausar, reanudar y parar, y decide la portada de la barra con coverForPiece (exportada y con test).
-// context: B-007.3/B-027.3/B-012.5/B-012.7/B-032.2; client component para no arrastrar AppHeader ni MentorPanel al bundle de cliente (page.tsx sigue siendo servidor). Si la pieza llega con autoPlay, arranca sola al cargarla. El transporte ya no nace aquí sino en TransportProvider (layout), así que la sesión y el piano comparten reloj; este componente sigue siendo el único punto que decide qué se carga y quién puede tocar el reloj, y el agente le manda órdenes por agent-commands y sus intervenciones llegan por agent-playback, sin que el WS toque el motor. En una ruta de sesión no carga la demo mientras la pieza de la sesión viaja al almacén (B-032.2). Mientras una intervención está activa la carga normal no la pisa (agentActiveRef) y al terminar se fuerza con reloadKey; desde B-032.6 los gates se desactivan mientras interviene la IA y, al volver el control, la práctica reanuda al inicio del compás demostrado (resumeReturn, con el tempo vigente) para que el gate se rearme. B-033.2: el switch «Modo espera» del PlayerBar multiplica esta decisión al configurar los gates (apagado, el transporte no se congela ni al volver el control tras la demo). El título y la portada de la barra también nacen aquí (la demo, el nombre del archivo subido o la ficha elegida), así que siempre nombran la pieza que suena (DEMO_PIECE_ID y DEMO_SONG_TITLE van juntos: p01 desde 2026-11-02). B-038: sin setPreroll propio (el estándar del motor manda en todos los modos) y los temporizadores de la demo de compás y del acompañamiento suman START_LEAD_S (la sección suena 2 s más tarde de lo que miden). B-037.5: con ?piece=<id> en la URL restaura la pieza tras una recarga (getPieceDetail → publishPianoPiece sin autoplay); un id inexistente limpia el parámetro y cae a la demo.
+// context: B-007.3/B-027.3/B-012.5/B-012.7/B-032.2; client component para no arrastrar AppHeader ni MentorPanel al bundle de cliente (page.tsx sigue siendo servidor). Si la pieza llega con autoPlay, arranca sola al cargarla. El transporte ya no nace aquí sino en TransportProvider (layout), así que la sesión y el piano comparten reloj; este componente sigue siendo el único punto que decide qué se carga y quién puede tocar el reloj, y el agente le manda órdenes por agent-commands y sus intervenciones llegan por agent-playback, sin que el WS toque el motor. En una ruta de sesión no carga la demo mientras la pieza de la sesión viaja al almacén (B-032.2). Mientras una intervención está activa la carga normal no la pisa (agentActiveRef) y al terminar se fuerza con reloadKey; desde B-032.6 los gates se desactivan mientras interviene la IA y, al volver el control, la práctica reanuda al inicio del compás demostrado (resumeReturn, con el tempo vigente) para que el gate se rearme. B-033.2: el switch «Modo espera» del PlayerBar multiplica esta decisión al configurar los gates (apagado, el transporte no se congela ni al volver el control tras la demo). El título y la portada de la barra también nacen aquí (la demo, el nombre del archivo subido o la ficha elegida), así que siempre nombran la pieza que suena (DEMO_PIECE_ID y DEMO_SONG_TITLE van juntos: p01 desde 2026-11-02). B-038: sin setPreroll propio (el estándar del motor manda en todos los modos) y los temporizadores de la demo de compás y del acompañamiento suman START_LEAD_S (la sección suena 2 s más tarde de lo que miden). B-037.5: la URL manda al entrar a la portada — con ?piece=<id> restaura la pieza (getPieceDetail → publishPianoPiece) y con &play=1 la arranca sonando (el «Reproducir» de la Library navega por la ruta); pieza distinta se carga, la misma sin play no se toca y un id inexistente limpia el parámetro y cae a la demo.
 
 "use client";
 
@@ -14,7 +14,7 @@ import {
   DEMO_PIECE_ID,
   clearPieceUrl,
   getPianoPiece,
-  pieceIdFromUrl,
+  pieceRequestFromUrl,
   publishPianoPiece,
   subscribePianoPiece,
 } from "../../lib/piece-store";
@@ -114,7 +114,7 @@ export function PlaybackArea({ octaves = ["C1", "C2", "C3"] }: PlaybackAreaProps
    * (evita el parpadeo p01); al publicarse la pieza el efecto de carga la trae.
    */
   const urlPieceRef = useRef<string | null | undefined>(undefined);
-  if (urlPieceRef.current === undefined) urlPieceRef.current = pieceIdFromUrl();
+  if (urlPieceRef.current === undefined) urlPieceRef.current = pieceRequestFromUrl()?.id ?? null;
   /** Mano que toca la IA en el acompañamiento; tiñe la cascada (B-012.7). */
   const [agentHand, setAgentHand] = useState<AgentHand | null>(null);
   /** Contador para recargar la pieza normal cuando la intervención termina. */
@@ -297,9 +297,11 @@ export function PlaybackArea({ octaves = ["C1", "C2", "C3"] }: PlaybackAreaProps
     // a la reconciliación de PracticeBridge; cargar la demo hacía parpadear p01.
     if (inSession && piece === null) return;
 
-    // B-037.5: con ?piece=<id> en la URL se espera la restauración (efecto de
-    // abajo); cargar la demo aquí sería el mismo parpadeo que la espera evita.
-    if (piece === null && (urlPieceRef.current ?? null) !== null) return;
+    // B-037.5: con una restauración de URL pendiente (el ref la anota en el
+    // primer render) NO se carga nada por su cuenta — ni la demo ni una pieza
+    // vieja del almacén: la URL manda al entrar a la portada, y el efecto de
+    // abajo publica la pieza pedida (aquí solo provocaría el parpadeo p01).
+    if (urlPieceRef.current !== null) return;
 
     // Partitura ya en memoria (subida a mano): se carga tal cual, sin backend.
     if (piece?.kind === "upload") {
@@ -358,36 +360,48 @@ export function PlaybackArea({ octaves = ["C1", "C2", "C3"] }: PlaybackAreaProps
     // para que, si el motor se recrea, la partitura se vuelva a cargar en él.
   }, [inSession, load, play, piece, reloadKey, resumeReturn, player.engineEpoch]);
 
-  // B-037.5: ?piece=<id> restaura la pieza tras una recarga (o un HMR que
-  // remonte el árbol). Se resuelve la ficha (título/portada/autor) y se
-  // publica SIN autoPlay: cargada y esperando al play del usuario. En una ruta
-  // de sesión la pieza la trae el puente de práctica: la restauración no pisa.
-  // Un id que ya no existe limpia el parámetro y cae a la demo (reloadKey
-  // relanza el efecto de carga, que ya no se encuentra la espera pendiente).
-  // El id se lee de la URL EN el efecto (no del ref): StrictMode remonta los
-  // efectos en dev y un consumo en la primera pasada lo dejaría sin restaurar.
+  // B-037.5: la URL manda al entrar a la portada. `?piece=<id>` restaura la
+  // pieza (ficha vía getPieceDetail, cargada y parada) y `&play=1` —el
+  // «Reproducir en Piano» de la Library— la restaura arrancando, igual que
+  // lo hacía el publish directo: pieza distinta se carga; la MISMA con
+  // play=1 se reinicia (nueva publicación, nueva carga, autoPlay); la misma
+  // sin play no se toca (está ya cargada, quizá sonando). El ref anota la
+  // petición pendiente para que el efecto de carga no monte nada por su
+  // cuenta; se limpia al resolver (o al fallar: id inexistente limpia el
+  // parámetro y cae a la demo vía reloadKey). El id se lee de la URL EN el
+  // efecto (no del ref): StrictMode remonta los efectos en dev y un consumo
+  // en la primera pasada lo dejaría sin restaurar. En una ruta de sesión la
+  // pieza la trae el puente de práctica: aquí no se pisa.
   useEffect(() => {
-    if (inSession) return;
-    const id = pieceIdFromUrl();
-    if (id === null) {
+    if (inSession) {
       urlPieceRef.current = null;
       return;
     }
+    const request = pieceRequestFromUrl();
+    urlPieceRef.current = request?.id ?? null;
+    if (request === null) return;
     let cancelled = false;
-    getPieceDetail(id)
+    getPieceDetail(request.id)
       .then((detail) => {
-        if (cancelled || getPianoPiece() !== null) return;
+        if (cancelled) return;
+        const current = getPianoPiece();
+        const samePiece = current?.kind === "catalog" && current.id === request.id;
+        if (samePiece && !request.play) {
+          urlPieceRef.current = null;
+          return;
+        }
         urlPieceRef.current = null;
         publishPianoPiece({
           kind: "catalog",
-          id,
-          title: detail.title ?? id,
+          id: request.id,
+          title: detail.title ?? request.id,
           cover: detail.cover ?? null,
           composer: detail.composer ?? null,
+          autoPlay: request.play || undefined,
         });
       })
       .catch(() => {
-        if (cancelled || getPianoPiece() !== null) return;
+        if (cancelled) return;
         urlPieceRef.current = null;
         clearPieceUrl();
         setReloadKey((key) => key + 1);

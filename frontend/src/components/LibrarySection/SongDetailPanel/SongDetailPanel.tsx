@@ -1,5 +1,5 @@
 // description: Panel de detalle de la pieza seleccionada, con acceso al piano, la práctica y carga de MIDI (B-027.3). B-023: con la subida deshabilitada para la prueba pública (flag de build), el botón y el uploader no se montan — la funcionalidad no se toca.
-// context: "Continuar en Learn" manda la pieza al piano por el almacén del navegador; "Practicar" abre una sesión real (B-012.1), publica la pieza en el almacén para que el piano la cargue al entrar (B-032.1) y lleva a su vista.
+// context: "Continuar en Learn" navega a ?piece=<id>&play=1 y la portada restaura la pieza por la ruta (B-037.5); "Practicar" abre una sesión real (B-012.1), publica la pieza en el almacén para que el piano la cargue al entrar (B-032.1) y lleva a su vista.
 
 "use client";
 
@@ -9,7 +9,6 @@ import { useState } from "react";
 import { ApiError, createSession } from "../../../lib/api-client";
 import { MIDI_UPLOAD_ENABLED } from "../../../lib/feature-flags";
 import { practiceOpeningText, playingText, inform } from "../../../lib/chat-feed";
-import { publishPianoPiece } from "../../../lib/piece-store";
 import { publishPracticePiece } from "../../../lib/session-piece";
 import { MidiUploader } from "../../MidiUploader";
 
@@ -35,20 +34,14 @@ export function SongDetailPanel({ song }: SongDetailPanelProps) {
     );
   }
 
-  /** Manda la pieza al piano: al llegar se carga sola y arranca en Learn. */
+  /** Manda la pieza al piano POR LA RUTA (B-037.5): la portada restaura la
+   *  pieza desde ?piece=<id>&play=1 (ficha incluida) y la arranca sonando. */
   function continueInLearn() {
     if (!song) return;
-    publishPianoPiece({
-      kind: "catalog",
-      id: song.id,
-      title: song.title,
-      cover: song.cover,
-      autoPlay: true,
-    });
     // B-032.10: también el «Continuar en Learn» se cuenta, y con la semántica
     // de limpiar la burbuja (sin capacidad): solo ese mensaje, sin historial.
     inform(playingText(song.title));
-    router.push(PIANO_PATH);
+    router.push(`${PIANO_PATH}?piece=${encodeURIComponent(song.id)}&play=1`);
   }
 
   /** Abre una sesión de práctica sobre la pieza y navega a la portada con ella activa. */

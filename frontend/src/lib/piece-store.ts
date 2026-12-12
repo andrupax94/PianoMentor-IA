@@ -1,4 +1,4 @@
-// description: Almacén en memoria de la pieza que debe sonar en el piano: PianoPiece = subida a mano (partitura completa) o pieza del catálogo (id, título y portada, cuyas notas pide el piano al backend), con autoPlay opcional. Expone publishPianoPiece, getPianoPiece, subscribePianoPiece, pieceIdFromUrl y syncPieceUrl. B-037.5: la elección de catálogo se persiste en ?piece=<id> (replaceState, sin navegación) y se restaura en el arranque.
+// description: Almacén en memoria de la pieza que debe sonar en el piano: PianoPiece = subida a mano (partitura completa) o pieza del catálogo (id, título y portada, cuyas notas pide el piano al backend), con autoPlay opcional. Expone publishPianoPiece, getPianoPiece, subscribePianoPiece, pieceIdFromUrl, pieceRequestFromUrl, clearPieceUrl y syncPieceUrl. B-037.5: la elección de catálogo se persiste en ?piece=<id> (replaceState, sin navegación) y se restaura en el arranque; el «Reproducir» de la Library navega a ?piece=<id>&play=1 y la portada la restaura sonando.
 // context: B-027.3; mismo patrón que visible-range-store (useSyncExternalStore). El subidor y la Library publican, PlaybackArea se suscribe. Sin el parámetro (o en una subida efímera) una recarga vuelve a la demo, porque la subida no se persiste.
 
 // rango visible del teclado. Vive solo en memoria del navegador: al recargar se pierde
@@ -79,10 +79,26 @@ export function publishPianoPiece(piece: PianoPiece | null): void {
  * en SSR no hay query y devuelve null.
  */
 export function pieceIdFromUrl(): string | null {
+  return pieceRequestFromUrl()?.id ?? null;
+}
+
+/** Petición de pieza hecha en la URL: la pieza y si hay que arrancarla sonando. */
+export interface PieceUrlRequest {
+  id: string;
+  play: boolean;
+}
+
+/**
+ * La petición completa de la URL: `?piece=<id>` y, si viene, `play=1` (el
+ * «Reproducir» de la Library marca que la pieza arranque sonando; una
+ * recarga sin play carga la pieza parada). Null sin parámetro. Solo navegador.
+ */
+export function pieceRequestFromUrl(): PieceUrlRequest | null {
   if (typeof window === "undefined") return null;
-  const value = new URLSearchParams(window.location.search).get("piece");
-  const id = value?.trim();
-  return id ? id : null;
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get("piece")?.trim();
+  if (!id) return null;
+  return { id, play: params.get("play") === "1" };
 }
 
 /** Quita `?piece=` de la URL (p. ej. id inexistente en una restauración). */
@@ -98,7 +114,9 @@ export function clearPieceUrl(): void {
  * Lleva la elección a la URL SIN navegación (replaceState): una pieza de
  * catálogo escribe `?piece=<id>` (la demo también: así una recarga la
  * conserva exactamente); con null o una subida efímera el parámetro se
- * quita (las subidas no sobreviven a una recarga por diseño).
+ * quita (las subidas no sobreviven a una recarga por diseño). El `play=1`
+ * es una petición de UNA sola vez: consumirla lo quita de la URL, así que
+ * una recarga posterior restaura la pieza parada (el sonido no vuelve solo).
  */
 function syncPieceUrl(piece: PianoPiece | null): void {
   if (typeof window === "undefined") return;
@@ -106,6 +124,7 @@ function syncPieceUrl(piece: PianoPiece | null): void {
   const id = piece?.kind === "catalog" ? piece.id : null;
   if (id === null) url.searchParams.delete("piece");
   else url.searchParams.set("piece", id);
+  url.searchParams.delete("play");
   const next = url.toString();
   if (next !== window.location.href) {
     window.history.replaceState(null, "", next);
