@@ -1,5 +1,5 @@
-// description: Almacén en memoria de la pieza que debe sonar en el piano: PianoPiece = subida a mano (partitura completa) o pieza del catálogo (id, título y portada, cuyas notas pide el piano al backend), con autoPlay opcional. Expone publishPianoPiece, getPianoPiece y subscribePianoPiece.
-// context: B-027.3; mismo patrón que visible-range-store (useSyncExternalStore). El subidor y la Library publican, PlaybackArea se suscribe. Al recargar se pierde y vuelve la demo, porque nada se persiste.
+// description: Almacén en memoria de la pieza que debe sonar en el piano: PianoPiece = subida a mano (partitura completa) o pieza del catálogo (id, título y portada, cuyas notas pide el piano al backend), con autoPlay opcional. Expone publishPianoPiece, getPianoPiece, subscribePianoPiece, pieceIdFromUrl y syncPieceUrl. B-037.5: la elección de catálogo se persiste en ?piece=<id> (replaceState, sin navegación) y se restaura en el arranque.
+// context: B-027.3; mismo patrón que visible-range-store (useSyncExternalStore). El subidor y la Library publican, PlaybackArea se suscribe. Sin el parámetro (o en una subida efímera) una recarga vuelve a la demo, porque la subida no se persiste.
 
 // rango visible del teclado. Vive solo en memoria del navegador: al recargar se pierde
 // y vuelve la pieza demo, porque nada de esto se persiste.
@@ -65,5 +65,49 @@ export function subscribePianoPiece(listener: () => void): () => void {
 export function publishPianoPiece(piece: PianoPiece | null): void {
   if (piece === current) return;
   current = piece;
+  syncPieceUrl(piece);
   listeners.forEach((listener) => listener());
+}
+
+// --- Pieza en la URL (B-037.5, petición del usuario) ---------------------------
+// La elección de pieza vive solo en memoria: una recarga (o un HMR que remonte
+// el árbol) perdía la pieza y volvía la demo. Con ?piece=<id> en la URL la
+// elección sobrevive: publishPianoPiece la escribe y el arranque la restaura.
+
+/**
+ * Id de pieza pedido por la URL (`?piece=<id>`), o null. Solo navegador:
+ * en SSR no hay query y devuelve null.
+ */
+export function pieceIdFromUrl(): string | null {
+  if (typeof window === "undefined") return null;
+  const value = new URLSearchParams(window.location.search).get("piece");
+  const id = value?.trim();
+  return id ? id : null;
+}
+
+/** Quita `?piece=` de la URL (p. ej. id inexistente en una restauración). */
+export function clearPieceUrl(): void {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has("piece")) return;
+  url.searchParams.delete("piece");
+  window.history.replaceState(null, "", url.toString());
+}
+
+/**
+ * Lleva la elección a la URL SIN navegación (replaceState): una pieza de
+ * catálogo escribe `?piece=<id>` (la demo también: así una recarga la
+ * conserva exactamente); con null o una subida efímera el parámetro se
+ * quita (las subidas no sobreviven a una recarga por diseño).
+ */
+function syncPieceUrl(piece: PianoPiece | null): void {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  const id = piece?.kind === "catalog" ? piece.id : null;
+  if (id === null) url.searchParams.delete("piece");
+  else url.searchParams.set("piece", id);
+  const next = url.toString();
+  if (next !== window.location.href) {
+    window.history.replaceState(null, "", next);
+  }
 }
