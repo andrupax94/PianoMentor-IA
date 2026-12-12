@@ -11,8 +11,12 @@ export interface CornerBubbleDragOptions {
   storageKey: string;
   /** Identificador del usuario para persistir por usuario (opcional). */
   userId?: string | null;
-  /** Margen desde los bordes de la ventana (px). */
+  /** Margen uniforme desde los bordes de la ventana (px). */
   margin?: number;
+  /** Margen horizontal; si se omite usa `margin`. */
+  marginX?: number;
+  /** Margen vertical; si se omite usa `margin`. */
+  marginY?: number;
   /** Umbral de long-press cerrada (ms). @default 100 */
   closedThresholdMs?: number;
   /** Umbral de long-press abierta (ms). @default 500 */
@@ -52,18 +56,19 @@ export function cornerPosition(
   height: number,
   vw: number,
   vh: number,
-  margin: number,
+  marginX: number,
+  marginY = marginX,
 ): { x: number; y: number } {
   switch (corner) {
     case "tl":
-      return { x: margin, y: margin };
+      return { x: marginX, y: marginY };
     case "tr":
-      return { x: vw - width - margin, y: margin };
+      return { x: vw - width - marginX, y: marginY };
     case "bl":
-      return { x: margin, y: vh - height - margin };
+      return { x: marginX, y: vh - height - marginY };
     case "br":
     default:
-      return { x: vw - width - margin, y: vh - height - margin };
+      return { x: vw - width - marginX, y: vh - height - marginY };
   }
 }
 
@@ -75,9 +80,13 @@ export function useCornerBubbleDrag(
     storageKey,
     userId,
     margin = 16,
+    marginX: marginXOption,
+    marginY: marginYOption,
     closedThresholdMs = 100,
     openThresholdMs = 500,
   } = options;
+  const marginX = marginXOption ?? margin;
+  const marginY = marginYOption ?? margin;
 
   const scopedKey = userId ? `${storageKey}:${userId}` : storageKey;
 
@@ -136,7 +145,15 @@ export function useCornerBubbleDrag(
     const measure = () => {
       if (dragging) return;
       const rect = node.getBoundingClientRect();
-      const next = cornerPosition(corner, rect.width, rect.height, window.innerWidth, window.innerHeight, margin);
+      const next = cornerPosition(
+        corner,
+        rect.width,
+        rect.height,
+        window.innerWidth,
+        window.innerHeight,
+        marginX,
+        marginY,
+      );
       setPos(next);
     };
     /** Doble rAF: mide cuando el layout del cambio ya se ha asentado. */
@@ -161,7 +178,7 @@ export function useCornerBubbleDrag(
       rafs.forEach((id) => cancelAnimationFrame(id));
       timers.forEach((id) => window.clearTimeout(id));
     };
-  }, [node, corner, dragging, margin, open]);
+  }, [node, corner, dragging, marginX, marginY, open]);
 
   const cancelTimer = useCallback(() => {
     if (timerRef.current !== null) {

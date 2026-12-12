@@ -12,13 +12,13 @@ export function MentorColumn() {
   const isTablet = useIsTablet();
 
   // En tablet, el chat y el estado/depuración siguen accesibles como burbujas
-  // independientes. El margen extra desplaza la de depuración arriba y a la
-  // izquierda de la del chat, cuyo anclaje por defecto es abajo a la derecha.
+  // independientes. Comparten el margen horizontal; el extra vertical mantiene
+  // la de depuración encima del chat, ambos anclados al lado derecho.
   if (isTablet) {
     return (
       <>
         <AgentDock forceShow />
-        <SessionStatusLive bubbleMargin={72} />
+        <SessionStatusLive bubbleMarginX={8} bubbleMarginY={72} />
       </>
     );
   }
