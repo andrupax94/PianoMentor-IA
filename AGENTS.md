@@ -97,11 +97,32 @@ Reglas del reparto:
   árbol (incidente del 2026-12-07: 34 ficheros truncados, y el churn de cabeceras de
   2026-12-11 que motivó este worktree).
 
-## Puertos de desarrollo: un par fijo por vertical (2026-12-12)
+## Puertos de desarrollo: un par fijo por vertical ACTIVA (2026-12-12)
 
 Cada worktree tiene su `.env` de raíz y su `frontend/.env.local` (git-ignorados, con
 secretos reales copiados del árbol principal) apuntando a SU par de puertos. Así dos
-chats pueden tener la app levantada a la vez sin pisarse:
+chats pueden tener la app levantada a la vez sin pisarse.
+
+**Ciclo de vida: los puertos se reciclan.** Un par pertenece a la vertical mientras
+está ACTIVA; cuando la vertical se da por finalizada (su rama fusionada en `main` y
+sin trabajo pendiente), su par vuelve al pool y la SIGUIENTE vertical nueva toma el
+par libre más bajo. Así el número de puertos usados nunca crece con el histórico:
+con 99 verticales ya hechas, si solo hay 4 activas se siguen usando 4 pares.
+
+Reglas:
+
+1. Una vertical nueva NO estrena el siguiente par sin más: coge **el par libre más
+   bajo** (recicla el de una vertical terminada si lo hay).
+2. Antes de asignar un par reciclado, comprobar que los puertos están libres
+   (`Get-NetTCPConnection -LocalPort N -State Listen`) — un servidor huérfano de la
+   vertical anterior puede seguir vivo.
+3. Al dar por finalizada una vertical: quitar SU fila de la tabla de abajo (queda
+   el par como libre) y borrar su worktree (sus `.env` se van con él).
+4. El par 3000/8000 NO se recicla: es fijo del árbol principal.
+5. Los `.env` se reescriben con el par asignado (script de este protocolo o a mano):
+   nunca reutilizar los `.env` de la vertical anterior tal cual sin revisar.
+
+Asignación ACTIVA (mantener al día; quitar la fila cuando la vertical termine):
 
 | Vertical | Frontend (`next dev -p`) | Backend (`uvicorn --port`) |
 |---|---|---|
