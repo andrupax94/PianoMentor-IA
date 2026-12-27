@@ -1,4 +1,4 @@
-/* description: Estilos de la franja: viewport de 210 px con overflow hidden y BORDER-RADIUS 14 px (peticion del usuario, B-037.4), cursor grab/grabbing segun arrastre, cursor pointer sobre las notas (pulsables, B-037.4), touch-action pan-y (el gesto horizontal es de la partitura, el scroll vertical de pagina sigue), user-select none; canvas flex con el SVG CENTRADO en vertical (con los margenes de Verovio a 0 el grabado llena la franja), fondo blanco, aguja dorada — banda translucida del ancho de una cabeza de nota +25% apoyada en el ancla (2026-12-27, --needle-w medida del grabado), hover de nota en oro (y ACORDES enteros via g.chord:has(g.note:hover): notas conjuntas, peticion del usuario) excluyendo el area de golpe con :not(.note-hit) (los rects invisibles que permiten pulsar el hueco de las blancas), nota sonando en oro, boton flotante circular y boton de ocultar. El papel de carga (2026-12-09): mientras Verovio renderiza, la franja muestra papel blanco con las 10 lineas de pauta vacias a todo el ancho (geometria real medida a escala 40, cacheada del ultimo render) y el Spinner compartido centrado; error y subida a mano conservan el texto de placeholder oscuro. Anade el toggle D del diagnostico (espejo del ocultar, esquina izquierda, solo development). */
+/* description: Estilos de la franja: viewport de 210 px con overflow hidden y BORDER-RADIUS 14 px (peticion del usuario, B-037.4), cursor grab/grabbing segun arrastre, cursor pointer sobre las notas (pulsables, B-037.4), touch-action pan-y (el gesto horizontal es de la partitura, el scroll vertical de pagina sigue), user-select none; canvas flex con el SVG CENTRADO en vertical (con los margenes de Verovio a 0 el grabado llena la franja), fondo blanco, aguja dorada — banda translucida del ancho de una cabeza de nota +25% apoyada en el ancla (2026-12-27, --needle-w medida del grabado), oro de nota sonando con fades asimetricos (entrada 80 ms, salida 160 ms), hover de nota en oro (y ACORDES enteros via g.chord:has(g.note:hover): notas conjuntas, peticion del usuario) excluyendo el area de golpe con :not(.note-hit) (los rects invisibles que permiten pulsar el hueco de las blancas), nota sonando en oro, boton flotante circular y boton de ocultar. El papel de carga (2026-12-09): mientras Verovio renderiza, la franja muestra papel blanco con las 10 lineas de pauta vacias a todo el ancho (geometria real medida a escala 40, cacheada del ultimo render) y el Spinner compartido centrado; error y subida a mano conservan el texto de placeholder oscuro. Anade el toggle D del diagnostico (espejo del ocultar, esquina izquierda, solo development). */
 /* context: B-037.2/B-037.4; identidad navy+oro, CSS Modules sin frameworks nuevos. Los estados de carga y error se pintan como texto de placeholder y el modo inmersivo vive en AppHeader.module.css y en el layout (home), no aqui. */
 
 .strip {
@@ -112,14 +112,20 @@
   fill: var(--gold) !important;
 }
 
-/* Despintado suave (2026-12-27, petición del usuario): el fill transiciona
-   en el estado BASE, así que la regla cubre las dos direcciones — al quitar
-   `sounding` la nota hace un fade de ~140 ms en vez de un apagón (sensación
-   de «se despinta al salir de la aguja»), y el hover/encendido entra igual
-   de suave. Los rects de golpe quedan fuera (fill none por construcción). */
+/* Encendido y despintado ASIMÉTRICOS (2026-12-27, petición del usuario): el
+   `transition` del estado BASE gobierna la SALIDA de oro (~160 ms — «se
+   despinta al salir de la aguja») y el del estado `.sounding` la ENTRADA
+   (~80 ms — la nota llega a pleno oro antes de que la banda la alcance;
+   con el fade simétrico de 140 ms se apagaba antes de llegar al amarillo).
+   Los rects de golpe quedan fuera (fill none por construcción). */
 .canvas :global(g.note),
 .canvas :global(g.note *:not(.note-hit)) {
-  transition: fill 140ms linear;
+  transition: fill 160ms linear;
+}
+
+.canvas :global(g.note.sounding),
+.canvas :global(g.note.sounding *:not(.note-hit)) {
+  transition: fill 80ms linear;
 }
 
 /* Relleno del hueco: LO CLONA el componente desde el propio SVG (los 5 <path>
