@@ -5,8 +5,15 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
-  display: grid;
-  place-items: center;
+  /* Móvil en horizontal: si la caja no cabe en el alto, el overlay entero
+     hace scroll en vez de recortar el botón de Google por abajo. */
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: rgba(5, 9, 18, 0.65);
   -webkit-backdrop-filter: blur(4px);
 }
@@ -27,7 +34,9 @@
   --m-field: rgba(255, 255, 255, 0.04);
 
   position: relative;
+  flex: 0 0 auto;
   width: min(340px, calc(100vw - 32px));
+  margin: auto;
   padding: 24px 22px 24px;
   color: var(--m-text);
   border: 2px solid transparent;
@@ -239,6 +248,66 @@
 .google:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+@media (max-height: 520px) {
+  /* Pantalla de móvil en horizontal: compacta el box para que quepan los
+     dos inputs, Entrar y Continuar con Google sin hacer scroll. */
+  .overlay {
+    padding: 8px;
+  }
+
+  .box {
+    padding: 12px 18px 14px;
+    border-radius: 16px;
+  }
+
+  .close {
+    top: 4px;
+    right: 8px;
+  }
+
+  .logo {
+    width: 32px;
+    height: 32px;
+    margin: 0 auto 2px;
+  }
+
+  .title {
+    margin: 0 0 8px;
+    font-size: 1rem;
+  }
+
+  .form {
+    gap: 7px;
+  }
+
+  .input {
+    padding: 6px 14px;
+  }
+
+  .enter {
+    padding: 7px 12px;
+  }
+
+  .divider {
+    margin: 8px 0;
+  }
+
+  .alt {
+    font-size: 0.78rem;
+    line-height: 1.25;
+  }
+
+  .google {
+    padding: 7px 12px;
+  }
+
+  .google > span {
+    width: 16px;
+    height: 16px;
+    margin-right: 10px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
