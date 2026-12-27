@@ -1,4 +1,4 @@
-// description: Panel DEV-ONLY del diagnostico de sincronia: conteos (rejilla/pintados/notas/onsets), tabla de deriva de reloj por compas coloreada (verde<30ms, ambra<120, rojo), peores notas por error de x y lectura en vivo del delta de reloj a 4 Hz. Vive en DOS sitios (2026-12-11): overlay fijo de la franja (floating, toggle D) y pestaña «Sincronía» del menú Depurar (inline) — se alimenta del almacén score-diag-store y del transporte por useTransport, sin props de datos. El botón «Limpiar y volver a medir» vacía el snapshot y pide re-medición. B-037.5: «Pack .zip» baja el paquete de sincronía (momento capturado + cruce escrito↔MIDI por mano + mapa de anclas + timemap + notas + MusicXML) para depurarlo con agentes externos.
+// description: Panel DEV-ONLY del diagnostico de sincronia: conteos (rejilla/pintados/notas/onsets), tabla de deriva de reloj por compas coloreada (verde<30ms, ambra<120, rojo), peores notas por error de x y lectura en vivo del delta de reloj a 4 Hz. Vive en DOS sitios (2026-12-11): overlay fijo de la franja (floating, toggle D) y pestaña «Partitura» del menú Depurar (inline) — se alimenta del almacén score-diag-store y del transporte por useTransport, sin props de datos. El botón «Limpiar y volver a medir» vacía el snapshot y pide re-medición. B-037.5: «Pack .zip» baja el paquete de sincronía (momento capturado + cruce escrito↔MIDI por mano + mapa de anclas + timemap + notas + MusicXML + captura PNG de la partitura completa) para depurarlo con agentes externos.
 // context: El toggle que lo abre solo existe en development (plan A: instrumento de medicion, no correccion). El informe es puro (score-diagnostics); los datos crudos los mide ScoreStrip. Sin grabado no se monta.
 
 "use client";
@@ -21,7 +21,8 @@ import {
 import { getPianoPiece } from "../../lib/piece-store";
 import { getScoreXml } from "../../lib/score-xml";
 import { downloadSyncPack, type SyncCaptureInput } from "../../lib/sync-pack";
-import { getTimemap } from "../../lib/verovio-loader";
+import { getRenderedSvg, getTimemap } from "../../lib/verovio-loader";
+import { svgToPng } from "../../lib/score-capture";
 import styles from "./ScoreStripDiagnostics.module.css";
 import type { ScoreStripDiagnosticsProps } from "./ScoreStripDiagnostics.types";
 
@@ -77,16 +78,22 @@ export function ScoreStripDiagnostics({ variant = "floating", onClose }: ScoreSt
     setPack("busy");
     const piece = getPianoPiece();
     const pieceId = piece?.kind === "catalog" ? piece.id : null;
-    void Promise.all(
+    const renderedSvg = getRenderedSvg();
+    void Promise.all([
       pieceId !== null
-        ? [getScoreXml(pieceId), getPieceNotes(pieceId, undefined, { withHands: true })]
-        : ([null, null] as const),
-    )
-      .then(([xml, notes]) =>
+        ? getScoreXml(pieceId)
+        : Promise.resolve(null),
+      pieceId !== null
+        ? getPieceNotes(pieceId, undefined, { withHands: true })
+        : Promise.resolve(null),
+      renderedSvg !== null ? svgToPng(renderedSvg) : Promise.resolve(null),
+    ])
+      .then(([xml, notes, partituraPng]) =>
         downloadSyncPack({
           contexto: { pieceId, pieceTitle: piece?.kind === "catalog" ? piece.title : piece?.filename ?? null },
           scoreXml: xml?.musicxml ?? null,
           notas: notes ?? null,
+          partituraPng,
           timemap: getTimemap(),
           noteX: snap.noteX,
           noteMeasure: snap.noteMeasure,

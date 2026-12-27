@@ -3,7 +3,8 @@
 //   (ids con x y pentagrama), notas cayendo con su tiempo restante y notas MIDI de la
 //   ventana — cruza las notas escritas (MusicXML renormalizado a rejilla) contra las del
 //   MIDI compás a compás POR MANO con los desacuerdos marcados, adjunta el mapa de anclas
-//   onset→x y el informe plan A, y lo baja como .zip para depurar con agentes externos.
+//   onset→x, el informe plan A, el MusicXML y la captura PNG de la partitura completa
+//   (partitura.png, cuando hay render), y lo baja como .zip para depurar con agentes externos.
 // context: Mismo patrón que snapshot-pack (B-033.5): la matemática del zip vive en zip.ts;
 //   aquí el ensamblado y el LÉEME. Todo el contenido es PURO y testeable — usa las MISMAS
 //   funciones que la UI (buildOnsetMap, onsetIdsInWindow, onsetXAt, fallingNotes,
@@ -24,6 +25,8 @@ export interface SyncCaptureInput {
   contexto: { pieceId: string | null; pieceTitle: string | null };
   /** El MusicXML tal cual lo sirve el backend (el mismo que renderiza Verovio). */
   scoreXml: string | null;
+  /** Captura PNG de la partitura COMPLETA (SVG de Verovio rasterizado); null si no hay render. */
+  partituraPng?: Uint8Array | null;
   /** La respuesta de /notes con manos; null en subidas a mano sin catálogo. */
   notas: PieceNotesResponse | null;
   /** Timemap de Verovio de la partitura renderizada. */
@@ -407,6 +410,9 @@ y lo que deja caer la cascada con un agente externo (ChatGPT u otro).
   la cascada y del sonido) con la rejilla de compases.
 - **partitura.musicxml** — el MusicXML tal cual lo sirve el backend (el mismo
   que renderiza Verovio; generado por el grabador determinista desde el MIDI).
+- **partitura.png** — captura de la partitura COMPLETA tal como la pinta la
+  franja (el SVG de Verovio en una sola tirada horizontal rasterizado con
+  fondo blanco), para ver el grabado sin abrir la aplicación.
 
 ## Avisos
 
@@ -449,6 +455,9 @@ export async function buildSyncPack(input: SyncCaptureInput, dateMs = Date.now()
   }
   if (input.scoreXml !== null) {
     entries.push({ name: "partitura.musicxml", data: input.scoreXml });
+  }
+  if (input.partituraPng !== undefined && input.partituraPng !== null) {
+    entries.push({ name: "partitura.png", data: input.partituraPng });
   }
   return buildStoreZip(entries, dateMs);
 }

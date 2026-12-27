@@ -1,4 +1,4 @@
-// description: Cargador de Verovio (B-037.2/B-037.3): singleton de la visita que importa dinamicamente verovio/wasm y verovio/esm, crea el toolkit una vez y renderiza el MusicXML a un SVG de tirada continua con stripOptions (breaks none, header/footer none, adjustPageHeight, STRIP_SCALE 40 SIN zoom — el 1.2x se probo y se retiro el mismo dia porque cortaba notas en la franja de 210 px, B-037.4 — y margenes de pagina a 0 para que el grabado llene sin blanco sobrante). DOS PASADAS (2026-12-27): el timemap exacto (renderToMIDI + renderToTimemap) sale del XML completo (con sus marcas de tempo: en rubato son imprescindibles) y el SVG de stripTempoMarks(xml) sin los <direction> con <metronome> — Verovio no ofrece ocultarlos y con tempo variable se apilan sobre el pentagrama y agrandan el SVG; los ids de nota explicitos (score_xml) hacen casar el timemap con el SVG. Expone notesStartingBetween(ms): los xml:id de las notas que EMPIEZAN en la ventana, para el resaltado en oro de B-037.3; y notePitchFor(xmlId) de B-037.4: el pitch MIDI de una nota pulsada en la partitura (getMIDIValuesForElement, exige el renderToMIDI previo) para dispararla en el teclado. Expone getTimemap(): el timemap completo (sin marcas de tempo) para el diagnostico de sincronia (plan A).
+// description: Cargador de Verovio (B-037.2/B-037.3): singleton de la visita que importa dinamicamente verovio/wasm y verovio/esm, crea el toolkit una vez y renderiza el MusicXML a un SVG de tirada continua con stripOptions (breaks none, header/footer none, adjustPageHeight, STRIP_SCALE 40 SIN zoom — el 1.2x se probo y se retiro el mismo dia porque cortaba notas en la franja de 210 px, B-037.4 — y margenes de pagina a 0 para que el grabado llene sin blanco sobrante). DOS PASADAS (2026-12-27): el timemap exacto (renderToMIDI + renderToTimemap) sale del XML completo (con sus marcas de tempo: en rubato son imprescindibles) y el SVG de stripTempoMarks(xml) sin los <direction> con <metronome> — Verovio no ofrece ocultarlos y con tempo variable se apilan sobre el pentagrama y agrandan el SVG; los ids de nota explicitos (score_xml) hacen casar el timemap con el SVG. Expone notesStartingBetween(ms): los xml:id de las notas que EMPIEZAN en la ventana, para el resaltado en oro de B-037.3; y notePitchFor(xmlId) de B-037.4: el pitch MIDI de una nota pulsada en la partitura (getMIDIValuesForElement, exige el renderToMIDI previo) para dispararla en el teclado. Expone getTimemap(): el timemap completo (sin marcas de tempo) para el diagnostico de sincronia (plan A), y getRenderedSvg(): el ultimo SVG completo para la captura PNG del pack de depuracion.
 // context: B-037.2/B-037.3/B-037.4; los dos import() son dinamicos para no pagar bundle ni WASM hasta abrir la franja y nunca en SSR. El toolkit no se destruye al cerrar la franja: recrear el modulo WASM es caro y se reutiliza al reabrir. El timemap comparte reloj con el motor porque score_xml exporta los cambios de tempo (B-037.3). Dependencia verovio@6.x (LGPL-3.0, avisada en THIRD_PARTY_NOTICES).
 
 // Los tipos viven en exports distintos del runtime: el módulo en el paquete
@@ -104,7 +104,16 @@ export async function renderStripSvg(musicxml: string, scale: number = STRIP_SCA
   // breaks "none" da una única página: la tirada entera en un solo SVG.
   const svg = toolkit.renderToSVG(1, false);
   toolkit.renderToMIDI();
+  renderedSvg = svg;
   return svg;
+}
+
+/** Último SVG completo renderizado (para la captura PNG del pack de depuración). */
+let renderedSvg: string | null = null;
+
+/** El SVG de la tirada continua tal como se pintó; null antes del primer render. */
+export function getRenderedSvg(): string | null {
+  return renderedSvg;
 }
 
 /** Entradas del timemap de la pieza cargada: instantes (ms) e ids que EMPIEZAN ahí. */

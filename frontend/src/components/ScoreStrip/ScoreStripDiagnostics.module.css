@@ -18,7 +18,7 @@
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
 
-/* Variante incrustada en la pestaña «Sincronía» del menú Depurar: mismo
+/* Variante incrustada en la pestaña «Partitura» del menú Depurar: mismo
    aspecto, pero fluye dentro de la columna (sin fixed ni alto máximo). */
 .inline {
   background: var(--panel, #10192b);

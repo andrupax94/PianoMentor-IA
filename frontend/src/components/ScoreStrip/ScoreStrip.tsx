@@ -199,7 +199,7 @@ export function ScoreStrip({ player }: ScoreStripProps) {
   const [grabbing, setGrabbing] = useState(false);
   // Diagnóstico de sincronía (dev, plan A 2026-12-11): los datos crudos se
   // PUBLICAN en score-diag-store tras cada medición (el panel los consume
-  // desde la franja o desde la pestaña «Sincronía» del menú Depurar); el
+  // desde la franja o desde la pestaña «Partitura» del menú Depurar); el
   // toggle D solo existe en development.
   const [diagOpen, setDiagOpen] = useState(false);
   // Audición de notas pulsadas (B-037.4): qué teclas están pujadas ahora

@@ -7,13 +7,16 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildSyncPack,
   buildSyncSnapshot,
   buildWrittenControls,
   parseWrittenNotes,
   syncPackName,
+  syncLeemeText,
   writtenOnsetToGrid,
   type SyncCaptureInput,
 } from "./sync-pack";
+import { readStoreZip, readStoreZipText } from "./zip";
 import type { TimemapEntry } from "./score-diagnostics";
 
 // MusicXML mínimo con dos partes y un compás de 4 negras por voz.
@@ -173,5 +176,25 @@ describe("syncPackName", () => {
     const fecha = `${hoy.getFullYear()}${String(hoy.getMonth() + 1).padStart(2, "0")}${String(hoy.getDate()).padStart(2, "0")}`;
     expect(syncPackName("Ase's Death (Peer Gynt)")).toBe(`sincronia-ase-s-death-peer-gynt-${fecha}.zip`);
     expect(syncPackName(null)).toBe(`sincronia-pieza-${fecha}.zip`);
+  });
+});
+
+describe("buildSyncPack con captura de la partitura", () => {
+  const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+
+  it("incluye partitura.png cuando hay captura y lo explica en el LÉEME", async () => {
+    const zip = await buildSyncPack({ ...input, partituraPng: PNG }, 0);
+    const entries = readStoreZip(zip);
+    const png = entries.find((entry) => entry.name === "partitura.png");
+    expect(png).toBeDefined();
+    expect(Array.from(png!.data)).toEqual(Array.from(PNG));
+    expect(readStoreZipText(zip).find((entry) => entry.name === "README.md")?.text).toContain("partitura.png");
+    expect(syncLeemeText(input)).toContain("partitura.png");
+  });
+
+  it("omite partitura.png si no hay captura", async () => {
+    const zip = await buildSyncPack({ ...input, partituraPng: null }, 0);
+    const names = readStoreZip(zip).map((entry) => entry.name);
+    expect(names).not.toContain("partitura.png");
   });
 });
