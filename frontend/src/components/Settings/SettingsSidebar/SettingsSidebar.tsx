@@ -4,12 +4,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
+import { useAppLocation } from "../../../lib/use-app-routes";
 import {
   SETTINGS_GROUPS,
   findSettingsSection,
-  resolveActiveSlug,
+  resolveActiveSlugFromLocation,
   sectionsOf,
   settingsHref,
 } from "../settings-sections";
@@ -78,8 +78,8 @@ function NavItems({ activeSlug }: { activeSlug?: string }) {
 }
 
 export function SettingsSidebar({ activeSlug }: SettingsSidebarProps) {
-  const pathname = usePathname();
-  const active = activeSlug ?? resolveActiveSlug(pathname ?? "");
+  const location = useAppLocation();
+  const active = activeSlug ?? resolveActiveSlugFromLocation(location);
   const current = findSettingsSection(active);
 
   return (

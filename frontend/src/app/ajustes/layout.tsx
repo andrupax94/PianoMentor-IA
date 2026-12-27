@@ -1,30 +1,25 @@
-// description: Layout de /ajustes: exige sesión activa (sin usuario redirige a "/"), y monta header y footer de la app siempre visibles con el armazón sidebar + contenido.
-// context: U-009.2; mismo envoltorio que /documentacion (fondo surface que tapa el motivo del body) y header marcado como "settings". El gate usa auth() en servidor: la URL no se sirve sin identidad.
+// description: Layout de /ajustes: monta header y footer siempre visibles con el armazón sidebar + contenido y protege la ruta con un guard de sesión en cliente.
+// context: M-001.2; sin auth() de servidor para que el export estático Android no dependa de NextAuth. Un visitante sin sesión vuelve a la portada.
 
 import type { ReactNode } from "react";
-import { redirect } from "next/navigation";
 
 import AppFooter from "../../components/AppFooter/AppFooter";
 import { AppHeader } from "../../components/AppHeader/AppHeader";
+import { SettingsGuard } from "../../components/Settings/SettingsGuard/SettingsGuard";
 import { SettingsShell } from "../../components/Settings/SettingsShell/SettingsShell";
-import { auth } from "../../lib/auth";
-import { toAuthUserInfo } from "../../lib/auth-user";
 
 export const metadata = {
   title: "Ajustes — PianoMentor AI",
 };
 
-export default async function AjustesLayout({ children }: { children: ReactNode }) {
-  // «Ajustes es para usuarios»: sin identidad (mismo criterio que la cabecera)
-  // la ruta no existe para el visitante y vuelve a la portada.
-  const session = await auth();
-  if (!toAuthUserInfo(session).user) redirect("/");
-
+export default function AjustesLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col bg-surface text-on-surface antialiased">
-      <AppHeader active="settings" />
-      <SettingsShell>{children}</SettingsShell>
-      <AppFooter />
-    </div>
+    <SettingsGuard>
+      <div className="min-h-screen flex flex-col bg-surface text-on-surface antialiased">
+        <AppHeader active="settings" />
+        <SettingsShell>{children}</SettingsShell>
+        <AppFooter />
+      </div>
+    </SettingsGuard>
   );
 }

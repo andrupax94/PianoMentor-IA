@@ -6,6 +6,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { HOME_ROUTE, sessionRoute } from "../../../lib/app-routes";
 import { ApiError, createSession } from "../../../lib/api-client";
 import { MIDI_UPLOAD_ENABLED } from "../../../lib/feature-flags";
 import { practiceOpeningText, playingText, inform } from "../../../lib/chat-feed";
@@ -14,9 +15,6 @@ import { MidiUploader } from "../../MidiUploader";
 
 import type { SongDetailPanelProps } from "./SongDetailPanel.types";
 import styles from "./SongDetailPanel.module.css";
-
-/** Página del piano: donde suena lo que se elige en la Library. */
-const PIANO_PATH = "/";
 
 const pct = (value: number | null) => (value === null ? "--" : `${value}%`);
 
@@ -41,7 +39,7 @@ export function SongDetailPanel({ song }: SongDetailPanelProps) {
     // B-032.10: también el «Continuar en Learn» se cuenta, y con la semántica
     // de limpiar la burbuja (sin capacidad): solo ese mensaje, sin historial.
     inform(playingText(song.title));
-    router.push(`${PIANO_PATH}?piece=${encodeURIComponent(song.id)}&play=1`);
+    router.push(`${HOME_ROUTE}?piece=${encodeURIComponent(song.id)}&play=1`);
   }
 
   /** Abre una sesión de práctica sobre la pieza y navega a la portada con ella activa. */
@@ -58,7 +56,7 @@ export function SongDetailPanel({ song }: SongDetailPanelProps) {
       // B-032.10: el chat cuenta la apertura como lo haría el profesor; con
       // capacidad 3 la apertura sigue visible mientras llegan reproduciendo/pausa.
       inform(practiceOpeningText(song.title), 3);
-      router.push(`/${session.id}`);
+      router.push(sessionRoute(session.id));
     } catch (failure: unknown) {
       setError(failure instanceof ApiError ? failure.message : "No se pudo abrir la sesión.");
       setOpeningSession(false);

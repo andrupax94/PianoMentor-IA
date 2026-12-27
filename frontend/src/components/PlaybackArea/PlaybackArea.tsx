@@ -3,9 +3,10 @@
 
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
+import { isSessionLocation } from "../../lib/app-routes";
+import { useAppLocation } from "../../lib/use-app-routes";
 import { demoSubScore } from "../../lib/agent-demo";
 import { subscribeAgentPlayback } from "../../lib/agent-playback";
 import { getPieceDetail, getPieceNotes } from "../../lib/api-client";
@@ -55,10 +56,6 @@ export function coverForPiece(piece: PianoPiece | null): string | null {
   return piece.cover;
 }
 
-/** Ruta de una sesión de práctica: el id es un UUID4 (POST /sessions). */
-const SESSION_PATH =
-  /^\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /** Índice de compás acotado al final real de la rejilla (B-032.6). */
 function clampMeasure(index: number, max: number): number {
   if (!Number.isFinite(index)) return 0;
@@ -67,10 +64,10 @@ function clampMeasure(index: number, max: number): number {
 
 export function PlaybackArea({ octaves = ["C1", "C2", "C3"] }: PlaybackAreaProps) {
   const player = useTransport();
-  const pathname = usePathname();
+  const location = useAppLocation();
   // B-032.2: en una ruta de sesión no se carga la demo mientras la pieza de la
   // sesión viaja al almacén; antes se veía `p01` un instante en cada F5.
-  const inSession = SESSION_PATH.test(pathname ?? "");
+  const inSession = isSessionLocation(location);
   const { load, play, pause, seek, stop, setAudible, setGateOptions, setTempoFactor } =
     player;
   // La pieza llega por el almacén: quien la elige puede estar en la Library y,

@@ -1,5 +1,5 @@
 // description: Consulta única por visita a /api/auth/session para saber si hay una sesión activa (la usa la cabecera para ocultar «Opciones» sin usuario) y para leer el usuario normalizado (nombre, correo, foto y color); un solo fetch compartido y caché por visita.
-// context: U-009.2; el guardia real de /ajustes es el layout servidor (auth() + redirect). El sign-in/sign-out recargan la página, así que la caché no se queda obsoleta. U-009.4 reutiliza la misma lectura para pintar la sección Cuenta sin otra petición.
+// context: U-009.2; la usan la cabecera (ocultar «Opciones» sin usuario) y el guard cliente de /ajustes (M-001.2, SettingsGuard). El sign-in/sign-out recargan la página, así que la caché no se queda obsoleta. U-009.4 reutiliza la misma lectura para pintar la sección Cuenta sin otra petición.
 
 import {
   toAuthUserInfo,

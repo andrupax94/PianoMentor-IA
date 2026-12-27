@@ -1,18 +1,14 @@
+// description: Formulario de restablecimiento de contraseña con token ya resuelto (RecoverGate): pinta el shell y delega en ResetPasswordForm.
+// context: M-001.2; el token viene del path /recuperar/{token} en la web o de ?token= en la app, resuelto por resetTokenFromLocation.
+
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
-import AuthShell from "../AuthShell";
+import AuthShell from "./AuthShell";
 import ResetPasswordForm from "./ResetPasswordForm";
 
-export default function ResetPasswordClient() {
-  const router = useRouter();
-  const pathname = usePathname();
-
-  const parts = pathname.split("/").filter(Boolean);
-  const token = parts.length >= 2 ? parts[1] : null;
-
+/** Formulario de nueva contraseña: el token ya viene resuelto por RecoverGate. */
+export default function ResetPasswordClient({ token }: { token: string }) {
   if (!token) {
     return (
       <AuthShell

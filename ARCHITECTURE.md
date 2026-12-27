@@ -781,7 +781,7 @@ El script nunca modifica `architecture_base.md` ni `files.csv`; solo lee y escri
 
 ---
 
-> Anexo generado automáticamente el 2026-12-11 18:51 UTC por `docs/architecture/generate_architecture.py`. No editar a mano.
+> Anexo generado automáticamente el 2026-12-27 18:20 UTC por `docs/architecture/generate_architecture.py`. No editar a mano.
 
 ## Anexo A — Filetree real del repositorio
 
@@ -1237,6 +1237,7 @@ piano-mentor-ai/
 ├── docs/issues/B-037/B-037.2.md
 ├── docs/issues/B-037/B-037.3.md
 ├── docs/issues/B-037/B-037.4.md
+├── docs/issues/B-037/B-037.5.md
 ├── docs/issues/B-037/B-037.md
 ├── docs/issues/B-038/
 ├── docs/issues/B-038/B-038.1.md
@@ -1249,6 +1250,16 @@ piano-mentor-ai/
 ├── docs/issues/D-002/D-002.4.md
 ├── docs/issues/D-002/D-002.5.md
 ├── docs/issues/D-002/D-002.md
+├── docs/issues/M-001/
+├── docs/issues/M-001/M-001.1.md
+├── docs/issues/M-001/M-001.2.md
+├── docs/issues/M-001/M-001.3.md
+├── docs/issues/M-001/M-001.4.md
+├── docs/issues/M-001/M-001.5.md
+├── docs/issues/M-001/M-001.6.md
+├── docs/issues/M-001/M-001.7.md
+├── docs/issues/M-001/M-001.8.md
+├── docs/issues/M-001/M-001.md
 ├── docs/issues/P-001/
 ├── docs/issues/P-001/P-001.md
 ├── docs/issues/P-002/
@@ -1294,6 +1305,150 @@ piano-mentor-ai/
 ├── frontend/
 ├── frontend/.dockerignore
 ├── frontend/AGENTS.md
+├── frontend/android/
+├── frontend/android/.gitignore
+├── frontend/android/app/
+├── frontend/android/app/.gitignore
+├── frontend/android/app/build.gradle
+├── frontend/android/app/capacitor.build.gradle
+├── frontend/android/app/proguard-rules.pro
+├── frontend/android/app/src/
+├── frontend/android/app/src/androidTest/
+├── frontend/android/app/src/androidTest/java/
+├── frontend/android/app/src/androidTest/java/com/
+├── frontend/android/app/src/androidTest/java/com/getcapacitor/
+├── frontend/android/app/src/androidTest/java/com/getcapacitor/myapp/
+├── frontend/android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java
+├── frontend/android/app/src/main/
+├── frontend/android/app/src/main/AndroidManifest.xml
+├── frontend/android/app/src/main/java/
+├── frontend/android/app/src/main/java/com/
+├── frontend/android/app/src/main/java/com/androsdev/
+├── frontend/android/app/src/main/java/com/androsdev/pianomentoria/
+├── frontend/android/app/src/main/java/com/androsdev/pianomentoria/app/
+├── frontend/android/app/src/main/java/com/androsdev/pianomentoria/app/MainActivity.java
+├── frontend/android/app/src/main/res/
+├── frontend/android/app/src/main/res/drawable/
+├── frontend/android/app/src/main/res/drawable/ic_launcher_background.xml
+├── frontend/android/app/src/main/res/drawable/splash.png
+├── frontend/android/app/src/main/res/drawable-land-hdpi/
+├── frontend/android/app/src/main/res/drawable-land-hdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-land-ldpi/
+├── frontend/android/app/src/main/res/drawable-land-ldpi/splash.png
+├── frontend/android/app/src/main/res/drawable-land-mdpi/
+├── frontend/android/app/src/main/res/drawable-land-mdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-land-night-hdpi/
+├── frontend/android/app/src/main/res/drawable-land-night-hdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-land-night-ldpi/
+├── frontend/android/app/src/main/res/drawable-land-night-ldpi/splash.png
+├── frontend/android/app/src/main/res/drawable-land-night-mdpi/
+├── frontend/android/app/src/main/res/drawable-land-night-mdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-land-night-xhdpi/
+├── frontend/android/app/src/main/res/drawable-land-night-xhdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-land-night-xxhdpi/
+├── frontend/android/app/src/main/res/drawable-land-night-xxhdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-land-night-xxxhdpi/
+├── frontend/android/app/src/main/res/drawable-land-night-xxxhdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-land-xhdpi/
+├── frontend/android/app/src/main/res/drawable-land-xhdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-land-xxhdpi/
+├── frontend/android/app/src/main/res/drawable-land-xxhdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-land-xxxhdpi/
+├── frontend/android/app/src/main/res/drawable-land-xxxhdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-night/
+├── frontend/android/app/src/main/res/drawable-night/splash.png
+├── frontend/android/app/src/main/res/drawable-port-hdpi/
+├── frontend/android/app/src/main/res/drawable-port-hdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-port-ldpi/
+├── frontend/android/app/src/main/res/drawable-port-ldpi/splash.png
+├── frontend/android/app/src/main/res/drawable-port-mdpi/
+├── frontend/android/app/src/main/res/drawable-port-mdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-port-night-hdpi/
+├── frontend/android/app/src/main/res/drawable-port-night-hdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-port-night-ldpi/
+├── frontend/android/app/src/main/res/drawable-port-night-ldpi/splash.png
+├── frontend/android/app/src/main/res/drawable-port-night-mdpi/
+├── frontend/android/app/src/main/res/drawable-port-night-mdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-port-night-xhdpi/
+├── frontend/android/app/src/main/res/drawable-port-night-xhdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-port-night-xxhdpi/
+├── frontend/android/app/src/main/res/drawable-port-night-xxhdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-port-night-xxxhdpi/
+├── frontend/android/app/src/main/res/drawable-port-night-xxxhdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-port-xhdpi/
+├── frontend/android/app/src/main/res/drawable-port-xhdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-port-xxhdpi/
+├── frontend/android/app/src/main/res/drawable-port-xxhdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-port-xxxhdpi/
+├── frontend/android/app/src/main/res/drawable-port-xxxhdpi/splash.png
+├── frontend/android/app/src/main/res/drawable-v24/
+├── frontend/android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
+├── frontend/android/app/src/main/res/layout/
+├── frontend/android/app/src/main/res/layout/activity_main.xml
+├── frontend/android/app/src/main/res/mipmap-anydpi-v26/
+├── frontend/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+├── frontend/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+├── frontend/android/app/src/main/res/mipmap-hdpi/
+├── frontend/android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+├── frontend/android/app/src/main/res/mipmap-hdpi/ic_launcher_background.png
+├── frontend/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png
+├── frontend/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
+├── frontend/android/app/src/main/res/mipmap-ldpi/
+├── frontend/android/app/src/main/res/mipmap-ldpi/ic_launcher.png
+├── frontend/android/app/src/main/res/mipmap-ldpi/ic_launcher_background.png
+├── frontend/android/app/src/main/res/mipmap-ldpi/ic_launcher_foreground.png
+├── frontend/android/app/src/main/res/mipmap-ldpi/ic_launcher_round.png
+├── frontend/android/app/src/main/res/mipmap-mdpi/
+├── frontend/android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+├── frontend/android/app/src/main/res/mipmap-mdpi/ic_launcher_background.png
+├── frontend/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png
+├── frontend/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+├── frontend/android/app/src/main/res/mipmap-xhdpi/
+├── frontend/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+├── frontend/android/app/src/main/res/mipmap-xhdpi/ic_launcher_background.png
+├── frontend/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png
+├── frontend/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
+├── frontend/android/app/src/main/res/mipmap-xxhdpi/
+├── frontend/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+├── frontend/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_background.png
+├── frontend/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png
+├── frontend/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
+├── frontend/android/app/src/main/res/mipmap-xxxhdpi/
+├── frontend/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+├── frontend/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png
+├── frontend/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+├── frontend/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+├── frontend/android/app/src/main/res/values/
+├── frontend/android/app/src/main/res/values/ic_launcher_background.xml
+├── frontend/android/app/src/main/res/values/strings.xml
+├── frontend/android/app/src/main/res/values/styles.xml
+├── frontend/android/app/src/main/res/xml/
+├── frontend/android/app/src/main/res/xml/file_paths.xml
+├── frontend/android/app/src/test/
+├── frontend/android/app/src/test/java/
+├── frontend/android/app/src/test/java/com/
+├── frontend/android/app/src/test/java/com/getcapacitor/
+├── frontend/android/app/src/test/java/com/getcapacitor/myapp/
+├── frontend/android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java
+├── frontend/android/build.gradle
+├── frontend/android/capacitor.settings.gradle
+├── frontend/android/gradle/
+├── frontend/android/gradle/wrapper/
+├── frontend/android/gradle/wrapper/gradle-wrapper.jar
+├── frontend/android/gradle/wrapper/gradle-wrapper.properties
+├── frontend/android/gradle.properties
+├── frontend/android/gradlew
+├── frontend/android/gradlew.bat
+├── frontend/android/README.md
+├── frontend/android/settings.gradle
+├── frontend/android/variables.gradle
+├── frontend/assets/
+├── frontend/assets/icon-background.png
+├── frontend/assets/icon-foreground.png
+├── frontend/assets/icon-only.png
+├── frontend/assets/splash-dark.png
+├── frontend/assets/splash.png
+├── frontend/capacitor.config.ts
 ├── frontend/Dockerfile
 ├── frontend/Dockerfile.prod
 ├── frontend/next.config.ts
@@ -1384,25 +1539,27 @@ piano-mentor-ai/
 ├── frontend/public/vendor/swiper/swiper-bundle.esm.mjs
 ├── frontend/public/vendor/swiper/swiper-bundle.min.css
 ├── frontend/scripts/
+├── frontend/scripts/build-android.mjs
+├── frontend/scripts/build-mobile-assets.mjs
 ├── frontend/scripts/fetch-piano-samples.mjs
 ├── frontend/src/
 ├── frontend/src/app/
 ├── frontend/src/app/(home)/
-├── frontend/src/app/(home)/[sessionId]/
-├── frontend/src/app/(home)/[sessionId]/page.tsx
+├── frontend/src/app/(home)/HomePractice.tsx
 ├── frontend/src/app/(home)/layout.module.css
 ├── frontend/src/app/(home)/layout.tsx
 ├── frontend/src/app/(home)/page.tsx
 ├── frontend/src/app/ajustes/
-├── frontend/src/app/ajustes/[[...seccion]]/
-├── frontend/src/app/ajustes/[[...seccion]]/page.tsx
+├── frontend/src/app/ajustes/AjustesClient.tsx
 ├── frontend/src/app/ajustes/layout.tsx
+├── frontend/src/app/ajustes/page.tsx
 ├── frontend/src/app/api/
 ├── frontend/src/app/api/auth/
 ├── frontend/src/app/api/auth/[...nextauth]/
-├── frontend/src/app/api/auth/[...nextauth]/route.ts
+├── frontend/src/app/api/auth/[...nextauth]/route.web.ts
 ├── frontend/src/app/documentacion/
 ├── frontend/src/app/documentacion/page.tsx
+├── frontend/src/app/fonts.ts
 ├── frontend/src/app/globals.css
 ├── frontend/src/app/icon.svg
 ├── frontend/src/app/layout.tsx
@@ -1418,17 +1575,16 @@ piano-mentor-ai/
 ├── frontend/src/app/library/
 ├── frontend/src/app/library/page.tsx
 ├── frontend/src/app/practice/
-├── frontend/src/app/practice/[sessionId]/
-├── frontend/src/app/practice/[sessionId]/page.tsx
+├── frontend/src/app/practice/page.tsx
+├── frontend/src/app/practice/PracticeRedirect.tsx
 ├── frontend/src/app/recuperar/
-├── frontend/src/app/recuperar/[token]/
-├── frontend/src/app/recuperar/[token]/page.tsx
-├── frontend/src/app/recuperar/[token]/ResetPasswordClient.tsx
-├── frontend/src/app/recuperar/[token]/ResetPasswordForm.tsx
 ├── frontend/src/app/recuperar/AuthShell.module.css
 ├── frontend/src/app/recuperar/AuthShell.tsx
 ├── frontend/src/app/recuperar/ForgotPasswordForm.tsx
 ├── frontend/src/app/recuperar/page.tsx
+├── frontend/src/app/recuperar/RecoverGate.tsx
+├── frontend/src/app/recuperar/ResetPasswordClient.tsx
+├── frontend/src/app/recuperar/ResetPasswordForm.tsx
 ├── frontend/src/app/registro/
 ├── frontend/src/app/registro/page.tsx
 ├── frontend/src/components/
@@ -1644,9 +1800,15 @@ piano-mentor-ai/
 ├── frontend/src/components/Settings/sections/NotificationsSection.tsx
 ├── frontend/src/components/Settings/sections/PracticeSection.tsx
 ├── frontend/src/components/Settings/sections/PrivacySection.tsx
+├── frontend/src/components/Settings/settings-changes.test.ts
+├── frontend/src/components/Settings/settings-changes.ts
 ├── frontend/src/components/Settings/settings-sections.test.ts
 ├── frontend/src/components/Settings/settings-sections.ts
 ├── frontend/src/components/Settings/settings-tree.test.ts
+├── frontend/src/components/Settings/SettingsApplyBar/
+├── frontend/src/components/Settings/SettingsApplyBar/SettingsApplyBar.module.css
+├── frontend/src/components/Settings/SettingsApplyBar/SettingsApplyBar.tsx
+├── frontend/src/components/Settings/SettingsApplyBar/SettingsApplyBar.types.ts
 ├── frontend/src/components/Settings/SettingsCard/
 ├── frontend/src/components/Settings/SettingsCard/SettingsCard.tsx
 ├── frontend/src/components/Settings/SettingsCard/SettingsCard.types.ts
@@ -1656,6 +1818,9 @@ piano-mentor-ai/
 ├── frontend/src/components/Settings/SettingsCurrentSection/
 ├── frontend/src/components/Settings/SettingsCurrentSection/SettingsCurrentSection.tsx
 ├── frontend/src/components/Settings/SettingsCurrentSection/SettingsCurrentSection.types.ts
+├── frontend/src/components/Settings/SettingsGuard/
+├── frontend/src/components/Settings/SettingsGuard/SettingsGuard.tsx
+├── frontend/src/components/Settings/SettingsGuard/SettingsGuard.types.ts
 ├── frontend/src/components/Settings/SettingsPlaceholder/
 ├── frontend/src/components/Settings/SettingsPlaceholder/SettingsPlaceholder.tsx
 ├── frontend/src/components/Settings/SettingsPlaceholder/SettingsPlaceholder.types.ts
@@ -1702,8 +1867,13 @@ piano-mentor-ai/
 ├── frontend/src/lib/agent-playback.ts
 ├── frontend/src/lib/api-client.test.ts
 ├── frontend/src/lib/api-client.ts
+├── frontend/src/lib/app-routes.test.ts
+├── frontend/src/lib/app-routes.ts
+├── frontend/src/lib/assets-case.test.ts
 ├── frontend/src/lib/audio-doubles.ts
 ├── frontend/src/lib/audio-trace.ts
+├── frontend/src/lib/auth-session.test.ts
+├── frontend/src/lib/auth-session.ts
 ├── frontend/src/lib/auth-user.test.ts
 ├── frontend/src/lib/auth-user.ts
 ├── frontend/src/lib/auth.ts
@@ -1781,6 +1951,8 @@ piano-mentor-ai/
 ├── frontend/src/lib/practice-scenarios.ts
 ├── frontend/src/lib/rec-store.ts
 ├── frontend/src/lib/ronda-final-store.ts
+├── frontend/src/lib/score-clock.test.ts
+├── frontend/src/lib/score-clock.ts
 ├── frontend/src/lib/score-diag-store.test.ts
 ├── frontend/src/lib/score-diag-store.ts
 ├── frontend/src/lib/score-diagnostics.test.ts
@@ -1798,6 +1970,8 @@ piano-mentor-ai/
 ├── frontend/src/lib/session-piece.ts
 ├── frontend/src/lib/session-store.test.ts
 ├── frontend/src/lib/session-store.ts
+├── frontend/src/lib/settings-access.test.ts
+├── frontend/src/lib/settings-access.ts
 ├── frontend/src/lib/snapshot-pack.test.ts
 ├── frontend/src/lib/snapshot-pack.ts
 ├── frontend/src/lib/spotlight-dismiss.test.ts
@@ -1810,9 +1984,13 @@ piano-mentor-ai/
 ├── frontend/src/lib/spotlight-targets.ts
 ├── frontend/src/lib/swiper-decor.test.ts
 ├── frontend/src/lib/swiper-decor.ts
+├── frontend/src/lib/sync-pack.test.ts
+├── frontend/src/lib/sync-pack.ts
 ├── frontend/src/lib/synth.test.ts
 ├── frontend/src/lib/synth.ts
 ├── frontend/src/lib/transport-context.ts
+├── frontend/src/lib/use-app-routes.ts
+├── frontend/src/lib/use-corner-bubble-drag.test.ts
 ├── frontend/src/lib/use-corner-bubble-drag.ts
 ├── frontend/src/lib/use-is-tablet.test.ts
 ├── frontend/src/lib/use-is-tablet.ts
@@ -1832,9 +2010,12 @@ piano-mentor-ai/
 ├── frontend/src/lib/web-midi-store.ts
 ├── frontend/src/lib/web-midi.test.ts
 ├── frontend/src/lib/web-midi.ts
+├── frontend/src/lib/web-rewrites.test.ts
+├── frontend/src/lib/web-rewrites.ts
 ├── frontend/src/lib/websocket-client.test.ts
 ├── frontend/src/lib/websocket-client.ts
 ├── frontend/src/lib/zip.ts
+├── frontend/src/proxy.web.ts
 ├── frontend/tailwind.config.js
 ├── frontend/tsconfig.json
 ├── frontend/vitest.config.ts
@@ -1858,7 +2039,7 @@ piano-mentor-ai/
 | `README.md` | Producto PianoMentor AI: visión, alcance del MVP, principios y mapa de documentos. | Leer antes de cualquier cambio de arquitectura o comportamiento. |
 | `PLAN.md` | Cronograma y aceptación del MVP en 5 semanas: backlog, entregables semanales y Definition of Done. | Fuente de verdad de qué hacer y en qué orden; no describe estructura técnica. |
 | `ARCHITECTURE.md` | Arquitectura generada: base manual + Anexo A (filetree real) + Anexo B (tabla de este CSV). | NO editar a mano; editar docs/architecture/architecture_base.md o docs/architecture/files.csv y regenerar. |
-| `AGENTS.md` | Instrucciones persistentes del entorno: terminal PowerShell 7.6, UTF-8 sin BOM y reglas del proyecto. | Leer antes de crear o sobrescribir archivos desde herramientas. |
+| `AGENTS.md` | Instrucciones persistentes del entorno: terminal PowerShell 7.6, UTF-8 sin BOM, worktrees y ramas por vertical, puertos de desarrollo y cuenta admin de cada worktree, y reglas del proyecto. | Leer antes de crear o sobrescribir archivos desde herramientas o de levantar la app en un worktree. |
 | `GLOSSARY.md` | Definiciones de términos musicales, técnicos y pedagógicos del proyecto. | Resolver vocabulario (nota, compás, timing, acción) antes de diseñar. |
 | `.dockerignore` | Exclusiones del contexto de build Docker (raíz del repo). | Obligatorio desde que el backend se construye desde la raíz: evita subir .env, frontend/node_modules y artefactos al builder; el corpus data/midi sí entra en la imagen. |
 | `docker-compose.yml` | Orquestación local: servicios backend (FastAPI) y frontend (Next.js) con volúmenes de datos. | Arranque reproducible del MVP; base del despliegue local. El backend se construye con contexto en la raíz y dockerfile backend/Dockerfile, igual que en Render. Desde U-005 el frontend recibe también GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y AUTH_SECRET interpolados del .env raíz. |
@@ -1927,24 +2108,29 @@ piano-mentor-ai/
 | `backend/tests/test_agent_chat.py` | Chat del agente: registro de funciones (con las respuestas a la oferta del mentor, B-032.7, y point_at con su catálogo cerrado), MockProvider, memoria y endpoint (B-012.8). | Todo probado con MockProvider (sin red ni clave), incluido su bucle de dos pasos |
 | `backend/tests/test_agent_chat_integration.py` | Pruebas de integración del proveedor real (B-012.8 bloque B), marcadas como `integration`: Groq elige función de cliente y de servidor con argumentos, responde texto sin función, completa el bucle con ChatService y devuelve client_action; Gemini hace tool calling; la cadena no se rompe si un proveedor cae. Se omiten en la suite normal (addopts -m 'not integration') y se ejecutan con `python -m pytest -q -m integration`. | Única red del backend contra LLM reales; necesita claves reales, así que nunca corre en CI. Verifican el camino exacto (tool_call -> ejecución -> resultado) que el MockProvider oculta. |
 | `frontend/Dockerfile` | Imagen reproducible del frontend Next.js. | Servir la UI en local y base del despliegue en Vercel. |
-| `frontend/package.json` | Dependencias y scripts del frontend (Next.js, TypeScript, Tailwind v4 con el tema de Stitch). Bootstrap retirado el 2026-11-12; el layout nuevo va con Tailwind o CSS Modules. | Instalar y arrancar la web; no introducir frameworks CSS adicionales. |
-| `frontend/next.config.ts` | Configuración de Next.js. | Ajustes de build y runtime web. |
+| `frontend/package.json` | Dependencias y scripts del frontend (Next.js, TypeScript, Tailwind v4 con el tema de Stitch). Bootstrap retirado el 2026-11-12; el layout nuevo va con Tailwind o CSS Modules. | Instalar y arrancar la web; no introducir frameworks CSS adicionales. Desde M-001.2 incluye `build:android` (export estático verificado) y los scripts móviles de Capacitor (assets, sync y APK debug). |
+| `frontend/next.config.ts` | Configuración dual de Next.js: build web con servidor y proxy, y export estático Android (APP_TARGET=android) con rutas query y URLs de producción. | M-001.2; APP_TARGET=android activa output:'export', trailingSlash, images.unoptimized e inyecta NEXT_PUBLIC_API_URL=https://api.pianomentoria.com y NEXT_PUBLIC_WS_URL=wss://api.pianomentoria.com (sobreescribibles con .env al compilar). El build web mantiene pageExtensions con *.web.ts para NextAuth y proxy.web.ts; el Android los deja fuera. |
 | `frontend/tsconfig.json` | Configuración del compilador TypeScript, versionada desde B-027.3 con el alias @/* -> ./src/*. | Tipos estrictos en el frontend. Está en git a propósito: si se ignora, cada clon queda sin paths y los imports con @/ no resuelven. next-env.d.ts y *.tsbuildinfo siguen ignorados. |
 | `frontend/vitest.config.ts` | Configuración de Vitest del frontend: entorno node y tests de src/**/*.test.ts(x). | La suite es pura (sin DOM ni red); fija el entorno y el patrón de ficheros para que npm test, el Explorador de pruebas de VS Code y vitest run coincidan. |
 | `frontend/AGENTS.md` | Aviso que next dev escribe y reescribe para agentes (bloque nextjs-agent-rules): leer los docs de la versión instalada antes de tocar código. | Mantenido por Next; borrarlo solo recrea el cambio sin commitear, así que se versiona tal cual. |
-| `frontend/src/app/layout.tsx` | Layout global de la aplicación web. | Envoltorio común de páginas: carga Tailwind (globals.css con @import tailwindcss + @config al tema de Stitch), los estilos globales, la fuente Manrope (next/font) y los <link> de Google Fonts para Material Symbols y JetBrains Mono; monta AgentDock. Bootstrap retirado el 2026-11-12. |
+| `frontend/src/app/layout.tsx` | Layout global de la aplicación web. | Envoltorio común de páginas: carga Tailwind (globals.css con @import tailwindcss + @config al tema de Stitch), los estilos globales, la fuente Manrope (fonts.ts, next/font) y los <link> de Google Fonts para Material Symbols y JetBrains Mono; monta AgentDock. Bootstrap retirado el 2026-11-12. El empaquetado local de fuentes queda para M-001.4. |
 | `frontend/src/app/(home)/layout.tsx` | Layout de la portada, con y sin sesión de práctica activa. | La práctica es la propia portada: al compartir layout entre / y /{id}, la navegación no remonta el piano ni el panel del mentor y el chat se queda donde estaba. La sesión la monta la página [sessionId] con PracticeBridge. El transporte vive en TransportProvider (B-032.2), por encima del piano y de las páginas, para que la sesión y el piano compartan un solo reloj. |
 | `frontend/src/app/(home)/layout.module.css` | Layout de dos columnas de la portada, con o sin sesión de práctica. | B-006.4 / 100% de alto de pantalla; la columna izquierda (.main) pasa a PlaybackArea en B-007.3. Vive en el grupo (home) desde la reposición de la práctica sobre la portada. |
-| `frontend/src/app/(home)/page.tsx` | Portada sin sesión: todo lo visible vive en el layout del grupo. | Con la práctica reubicada sobre la portada, / y /{id} comparten layout; el piano y el panel del mentor no se remontan al pasar de una a otra. |
-| `frontend/src/app/(home)/[sessionId]/page.tsx` | Portada con una sesión de práctica activa: monta el puente de la sesión. | La práctica vive en /{id} sobre la portada (reposición post-B-012.1); el piano, el chat y el resto de la página ya están en el layout del grupo. |
+| `frontend/src/app/(home)/page.tsx` | Portada estática: monta HomePractice, que lee el id de sesión de la ubicación (?session= en la app, /{uuid} en la web). | M-001.2; sustituye a la página dinámica [sessionId]. La práctica sigue compartiendo layout con la portada para no remontar piano ni chat. |
 | `frontend/src/app/globals.css` | Estilos globales de la aplicación: paleta de tokens (incluidos los colores de mano de la cascada, con el violeta de la IA del acompañamiento — B-012.7), tipografía, botones y el estilo base de los inputs numéricos (flechitas del spinner en tono con la página). | Base visual de la web; los tokens de D-002.1 y B-012.7 viven aquí para que los componentes solo consuman var(...). |
-| `frontend/src/app/practice/[sessionId]/page.tsx` | Compatibilidad de la ruta antigua de práctica: redirige a /{sessionId}. | B-012.1 nació en /practice/{id}; la reposición mueve la práctica a la portada con el id en la URL, y este enlace viejo no se rompe (marcadores, guion de demo, pruebas manuales). |
 | `frontend/src/app/library/page.tsx` | Ruta /library (Server Component): AppHeader con active='library' + LibraryPage + AppFooter. | B-027.3; el catálogo y el transporte de preview viven en LibraryPage (cliente). |
-| `frontend/src/components/MidiUploader.tsx` | Selector de un MIDI a mano: valida en cliente, lo manda a POST /pieces/preview (efímero) y publica la partitura en piece-store para que suene en el piano, sin guardarla. | B-027.3; vive en el MentorPanel (Learn) y en SongDetailPanel (Library). Si no estamos en /, navega al piano tras cargarla; la subida persistente (uploadPiece) se conserva sin uso. |
+| `frontend/src/app/ajustes/layout.tsx` | Layout de /ajustes: header y footer siempre visibles con el armazón sidebar + contenido y la ruta protegida por un guard de sesión en cliente. | M-001.2; SettingsGuard sustituye al auth() de servidor para que la página sea estática y exportable; sin sesión se redirige a la portada y no se pinta contenido protegido. |
+| `frontend/src/components/Settings/SettingsApplyBar/SettingsApplyBar.tsx` | Botón flotante reutilizable «Aplicar cambios»: aparece solo cuando la sección activa tiene cambios pendientes y ejecuta el `onApply` que le pasa esa sección. | U-009.4; fijo abajo a la derecha y desplazado 88px para no tapar la burbuja del chat (FAB de 56px + margen 8px); z-index 30, por debajo del dock (40). La sección decide visibilidad y qué guardar. |
+| `frontend/src/components/Settings/settings-changes.ts` | Cambios pendientes de una sección de ajustes: mapa de valores tocados y comparación contra lo guardado. | U-009.4; `hasSettingsChanges` es puro (sin DOM ni red) y decide si la barra de aplicar cambios se muestra. |
+| `frontend/src/components/Settings/sections/AccountSection.tsx` | Sección Cuenta: perfil real de la sesión, correo de solo lectura, paleta de color del avatar con vista previa y barra «Aplicar cambios». | U-009.4; el color es el primer control funcional y su guardado es local hasta conectar PATCH /me; nombre, contraseña y cierre de sesión siguen inertes, y eliminar cuenta espera a U-009.10. |
+| `frontend/src/components/MidiUploader.tsx` | Selector de un MIDI a mano: valida en cliente, lo manda a POST /pieces/preview (efímero) y publica la partitura en piece-store para que suene en el piano, sin guardarla. | B-027.3; vive en el MentorPanel (Learn) y en SongDetailPanel (Library). Si no estamos en la portada (o en una sesión, web o app), navega al piano tras cargarla; la subida persistente (uploadPiece) se conserva sin uso. |
 | `frontend/src/components/SessionStatus.module.css` | Estilos del cuadro de estado de sesión: el acento dorado de la demostración en marcha (B-012.5). | Panel del mini cuadro del mentor; el color sale del token --gold, sin salir de la paleta. |
 | `frontend/src/components/SessionStatus.tsx` | Estado de la sesión de práctica: modo (esperando/tocando/en pausa), control efectivo (estudiante/agente con la demostración del agente en cuenta — B-012.5), indicador IA demostrando o acompañando con su ventana de compases y tempo (B-012.5/B-012.7), las intervenciones de strikes (slow_down y give_hint con strikeLabel, B-032.6), compás, estado de la conexión, la latencia medida del canal (diagnóstico), la procedencia de la última pista del agente (solo fuera de producción) y el último error; con las props opcionales muestra 'Sin sesión activa.' donde todavía no hay práctica (B-012.1). | Sustituye el marcador estático que usaba el armazón del piano (B-006.4) y lo pinta SessionStatusLive con el estado que llega por WebSocket. El control y las intervenciones salen de la lógica pura de agent-demo y agent-accompany: el backend cambia el control sin re-empujar state, así que el sobre agent_action manda. La latencia y la procedencia son diagnóstico: se ocultan en producción. |
 | `frontend/src/components/PracticeBridge.tsx` | Enlace entre la sesión de la ruta y la portada: WebSocket (estado, latencia y acciones del agente), puerto de entrada de notas, almacén de estado y la pieza que la sesión manda al piano (B-032.1). Desde B-032.2 el `t_s` de cada nota y la posición que viaja al backend salen del transporte único, y una puerta corta el audio y el envío mientras el agente demuestra. B-033.8: cada señal de práctica enviada incrementa el contador de la ronda (ronda-final-store) — es lo que habilita el chip «informe» al final; reset del latch/contador al cambiar de sessionId. | La práctica vive en /{id} sobre la portada (reposición post-B-012.1); absorbe la lógica de PracticeSession (B-012.1). No pinta nada: manda las notas al servidor (bloqueadas mientras el agente demuestra, B-012.5), publica el estado en session-store, decide si el acompañamiento se puede sonar o hay que degradarlo a demostración según la latencia del canal (B-012.7) y reconcilia la pieza del almacén con el `piece_id` de la sesión (B-032.1). La posición se manda a 4 Hz y el backend decide cuándo difundirla. Con B-032.5/B-032.6 vive además el gate-controller (activa gates por modo y emite `practice`) y aplica las decisiones del agente: `slow_down` cambia el tempo del transporte y `return_control` publica el stop con el compás demostrado, donde la práctica reanuda y rearma el gate. Con B-032.7 suscribe el bus offer-choice y traduce la respuesta del alumno a la oferta en los sobres WS (y con B-032.8 pasa onWrong al gate-controller). Con B-033.1 monta el runner de escenarios sintéticos solo en desarrollo: import dinámico guardado por NODE_ENV, que también captura los eventos dev `practice:scenario-start` (con detalle {scenario, seed}) y `practice:scenario-stop`. Ajuste del 2026-11-07: el aviso de cierre (B-032.10) se aplaza en un temporizador cancelable que el remonte cancela — StrictMode (reactStrictMode: true) simula montar-desmontar-montar en dev y, sin el aplazamiento, el desmonte simulado publicaba «Cerramos esta práctica» justo al abrir la sesión nueva. |
-| `frontend/src/components/SessionStatusLive.tsx` | Mini cuadro de estado de sesión enganchado al almacén de la práctica. B-033.2: solo en desarrollo añade el strip de pestañas Estado/Depurar (role=tablist, aria-selected), crece el panel a 340px/70vh y carga la pestaña de depuración con lazy condicional a NODE_ENV; en producción el código del menú no existe (flag en el import, no en el render). | MentorPanel es Server Component y session-store vive en cliente, así que el enganche va en este componente cliente; sin práctica abierta pinta el estado vacío de siempre. |
+| `frontend/src/components/MentorColumn/MentorColumn.tsx` | Columna del mentor de la portada: panel lateral en escritorio y chat + burbuja independiente de estado/depuración en vista tablet (≤1200 px). | En tablet no hay sitio para las dos columnas; MentorColumn monta AgentDock y SessionStatusLive como burbujas separadas, con alineación horizontal común y separación vertical. |
+| `frontend/src/components/SessionStatusLive.tsx` | Mini cuadro de estado de sesión enganchado al almacén de la práctica. B-033.2: solo en desarrollo añade el strip de pestañas Estado/Depurar y carga la pestaña de depuración con lazy condicional a NODE_ENV; en producción el código del menú no existe. Acepta márgenes X/Y configurables para reanclar la burbuja en tablet. | Enganchado a session-store y al transporte; vive dentro de MentorPanel en escritorio y como burbuja independiente junto a AgentDock en tablet. Sin práctica abierta pinta el estado vacío; el gate de debug en producción no cambia. |
+| `frontend/src/lib/use-corner-bubble-drag.ts` | Hook para arrastrar burbujas a las esquinas y reanclarlas al cambiar el tamaño del panel o del viewport. | Conserva el margen uniforme y admite márgenes horizontal y vertical independientes; cornerPosition calcula las cuatro posiciones y el estado de esquina se persiste por usuario. |
+| `frontend/src/lib/use-corner-bubble-drag.test.ts` | Tests puros de cornerPosition: márgenes X/Y independientes por esquina y compatibilidad con margen uniforme. | B-033; asegura que la burbuja de depuración pueda compartir alineación horizontal con el chat y conservar separación vertical. |
 | `frontend/src/components/SessionDebug/SessionDebug.tsx` | Pestaña «Depurar» del panel de estado (B-033.2, dev-only) con cuatro sub-pestañas: «Escenarios» (lanzar los escenarios del pianista robot de B-033.1 con relanzar y parar), «Registro» (registro en vivo de señales e intervenciones, trazas [audio] si «Traza de audio» está activa e interruptor «rec» de grabación temporal), «Informe» (el informe técnico JSON de B-033.3 + unzip descargable de B-033.5 y el botón «Reiniciar sesión») y «LLM» (caos de verificación de B-036.1: simular 429 una vez o siempre para probar los reintentos sin saturar el proveedor). | Solo se carga con NODE_ENV !== "production" (lazy en SessionStatusLive). No gobierna el transporte directamente: al lanzar un escenario hace stop + play desde 0 por las vías existentes y el resto es disparar-observar (eventos practice:scenario-* que captura PracticeBridge). El log vive en practice-debug.ts (las trazas [audio] entran por audio-trace, canal audio); el interruptor rec lo gobierna rec-store (arranque automático con robot/demostración, WAV temporal en memoria); «Reiniciar sesión» para robot/transporte/rec/registro/consola/grabación y abre una sesión NUEVA de la misma pieza (el informe y la evaluación parten de cero con el id nuevo); el informe es fetch on-demand en su sub-pestaña (la interpretación pedagógica del mentor vive en el chat, B-033.4). B-038: el preroll síncrono del lanzador de escenarios fija START_LEAD_S (antes defaultPreroll_s, que dependía del tempo). Desde 2026-12-07 la pestaña «Señal» (dev) prueba el bocadillo del mentor apuntando al logo, en modo señalizar y en modo enfocar. 2026-12-11: sub-pestaña «Sincronía» con el panel de diagnóstico de la partitura (no necesita sesión: el early-return de «sin sesión» lo exime como informe/llm/señal). |
 | `frontend/src/components/SessionDebug/SessionDebug.module.css` | Estilos de la pestaña Depurar del panel de estado (B-033.2): strip de sub-pestañas (B-033.3: Escenarios/Registro/Informe), lista de escenarios, estado del robot, registro en vivo con el anillo de entradas por canal y, de B-033.5, el interruptor «rec» de grabación temporal y el botón «Reiniciar sesión» del Informe. | Dev-only: solo se carga con NODE_ENV !== "production". Estética del panel: fondo oscuro translúcido, acento dorado, tipografía pequeña y apretada. El rec encendido marca la píldora en verde (estado vivo: grabando/WAV listo) y el Reiniciar usa el acento dorado porque borra y cambia de sesión. |
 | `frontend/src/components/SessionDebug/PracticeReport/PracticeReport.tsx` | Informe técnico de la práctica (B-033.3, dev-only): pide el informe consolidado on-demand al cambiar a «Informe» en Depurar (GET practice-report vía api-client), muestra cargando/error (session_not_found del 404 estable se pinta como sesión sin señales, no como fallo), línea de cifras (señales, compases, intervenciones) y botones copiar (clipboard), descarga del paquete .zip (B-033.5: informe.json + registro.txt + grabacion.wav si hay rec + LÉEME.md) y volver a pedir explícito; el JSON viaja con sangría legible en un pre con tabindex. | Vive como sub-pestaña «Informe» del panel Depurar (movido del chat en la revisión de B-033.3). No toca el transporte ni el WS: el informe es lectura de lo ya persistido por B-032.6 con la evaluación compacta de B-032.3. Lo puro (texto de error, formato, nombre de archivo y descarga) vive en lib/practice-report.ts y lib/snapshot-pack.ts (B-033.5: el zip puro con bytes CRC-checked); desde B-033.5 «Reiniciar sesión» vive en SessionDebug, a su lado, y la interpretación pedagógica del mentor en el chat (B-033.4). |
@@ -1997,7 +2183,7 @@ piano-mentor-ai/
 | `frontend/src/lib/session-interpretation.test.ts` | Tests de la interpretación del mentor (B-033.4): buildInterpretation con práctica real (frases de los cuatro bloques, detalles por compás, intervenciones con sus motivos y recomendaciones coherentes con lo que ocurrió), práctica perfecta (sin bloque «A mejorar»), sesión sin señales (forma vacía) y determinismo estricto. | Todo sale de la lib pura `session-interpretation.ts` sin tocar la red ni el informe: el resumen llega como el objeto `PracticeSummary` que sirve B-033.3/B-033.4. La voz debe seguir la skill del chat: primera persona del mentor, segunda del alumno, sin códigos ni siglas en las frases (nada de `gate_` ni `wrong` crudo). |
 | `frontend/src/lib/library-preview.ts` | Lógica pura del play por fila de la Library: previewStep(loadedId, songId, status) decide start, pause o resume comparando la pieza cargada con la pulsada. | B-027.3; sin pieza, otra pieza o una terminada arrancan desde el principio; la misma pieza pausada se reanuda. |
 | `frontend/src/lib/library-preview.test.ts` | Tests de la decisión del preview: sin pieza, otra pieza, pausar la que suena, reanudar la pausada y reiniciar la terminada. | Criterio de B-027.3; se ejecutan con `npm run test` (Vitest). |
-| `frontend/src/lib/piece-store.ts` | Almacén en memoria de la pieza que debe sonar en el piano: PianoPiece = subida a mano (partitura completa) o pieza del catálogo (id, título y portada, cuyas notas pide el piano al backend), con autoPlay opcional. Expone publishPianoPiece, getPianoPiece y subscribePianoPiece. | B-027.3; mismo patrón que visible-range-store (useSyncExternalStore). El subidor y la Library publican, PlaybackArea se suscribe. Al recargar se pierde y vuelve la demo, porque nada se persiste. |
+| `frontend/src/lib/piece-store.ts` | Almacén en memoria de la pieza que debe sonar en el piano: PianoPiece = subida a mano (partitura completa) o pieza del catálogo (id, título y portada, cuyas notas pide el piano al backend), con autoPlay opcional. Expone publishPianoPiece, getPianoPiece y subscribePianoPiece. B-037.5: la elección de catálogo se persiste en ?piece=<id> (replaceState, sin navegación) y se restaura en el arranque; pieceRequestFromUrl lee además play=1 (el Reproducir de la Library) y la publicación lo consume de la URL (petición de una sola vez). | B-027.3; mismo patrón que visible-range-store (useSyncExternalStore). El subidor y la Library publican, PlaybackArea se suscribe. Al recargar se pierde y vuelve la demo, porque nada se persiste. |
 | `frontend/src/lib/piece-store.test.ts` | Tests del almacén: arranque sin pieza, notificación al publicar subida o catálogo, vuelta a la demo con null, silencio si la pieza es la vigente y baja de suscriptores. | Criterio de B-027.3; se ejecutan con `npm run test` (Vitest). |
 | `frontend/src/lib/agent-demo.test.ts` | Tests de la demostración: control efectivo (demostrar bloquea y return_control desbloquea aunque el estado diga lo contrario), ventana, parámetros ausentes y etiqueta; y de demoSubScore (recorte de notas y rejilla, desplazado al 0, ventana invertida, índices acotados, sin rejilla y sin notas). | Criterio de B-012.5 (front muestra IA demostrando, bloquea input y hace sonar la ventana); se ejecutan con `npm run test` (Vitest) sin DOM. El canal de reproducción se prueba en agent-playback.test.ts. |
 | `frontend/src/lib/agent-accompany.ts` | Lógica pura del acompañamiento del agente (B-012.7): plan a partir del sobre agent_action (mano, sección y notas), mano del estudiante, etiqueta del indicador, umbral de latencia y degradación a demostración con parámetros válidos. | Sin DOM ni React; PracticeBridge decide con él si acompañar o degradar, SessionStatus pinta la etiqueta y PlaybackArea recibe el plan por el canal de agent-playback. El backend manda los tiempos relativos al inicio de la sección; aquí se pasan a absolutos para el transporte. |
@@ -2073,7 +2259,7 @@ piano-mentor-ai/
 | `frontend/src/components/AppHeader/BrandLogo/BrandLogo.tsx` | Logo de marca con barras de piano y nombre. | B-006.4; armazón estático. Lleva el atributo data-mentor-target=logo para que el mentor pueda señalarlo con point_at (prueba de la señalización). |
 | `frontend/src/components/AppHeader/BrandLogo/BrandLogo.module.css` | Estilos del logo de marca. | B-006.4; simplicidad primero. |
 | `frontend/src/components/AppHeader/BrandLogo/BrandLogo.types.ts` | Props del logo (brandName). | B-006.4. |
-| `frontend/src/components/AppHeader/MainNav/MainNav.tsx` | Navegación principal: Learn y Library son enlaces reales (next/link) a / y /library; Progress y Settings siguen deshabilitadas. | B-006.4/B-027.3; resalta la sección activa que llega por props. En código 'Progress' (el diseño pone 'Progess'). |
+| `frontend/src/components/AppHeader/MainNav/MainNav.tsx` | Navegación principal: Learn, Library y Docs son enlaces reales (next/link); Settings («Opciones») solo aparece con sesión activa y Progress sigue deshabilitada. | B-006.4/B-027.3; resalta la sección activa que llega por props. En código 'Progress' (el diseño pone 'Progess'). U-009.2: consulta fetchSignedIn y oculta «Opciones» sin usuario; el layout de /ajustes lo vuelve a comprobar en servidor. |
 | `frontend/src/components/AppHeader/MainNav/MainNav.module.css` | Estilos de la navegación principal. | B-006.4; simplicidad primero. |
 | `frontend/src/components/AppHeader/MainNav/MainNav.types.ts` | Props de navegación (active) y tipo NavSection ('learn' \| 'library') que comparten AppHeader y MainNav. | B-006.4/B-027.3. |
 | `frontend/src/components/AppHeader/MidiStatus/MidiStatus.tsx` | Indicador honesto del estado del teclado MIDI (B-035): sin soporte, denegado, sin teclado o conectado con el nombre del primer teclado; lo consume del almacén midi-store con useSyncExternalStore. | B-006.4 armazón; B-035 le da la verdad real: antes mentía con default true. La fuente la sincroniza TransportProvider (solicitud Web MIDI + hot-plug). |
@@ -2084,11 +2270,11 @@ piano-mentor-ai/
 | `frontend/src/components/AppHeader/UserAvatar/UserAvatar.types.ts` | Props del avatar (initial). | B-006.4. |
 | `frontend/src/components/AppFooter/AppFooter.tsx` | Pie de página: logo enlazado, aviso de copyright con el año actual y enlace al GitHub del autor. | Cierra las páginas; hoy lo montan la página inicial y /library. |
 | `frontend/src/components/AppFooter/AppFooter.module.css` | Estilos del pie de página. | Simplicidad primero. |
-| `frontend/src/components/PlaybackArea/PlaybackArea.tsx` | Columna principal: consume el transporte único de la portada (useTransport) y decide qué suena, por este orden: la pieza publicada en el almacén (subida a mano, o pieza del catálogo elegida en la Library, que pide sus notas al backend), o la demo p01 (el Minuet in G major, BWV Anh. 114, del catálogo). Además gestiona las intervenciones del agente: la demostración (B-012.5) recorta con demoSubScore la ventana de compases de la pieza de la sesión y la carga al tempo pedido; el acompañamiento (B-012.7) suena solo la mano que mandó el backend desde el inicio de la sección, con la pieza entera aún en la cascada, y al acabar la sección vuelve la pieza normal. Reparte player a PlayerBar y PianoStage, se suscribe al canal de comandos del agente para pausar, reanudar y parar, y decide la portada de la barra con coverForPiece (exportada y con test). | B-007.3/B-027.3/B-012.5/B-012.7/B-032.2; client component para no arrastrar AppHeader ni MentorPanel al bundle de cliente (page.tsx sigue siendo servidor). Si la pieza llega con autoPlay, arranca sola al cargarla. El transporte ya no nace aquí sino en TransportProvider (layout), así que la sesión y el piano comparten reloj; este componente sigue siendo el único punto que decide qué se carga y quién puede tocar el reloj, y el agente le manda órdenes por agent-commands y sus intervenciones llegan por agent-playback, sin que el WS toque el motor. En una ruta de sesión no carga la demo mientras la pieza de la sesión viaja al almacén (B-032.2). Mientras una intervención está activa la carga normal no la pisa (agentActiveRef) y al terminar se fuerza con reloadKey; desde B-032.6 los gates se desactivan mientras interviene la IA y, al volver el control, la práctica reanuda al inicio del compás demostrado (resumeReturn, con el tempo vigente) para que el gate se rearme. B-033.2: el switch «Modo espera» del PlayerBar multiplica esta decisión al configurar los gates (apagado, el transporte no se congela ni al volver el control tras la demo). El título y la portada de la barra también nacen aquí (la demo, el nombre del archivo subido o la ficha elegida), así que siempre nombran la pieza que suena (DEMO_PIECE_ID y DEMO_SONG_TITLE van juntos: p01 desde 2026-11-02). B-038: sin setPreroll propio (el estándar del motor manda en todos los modos) y los temporizadores de la demo de compás y del acompañamiento suman START_LEAD_S (la sección suena 2 s más tarde de lo que miden). |
+| `frontend/src/components/PlaybackArea/PlaybackArea.tsx` | Columna principal: consume el transporte único de la portada (useTransport) y decide qué suena, por este orden: la pieza publicada en el almacén (subida a mano, o pieza del catálogo elegida en la Library, que pide sus notas al backend), o la demo p01 (el Minuet in G major, BWV Anh. 114, del catálogo). Además gestiona las intervenciones del agente: la demostración (B-012.5) recorta con demoSubScore la ventana de compases de la pieza de la sesión y la carga al tempo pedido; el acompañamiento (B-012.7) suena solo la mano que mandó el backend desde el inicio de la sección, con la pieza entera aún en la cascada, y al acabar la sección vuelve la pieza normal. Reparte player a PlayerBar y PianoStage, se suscribe al canal de comandos del agente para pausar, reanudar y parar, y decide la portada de la barra con coverForPiece (exportada y con test). B-037.5: la URL manda al entrar a la portada — ?piece=<id> restaura la pieza (getPieceDetail → publishPianoPiece) y &play=1 la arranca sonando (el Reproducir de la Library navega por la ruta); pieza distinta se carga, la misma sin play no se toca y un id inexistente limpia el parámetro y cae a la demo. | B-007.3/B-027.3/B-012.5/B-012.7/B-032.2; client component para no arrastrar AppHeader ni MentorPanel al bundle de cliente (page.tsx sigue siendo servidor). Si la pieza llega con autoPlay, arranca sola al cargarla. El transporte ya no nace aquí sino en TransportProvider (layout), así que la sesión y el piano comparten reloj; este componente sigue siendo el único punto que decide qué se carga y quién puede tocar el reloj, y el agente le manda órdenes por agent-commands y sus intervenciones llegan por agent-playback, sin que el WS toque el motor. En una ruta de sesión no carga la demo mientras la pieza de la sesión viaja al almacén (B-032.2). Mientras una intervención está activa la carga normal no la pisa (agentActiveRef) y al terminar se fuerza con reloadKey; desde B-032.6 los gates se desactivan mientras interviene la IA y, al volver el control, la práctica reanuda al inicio del compás demostrado (resumeReturn, con el tempo vigente) para que el gate se rearme. B-033.2: el switch «Modo espera» del PlayerBar multiplica esta decisión al configurar los gates (apagado, el transporte no se congela ni al volver el control tras la demo). El título y la portada de la barra también nacen aquí (la demo, el nombre del archivo subido o la ficha elegida), así que siempre nombran la pieza que suena (DEMO_PIECE_ID y DEMO_SONG_TITLE van juntos: p01 desde 2026-11-02). B-038: sin setPreroll propio (el estándar del motor manda en todos los modos) y los temporizadores de la demo de compás y del acompañamiento suman START_LEAD_S (la sección suena 2 s más tarde de lo que miden). |
 | `frontend/src/components/PlaybackArea/PlaybackArea.module.css` | Estilos de la columna principal (reproductor + piano). | B-007.3; la regla vivía en page.module.css como .main y baja aquí: esta columna ya tiene dueño, que es quien reparte el transporte. |
 | `frontend/src/components/PlaybackArea/PlaybackArea.types.ts` | Props de la columna (octaves, reenviadas a PianoStage). | B-007.3. |
 | `frontend/src/components/PlaybackArea/PlaybackArea.test.ts` | Tests de coverForPiece: qué portada anuncia la barra según la pieza vigente. | Criterio del arreglo de SongInfo; sin DOM, igual que AgentDock: se prueba la decisión pura (demo, catálogo o subida), con el stub del SVG pesado de turno. |
-| `frontend/src/components/ScoreStrip/ScoreStrip.tsx` | Franja de partitura grabada (B-037.2): pentagrama de Verovio que fluye bajo una aguja, colapsable tipo Flowkey, montada en PlaybackArea bajo PianoStage. B-037.4: la partitura es INTERACTIVA — doble clic situa el motor en el punto pulsado (el dibujo viaja con easing exponencial de constante FOLLOW_TAU_MS y el motor hace seek via player.seek(t/factor)), un clic sobre una nota (o sobre un ACORDE entero: las g.note de su g.chord) la dispara por el puerto note-input (emitNoteOn/off source screen: TransportProvider la suena y Keyboard hunde la tecla, como el teclado del PC) y el arrastre hace scrub visual (scrubX = x inicial − dx, saturada a la partitura) cuyo cambio del motor se aplica SOLO al soltar; todo gesto se ignora mientras el dibujo no haya asentido en la posicion del motor (lockedRef, liberado al converger el easing) y en estados preroll/waiting (seekAllowed exportado y testeado: en preroll el seek se perderia, en waiting hay un gate). El oro de las notas sigue a la x PINTADA durante la interaccion (timeAtX). El papel de carga (2026-12-09): mientras Verovio renderiza, la franja muestra papel blanco con las 10 lineas de pauta vacias a todo el ancho (geometria real medida a escala 40, cacheada del ultimo render) y el Spinner compartido centrado; error y subida a mano conservan el texto de placeholder oscuro. Aguja SIEMPRE en el centro (2026-12-11, peticion del usuario): relleno izquierdo clonado de pauta igual al ancla (50% del viewport) que coloca la primera medida bajo la aguja sin desplazar el canvas; re-medida con ResizeObserver del viewport porque el padding izquierdo depende de su ancho. El preroll conserva el viaje de la cuenta (needleXAt). La ventana muerta del bloqueo tras un seek desaparece (2026-12-11, peticion del usuario): el easing gana un tope temporal (700 ms — el residual invisible se asienta, la cola del exponencial bajaba de 0.5 px medio segundo despues de verse quieto) y un pointerdown durante el easing deja empezar el gesto — el arrastre retira el easing al cruzar el umbral y el drop aplica el seek; los doble clics siguen bloqueados durante el asentado. Panel DEV-ONLY de diagnostico (plan A 2026-12-11): el toggle D mide conteos, deriva de reloj Verovio<->rejilla y error de x pintada (en Minuet in G: relojes en 0.2 ms, error de x hasta 66.7 px — el intra-compas es el culpable del «disparejo»). Publica las medidas del diagnóstico en score-diag-store (el panel las consume desde la franja o desde Depurar) y atiende las peticiones de re-medida del panel. | Vista de estudio del mismo reloj (B-032.2). La interaccion usa Pointer Events con captura (try/catch para eventos sinteticos) y touch-action pan-y en CSS; las notas bajo el puntero se leen en el POINTERDOWN (con captura activa el pointerup apunta al viewport, no a la nota) y los extremos los satura timeAtX (ni antes del inicio ni despues del fin). Las notas pulsadas nunca quedan colgadas (pluckRef apaga el pluck anterior antes de re-disparar). Sin barra de titulo: toggle flotante anclado con ResizeObserver y toggle en la esquina de la franja; html[data-immersive] al desplegarse o en tablet. Exporta stripTarget, stripErrorMessage y seekAllowed. La animacion de carga de la pagina (loading-service + LoadingOverlay) perdio sus keyframes con la migracion a Tailwind y vive ahora en el componente Spinner compartido. |
+| `frontend/src/components/ScoreStrip/ScoreStrip.tsx` | Franja de partitura grabada (B-037.2): pentagrama de Verovio que fluye bajo una aguja, colapsable tipo Flowkey, montada en PlaybackArea bajo PianoStage. B-037.4: la partitura es INTERACTIVA — doble clic situa el motor en el punto pulsado (el dibujo viaja con easing exponencial de constante FOLLOW_TAU_MS y el motor hace seek via player.seek(t/factor)), un clic sobre una nota (o sobre un ACORDE entero: las g.note de su g.chord) la dispara por el puerto note-input (emitNoteOn/off source screen: TransportProvider la suena y Keyboard hunde la tecla, como el teclado del PC) y el arrastre hace scrub visual (scrubX = x inicial − dx, saturada a la partitura) cuyo cambio del motor se aplica SOLO al soltar; todo gesto se ignora mientras el dibujo no haya asentido en la posicion del motor (lockedRef, liberado al converger el easing) y en estados preroll/waiting (seekAllowed exportado y testeado: en preroll el seek se perderia, en waiting hay un gate). El oro de las notas sigue a la x PINTADA durante la interaccion (timeAtX). El papel de carga (2026-12-09): mientras Verovio renderiza, la franja muestra papel blanco con las 10 lineas de pauta vacias a todo el ancho (geometria real medida a escala 40, cacheada del ultimo render) y el Spinner compartido centrado; error y subida a mano conservan el texto de placeholder oscuro. Aguja SIEMPRE en el centro (2026-12-11, peticion del usuario): relleno izquierdo clonado de pauta igual al ancla (50% del viewport) que coloca la primera medida bajo la aguja sin desplazar el canvas; re-medida con ResizeObserver del viewport porque el padding izquierdo depende de su ancho. El preroll conserva el viaje de la cuenta (needleXAt). La ventana muerta del bloqueo tras un seek desaparece (2026-12-11, peticion del usuario): el easing gana un tope temporal (700 ms — el residual invisible se asienta, la cola del exponencial bajaba de 0.5 px medio segundo despues de verse quieto) y un pointerdown durante el easing deja empezar el gesto — el arrastre retira el easing al cruzar el umbral y el drop aplica el seek; los doble clics siguen bloqueados durante el asentado. Panel DEV-ONLY de diagnostico (plan A 2026-12-11): el toggle D mide conteos, deriva de reloj Verovio<->rejilla y error de x pintada (en Minuet in G: relojes en 0.2 ms, error de x hasta 66.7 px — el intra-compas es el culpable del «disparejo»). Publica las medidas del diagnóstico en score-diag-store (el panel las consume desde la franja o desde Depurar) y atiende las peticiones de re-medida del panel. B-037.5 (plan B): con timemap disponible, la aguja y el oro siguen el mapa onset→x renormalizado por compás (score-clock) — el reloj de Verovio se lleva al de la rejilla; fallback al lineal por compás. B-037.5: la medición publica noteStaff (pentagrama por nota vía :scope > g.staff del compás pintado) que consume el pack de sincronía. | Vista de estudio del mismo reloj (B-032.2). La interaccion usa Pointer Events con captura (try/catch para eventos sinteticos) y touch-action pan-y en CSS; las notas bajo el puntero se leen en el POINTERDOWN (con captura activa el pointerup apunta al viewport, no a la nota) y los extremos los satura timeAtX (ni antes del inicio ni despues del fin). Las notas pulsadas nunca quedan colgadas (pluckRef apaga el pluck anterior antes de re-disparar). Sin barra de titulo: toggle flotante anclado con ResizeObserver y toggle en la esquina de la franja; html[data-immersive] al desplegarse o en tablet. Exporta stripTarget, stripErrorMessage y seekAllowed. La animacion de carga de la pagina (loading-service + LoadingOverlay) perdio sus keyframes con la migracion a Tailwind y vive ahora en el componente Spinner compartido. |
 | `frontend/src/components/ScoreStrip/ScoreStrip.module.css` | Estilos de la franja: viewport de 210 px con overflow hidden y BORDER-RADIUS 14 px (peticion del usuario, B-037.4), cursor grab/grabbing segun arrastre, cursor pointer sobre las notas (pulsables, B-037.4), touch-action pan-y (el gesto horizontal es de la partitura, el scroll vertical de pagina sigue), user-select none; canvas flex con el SVG CENTRADO en vertical (con los margenes de Verovio a 0 el grabado llena la franja), fondo blanco, aguja dorada, hover de nota en oro (y ACORDES enteros via g.chord:has(g.note:hover): notas conjuntas, peticion del usuario) excluyendo el area de golpe con :not(.note-hit) (los rects invisibles que permiten pulsar el hueco de las blancas), nota sonando en oro, boton flotante circular y boton de ocultar. El papel de carga (2026-12-09): mientras Verovio renderiza, la franja muestra papel blanco con las 10 lineas de pauta vacias a todo el ancho (geometria real medida a escala 40, cacheada del ultimo render) y el Spinner compartido centrado; error y subida a mano conservan el texto de placeholder oscuro. Anade el toggle D del diagnostico (espejo del ocultar, esquina izquierda, solo development). | B-037.2/B-037.4; identidad navy+oro, CSS Modules sin frameworks nuevos. Los estados de carga y error se pintan como texto de placeholder y el modo inmersivo vive en AppHeader.module.css y en el layout (home), no aqui. |
 | `frontend/src/components/ScoreStrip/ScoreStrip.types.ts` | Props de ScoreStrip: solo el transporte (player: PlaybackHandle), la misma forma que PianoStage.types, porque la aguja y la cascada son hermanos del mismo reloj. | B-037.2; el trío .tsx/.module.css/.types.ts de la casa. |
 | `frontend/src/components/ScoreStrip/ScoreStrip.test.ts` | Tests de los helpers puros de la franja: stripTarget (sin pieza → demo del catalogo; catalogo → su id; subida → no disponible), stripErrorMessage (codigos estables a mensajes) y seekAllowed de B-037.4 (stopped/paused/playing admiten situar la partitura; preroll y waiting bloquean). | La suite es sin DOM; la aguja (score-scroll) y la cache (score-xml) tienen su propio test. |
@@ -2135,7 +2321,7 @@ piano-mentor-ai/
 | `frontend/src/components/MentorPanel/MentorChat/OfferActions/OfferActions.types.ts` | Props de la franja de respuestas a la oferta del mentor (B-032.7): el modo («pending»/«repeat»), el flag del tope anti-nag, el flag de respuesta en viaje y las tres respuestas. | B-032.7; la pregunta se escribe en la burbuja, no aquí; los callbacks van al bus offer-choice, no al WS directamente. |
 | `frontend/src/components/MentorPanel/MentorChat/OfferActions/OfferActions.module.css` | Estilos de la franja de respuestas a la oferta del mentor dentro de la burbuja del chat (B-032.7). | B-032.7; franja absoluta sobre el ancho de la burbuja, en una sola línea (nowrap): si el espacio no da, con container query baja el font-size y se oculta el icono de la píldora reutilizada, nunca se apila hacia abajo. |
 | `frontend/src/components/MentorPanel/MentorChat/OfferActions/OfferActions.test.tsx` | Tests de la franja de respuestas a la oferta del mentor (B-032.7): en «pending» las dos píldoras; en «repeat» solo «Otra vez», deshabilitado por el tope anti-nag o por la respuesta en viaje; y sin caja propia. | Criterio de B-032.7; se renderiza a HTML con react-dom/server (sin DOM ni navegador) para comprobar el contrato del componente. |
-| `frontend/src/components/AgentDock/AgentDock.tsx` | Chat del agente flotante y colapsable: FAB circular cerrada por defecto con bot.svg y panel al pulsarla (D-002.5); se oculta en la portada (/ y /{id}) donde ya está el del mentor. shouldShowDock y shouldCollapseOnNavigate son los predicados puros. | El layout no re-renderiza al navegar y no puede leer la ruta, así que el pathname se lee aquí con usePathname y no en el layout (guía de layout de Next 16). Las rutas de práctica son UUID en la raíz; una ruta suelta que no lo sea se trata como página normal. D-002.5: el estado arranca cerrado, el panel queda montado y oculto (hidden) para no perder la conversación, se cierra con el botón de su cabecera u Escape, y shouldCollapseOnNavigate lo devuelve a cerrado en cada navegación. |
+| `frontend/src/components/AgentDock/AgentDock.tsx` | Chat del agente flotante y colapsable: FAB circular cerrada por defecto con bot.svg y panel al pulsarla (D-002.5); se oculta en la portada (/ y /{id}) donde ya está el del mentor. shouldShowDock y shouldCollapseOnNavigate son los predicados puros. | El layout no re-renderiza al navegar y no puede leer la ruta, así que la ubicación se lee aquí con useAppLocation y no en el layout (guía de layout de Next 16). Las rutas de práctica son UUID en la raíz en la web y ?session= en la app (M-001.2); una ruta suelta que no lo sea se trata como página normal. D-002.5: el estado arranca cerrado, el panel queda montado y oculto (hidden) para no perder la conversación, se cierra con el botón de su cabecera u Escape, y shouldCollapseOnNavigate lo devuelve a cerrado en cada navegación. |
 | `frontend/src/components/AgentDock/AgentDock.module.css` | Estilos del chat flotante y colapsable: FAB de 56px con bot.svg abajo a la derecha y panel de 340px con tope del viewport, sombra, radio, animación de apertura y ajuste bajo 900px. | B-012.8 bloque C trajo el panel fijo; D-002.5 añade la FAB y la animación dockIn (200ms). Se oculta desde el componente y no desde el CSS, porque el pathname no está disponible al pintar el layout. |
 | `frontend/src/components/AgentDock/AgentDock.test.ts` | Tests del chat flotante: shouldShowDock (oculto en la principal y en /{id} UUID en la raíz, en minúsculas y mayúsculas; visible en Library, rutas desconocidas y sin pathname) y shouldCollapseOnNavigate (colapsa al cambiar de ruta). | Criterios de B-012.8 bloque C y D-002.5; sin DOM: se prueban las decisiones puras de mostrar y de volver a cerrado, no el render. |
 | `frontend/src/components/MentorPanel/ModeSelector/ModeSelector.tsx` | Switch del modo del mentor: Observar, Mano izquierda, Dos manos y Mano derecha. | B-006.4 armazón; D-002.3 lo hace switch de 4 posiciones con un color por opción y retira Tomar Control (cualquier mano que no sea Observar implica que el estudiante toca); el estado es interno y cosmético, y los colores por opción son los mismos que tiñen la cascada (D-002.1). Sin sesión no se monta: lo decide MentorPanel (B-032.10). |
@@ -2160,7 +2346,7 @@ piano-mentor-ai/
 | `frontend/src/components/LibrarySection/SongTable/SongRow/SongRow.tsx` | Fila de la tabla: índice, portada y título (que selecciona), compositor, dificultad, duración, tempo, mejor puntaje, estado y el botón de play/pausa que hace sonar la pieza en la lista. | B-027.3; el botón alterna play/pausa (aria-pressed), avisa por aria-label del título y se deshabilita mientras se pide esa partitura. Las métricas de rendimiento siguen vacías hasta B-012/B-014. |
 | `frontend/src/components/LibrarySection/SongTable/SongRow/SongRow.module.css` | Estilos de la fila: selección, chips de dificultad, barra de puntaje, estado y botón de reproducción en dorado mientras suena. | B-027.3; simplicidad primero. |
 | `frontend/src/components/LibrarySection/SongTable/SongRow/SongRow.types.ts` | Props de la fila (song, index, selected, preview, onSelect, onPlay) y etiquetas de dificultad y estado. | B-027.3. |
-| `frontend/src/components/LibrarySection/SongDetailPanel/SongDetailPanel.tsx` | Panel de detalle de la pieza seleccionada, con acceso al piano, la práctica y carga de MIDI (B-027.3). B-023: con la subida deshabilitada para la prueba pública (flag de build), el botón y el uploader no se montan — la funcionalidad no se toca. | "Continuar en Learn" manda la pieza al piano por el almacén del navegador; "Practicar" abre una sesión real (B-012.1), publica la pieza en el almacén para que el piano la cargue al entrar (B-032.1) y lleva a su vista. |
+| `frontend/src/components/LibrarySection/SongDetailPanel/SongDetailPanel.tsx` | Panel de detalle de la pieza seleccionada, con acceso al piano, la práctica y carga de MIDI (B-027.3). B-023: con la subida deshabilitada para la prueba pública (flag de build), el botón y el uploader no se montan — la funcionalidad no se toca. | "Continuar en Learn" navega a ?piece=<id>&play=1 y la portada restaura la pieza por la ruta (B-037.5); "Practicar" abre una sesión real (B-012.1), publica la pieza en el almacén para que el piano la cargue al entrar (B-032.1) y lleva a su vista. |
 | `frontend/src/components/LibrarySection/SongDetailPanel/SongDetailPanel.module.css` | Estilos del panel de detalle. | B-027.3; simplicidad primero. |
 | `frontend/src/components/LibrarySection/SongDetailPanel/SongDetailPanel.types.ts` | Props del panel (song o null). | B-027.3. |
 | `frontend/src/components/LibrarySection/TablePagination/TablePagination.tsx` | Paginación de la tabla: Anterior/Siguiente y botones numerados, con el recuento de piezas mostradas. | B-027.3; recibe la página y los totales ya calculados por paginate(). |
@@ -2199,9 +2385,11 @@ piano-mentor-ai/
 | `backend/src/piano_mentor/migrations/0007_create_users.sql` | Tabla users mínima: google_sub UNIQUE, email, name, picture, created_at y updated_at. | U-005; solo lo que entrega Google; los datos personales quedan reservados y vacíos. |
 | `backend/tests/test_auth.py` | Tests herméticos de identidad: /auth/session (sin header, malformado, token expirado, aud distinto, sin client id, registro y re-registro) y owner_id en POST /pieces. | U-005; clave RSA de juguete y JWKS falsos, la suite nunca toca la red. |
 | `frontend/src/lib/auth.ts` | Instancia de NextAuth (Auth.js v5) con Google: sesión jwt y id_token expuesto en session.accessToken. | U-005 con el ADR 0006; GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y AUTH_SECRET; trustHost detrás de Vercel. |
-| `frontend/src/app/api/auth/[...nextauth]/route.ts` | Handlers GET/POST de Auth.js: signin, callback, session y csrf del flujo de Google. | U-005; la URI de redirección de Google Cloud apunta a /api/auth/callback/google. |
+| `frontend/src/app/api/auth/[...nextauth]/route.web.ts` | Handlers GET/POST de Auth.js (solo build web): signin, callback, session y csrf del flujo de Google. | U-005/M-001.2; la extensión .web.ts lo excluye del export Android gracias a pageExtensions de next.config.ts (allí no hay servidor NextAuth). La URI de redirección de Google Cloud apunta a /api/auth/callback/google. |
 | `frontend/src/lib/auth-user.ts` | Puente de identidad: normaliza la sesión cruda de Auth.js (id, nombre, foto y color de burbuja) para la cabecera; el registro en el backend vive en los callbacks de lib/auth.ts, ya no aquí. | U-005; también lo usan la vía de contraseña y el autologin; lo cubre auth-user.test.ts. |
 | `frontend/src/lib/auth-user.test.ts` | Tests del puente de identidad: mapeo de sesión completa (con color), sesión sin color y sin token, y sesión vacía. | U-005; Vitest, igual que api-client.test.ts. |
+| `frontend/src/lib/auth-session.ts` | Consulta única por visita a /api/auth/session: un solo fetch compartido que devuelve la identidad normalizada (nombre, correo, foto y color) y el token, o vacío si no hay sesión. | U-009.2/M-001.2; la usan MainNav para ocultar «Opciones» sin usuario, U-009.4 para pintar Cuenta y SettingsGuard como guard cliente de /ajustes. En Android el fetch da 404 al no existir NextAuth (la sesión real se conecta en M-001.3) y el guard redirige a la portada. |
+| `frontend/src/lib/auth-session.test.ts` | Tests de la consulta de sesión cliente: con token e identidad responde true, sin token o con error responde false, y la promesa se comparte una sola vez por visita. | U-009.2; sin DOM, fetch simulado con vi.stubGlobal. |
 | `frontend/src/components/AppHeader/AuthUserMenu/AuthUserMenu.tsx` | Menú de usuario de la cabecera (cliente): botón «Iniciar sesión» que abre el mini box, avatar con color aleatorio del usuario y Salir; consulta /api/auth/session y activa el autologin (AUTOLOGIN, solo fuera de producción). | U-005 (login simple añadido después); punto visible de la identidad en AppHeader; única pieza cliente de la cabecera. |
 | `frontend/src/components/AppHeader/AuthUserMenu/AuthUserMenu.module.css` | Estilos del menú de usuario: botón «Iniciar sesión», fila de avatar con color más Salir y placeholder mientras carga. | U-005; usa el amarillo #e8a13e del avatar estático. |
 | `frontend/src/components/AppHeader/AuthUserMenu/AuthUserMenu.types.ts` | Tipos del menú de usuario: AuthUserMenuStatus y AuthUserMenuProps. | U-005; triada de convención con el resto de componentes. |
@@ -2293,9 +2481,35 @@ piano-mentor-ai/
 | `frontend/src/lib/score-diagnostics.ts` | Diagnostico de sincronia partitura<->sonido (plan A 2026-12-11): analisis PURO sobre datos crudos — deriva de reloj (timemap Verovio ms contra la rejilla del motor, por primera nota de cada compas) y error de x pintada (la x que la aguja interpolaria por compas contra la x real de cada nota), mas liveClockDelta para la lectura en vivo. | El informe cuantifica las hipotesis del «va disparejo» sin corregir nada: relojes distintos (crecimiento = cambios de tempo; salto = anacrusa/repeticion) y espaciado no lineal intra-compas. Los mapas id->x/compas los mide ScoreStrip del SVG; los tests fijan el cero ideal, el crecimiento por tramos y el conteo desalineado. |
 | `frontend/src/components/ScoreStrip/ScoreStripDiagnostics.types.ts` | Props del panel de diagnostico: el transporte (para el reloj en vivo), los datos crudos y el cierre. | null en input = sin grabado: el panel no se monta. |
 | `frontend/src/components/ScoreStrip/ScoreStripDiagnostics.module.css` | Estilos del panel de diagnostico: tabla oscura monoespaciada con tokens de la casa (--panel, --gold), fija sobre la esquina inferior izquierda. | Dev-only: utilidad primero; filas de deriva coloreadas por umbral. |
-| `frontend/src/components/ScoreStrip/ScoreStripDiagnostics.tsx` | Panel DEV-ONLY del diagnostico de sincronia: conteos (rejilla/pintados/notas/onsets), tabla de deriva de reloj por compas coloreada (verde<30ms, ambra<120, rojo), peores notas por error de x y lectura en vivo del delta de reloj a 4 Hz. Vive en DOS sitios (2026-12-11): overlay fijo de la franja (floating, toggle D) y pestaña «Sincronía» del menú Depurar (inline) — se alimenta del almacén score-diag-store y del transporte por useTransport, sin props de datos. El botón «Limpiar y volver a medir» vacía el snapshot y pide re-medición. | El toggle que lo abre solo existe en development (plan A: instrumento de medicion, no correccion). El informe es puro (score-diagnostics); los datos crudos los mide ScoreStrip. Sin grabado no se monta. |
+| `frontend/src/components/ScoreStrip/ScoreStripDiagnostics.tsx` | Panel DEV-ONLY del diagnostico de sincronia: conteos (rejilla/pintados/notas/onsets), tabla de deriva de reloj por compas coloreada (verde<30ms, ambra<120, rojo), peores notas por error de x y lectura en vivo del delta de reloj a 4 Hz. Vive en DOS sitios (2026-12-11): overlay fijo de la franja (floating, toggle D) y pestaña «Sincronía» del menú Depurar (inline) — se alimenta del almacén score-diag-store y del transporte por useTransport, sin props de datos. El botón «Limpiar y volver a medir» vacía el snapshot y pide re-medición. B-037.5: el botón «Pack .zip» baja el paquete de sincronía (momento + cruce por mano + mapa + timemap + notas + MusicXML) con las fuentes pedidas al backend solo en piezas de catálogo; estados busy/ok/error inline. | El toggle que lo abre solo existe en development (plan A: instrumento de medicion, no correccion). El informe es puro (score-diagnostics); los datos crudos los mide ScoreStrip. Sin grabado no se monta. |
 | `frontend/src/lib/score-diagnostics.test.ts` | Tests del diagnostico: cero ideal con geometria proporcional, desfase creciente por tramos, conteo desalineado, error de x pintada y delta en vivo. | Geometrias sinteticas de 4 compases de 100 px; fija que el informe solo mide. |
 | `frontend/src/lib/score-diag-store.test.ts` | Tests del almacen del diagnostico: publicacion con deduplicacion, stamp creciente, limpieza avisada y peticion de re-medida. | El reset limpia el estado de modulo entre tests. |
-| `frontend/src/lib/score-diag-store.ts` | Almacen del snapshot medido por el diagnostico de sincronia (plan A): ScoreStrip publica los mapas id->x/id->compas y las cajas tras cada medicion; el panel los consume donde este montado (franja o Depurar), y el boton «Limpiar y volver a medir» limpia el snapshot y pide re-medir via requestScoreDiagRemeasure. | Mismo patron que score-strip-store (useSyncExternalStore, snapshot inmutable); vive en memoria y es DEV-ONLY. Publicar deduplica (medicion identica = sin aviso); dos juegos de listeners: datos (React) y re-medicion (ScoreStrip). |
+| `frontend/src/lib/score-diag-store.ts` | Almacen del snapshot medido por el diagnostico de sincronia (plan A): ScoreStrip publica los mapas id->x/id->compas y las cajas tras cada medicion; el panel los consume donde este montado (franja o Depurar), y el boton «Limpiar y volver a medir» limpia el snapshot y pide re-medir via requestScoreDiagRemeasure. B-037.5: publica también noteStaff (id de nota → pentagrama dentro de su compás: 0 derecha, 1 izquierda) para el cruce por mano del pack de sincronía. | Mismo patron que score-strip-store (useSyncExternalStore, snapshot inmutable); vive en memoria y es DEV-ONLY. Publicar deduplica (medicion identica = sin aviso); dos juegos de listeners: datos (React) y re-medicion (ScoreStrip). |
+| `frontend/src/lib/assets-case.test.ts` | Guardian del casing de assets: cada ruta /assets/... literal del codigo (ts/tsx/css) debe existir en public/ con exactamente las mismas mayusculas y minusculas, y los nombres de las plantillas dinamicas (p. ej. icon: \X\" para icons/${icon}.svg) deben existir con ese casing." | El despliegue corre en Linux (case-sensitive) y el desarrollo en Windows (case-insensitive): una referencia Info.svg para info.svg funciona en local y da 404 en produccion (Googlebot llego a indexar el 404). Compara contra el listado real del directorio, no contra stat, porque el fs de Windows no distingue mayusculas. Ejecutar con `npm run test`. |
+| `frontend/src/lib/score-clock.ts` | Mapa onset→x desde el timemap (plan B, B-037.5): renormaliza cada onset del timemap de Verovio al reloj de la rejilla por compás (verovioStart(k) contra gridStart(k), mapa lineal por tramos con punto final en el fin de la pieza) — el supuesto «el XML comparte reloj con el motor» es falso en corpus con compases desbordados (Ase's Death: +4.8 s cada 4 compases hasta 52.8 s). Expone la aguja interpolando entre las x pintadas de los onsets (onsetXAt, con preroll extrapolado), la ventana de ids para el oro (onsetIdsInWindow) y la inversa para la interacción (onsetTimeAt). | Puro y testeable sin DOM (score-clock.test.ts). Null sin timemap/rejilla/cajas → los consumidores caen al lineal de score-scroll (comportamiento de siempre, piezas sanas). La deriva que mide el diagnóstico plan A queda como métrica de calidad de corpus. |
+| `frontend/src/lib/score-clock.test.ts` | Tests del mapa onset→x (plan B, B-037.5): renormalización con relojes desalineados (el primer onset de cada compás cae en su gridStart), ritmo intra-compás conservado (fracción del compás escrito), caso ideal degenerado, preroll extrapolado, saturaciones de la aguja, ventana de ids del oro, inversa ida-y-vuelta, anclas no-monótonas filtradas y fallbacks (sin timemap, sin x). | Puro y sin DOM, como score-diagnostics.test.ts. |
+| `frontend/src/lib/sync-pack.ts` | Pack de sincronía partitura<->cascada (B-037.5): captura el instante (aguja, oro por ventana de rejilla, cascada congelada, notas MIDI en horizonte), cruce escrito<->MIDI compás a compás POR MANO (parseo del MusicXML renormalizado a rejilla) con los desacuerdos marcados, mapa de anclas e informe plan A; lo ensambla en .zip (zip.ts) con README y lo baja, para depurar el desfase con agentes externos. Dev-only; puro salvo la descarga. | Mismo patrón que snapshot-pack (B-033.5): usa las MISMAS funciones que la UI (buildOnsetMap, onsetIdsInWindow, onsetXAt, fallingNotes, analyzeScoreSync, musicalPosition), así que describe lo que la pantalla pinta. El botón vive en el panel de diagnóstico de la franja (ScoreStripDiagnostics). |
+| `frontend/scripts/build-android.mjs` | Runner del build Android (export estático): lanza `next build` con APP_TARGET=android y verifica que out/ tiene las páginas estáticas y que no se coló el servidor (route handler de NextAuth ni proxy). | M-001.2; `npm run build:android`. Capacitor copia out/ al APK con `npm run android:sync`. |
+| `frontend/src/app/(home)/HomePractice.tsx` | Puente cliente de la portada: lee el id de sesión de la ubicación (?session= en la app, /{uuid} en la web) y monta PracticeBridge. | M-001.2; la práctica sigue compartiendo layout con la portada, así el piano y el chat no se remontan al abrir una sesión. |
+| `frontend/src/app/ajustes/page.tsx` | Página estática /ajustes: monta en cliente la sección que llega por ?s= (app) o /ajustes/{slug} (web). | M-001.2; sustituye al catch-all [[...seccion]] para que el export estático no necesite rutas dinámicas. |
+| `frontend/src/app/ajustes/AjustesClient.tsx` | Resuelve en cliente la sección de ajustes activa, redirige /ajustes a la sección por defecto y avisa si el slug no existe. | M-001.2; la página ya es estática y el slug llega por ?s= (app) o por el path (web, rewrite del proxy). No añade funcionalidad a las secciones placeholder. |
+| `frontend/src/app/practice/page.tsx` | Compatibilidad estática de la ruta antigua de práctica: /practice?session=<id> redirige en cliente a la portada con la sesión. | M-001.2; en la web /practice/{id} lo redirige antes el proxy a /{id}. Sin sesión, vuelve a la portada. |
+| `frontend/src/app/practice/PracticeRedirect.tsx` | Redirección cliente de /practice?session=<id> a la portada: /?session=<id> en la app o /{id} en la web. | M-001.2; la página es estática y lee el id del query con los helpers de rutas. |
+| `frontend/src/app/recuperar/page.tsx` | Página estática /recuperar: monta RecoverGate, que decide entre el formulario de solicitud y el de nueva contraseña. | M-001.2; en la app el token llega en ?token= y en la web el proxy reescribe /recuperar/{token} a /recuperar?token={token}. |
+| `frontend/src/app/recuperar/RecoverGate.tsx` | Decide en cliente qué formulario de recuperación mostrar según haya token o no en la ubicación. | M-001.2; en la app el token llega en ?token= y en la web (rewrite del proxy) en el path /recuperar/{token}. |
+| `frontend/src/app/recuperar/ResetPasswordClient.tsx` | Cliente del formulario de nueva contraseña: lee el token de la ubicación y envía la nueva contraseña al backend. | M-001.2; movido de recuperar/[token] a recuperar/ y recibe el token como prop desde RecoverGate; usa los helpers de rutas para el enlace de vuelta. |
+| `frontend/src/app/recuperar/ResetPasswordForm.tsx` | Formulario de restablecimiento de contraseña con validación y estados de envío. | M-001.2; se mantiene igual salvo la navegación de vuelta con los helpers de rutas (compatible web y Android). |
+| `frontend/src/app/fonts.ts` | Punto único de carga de la fuente Manrope (next/font) para el layout global. | M-001.2; aísla la llamada a next/font/google para que M-001.4 la sustituya por fuentes locales (next/font/local con woff2) sin tocar el layout. |
+| `frontend/src/components/Settings/SettingsGuard/SettingsGuard.tsx` | Guard cliente de /ajustes: comprueba la sesión (fetchSignedIn) y solo entonces pinta el contenido; si es anónima redirige a la portada. | M-001.2; sustituye al auth() de servidor para que el mismo layout sirva en la web y en el export estático Android. |
+| `frontend/src/components/Settings/SettingsGuard/SettingsGuard.types.ts` | Props del guard de sesión de /ajustes: el contenido protegido (layout completo de ajustes). | M-001.2. |
+| `frontend/src/components/Settings/settings-sections.ts` | Catálogo de secciones de /ajustes (slug, etiqueta, icono, grupo y fase) y helpers de ruta y de sección activa, con rutas distintas por target (web /ajustes/{slug}; app /ajustes?s={slug}). | U-009/M-001.2; settingsHref, resolveActiveSlugFromLocation, resolveSettingsPage y findSettingsSection se apoyan en app-routes para no repartir condiciones de plataforma. |
+| `frontend/src/lib/app-routes.ts` | Helpers puros de rutas de la app (web vs Android) para centralizar las URLs con path (web) y con query (app) sin repartir condiciones de plataforma por los componentes. | M-001.2; la web conserva /{id}, /recuperar/{token} y /ajustes/{seccion}; el export estático Android usa /?session=, /recuperar?token= y /ajustes?s=. |
+| `frontend/src/lib/app-routes.test.ts` | Tests puros de los helpers de rutas web/Android: construcción de URLs y lectura de parámetros (sesión, recuperación y ajustes). | M-001.2; sin DOM ni hooks de Next, se prueba la capa pura que usan las rutas estáticas de la app y las páginas web. |
+| `frontend/src/lib/web-rewrites.ts` | Traducción pura de las URLs históricas de la web (path) a las rutas query que sirve el árbol estático: /{uuid}, /practice/{id}, /recuperar/{token} y /ajustes/{slug}. | M-001.2; la consume proxy.web.ts del build web para conservar la URL visible con rewrite (y redirigir /practice/{id}). El build Android no incluye el proxy ni necesita estas reglas. |
+| `frontend/src/lib/web-rewrites.test.ts` | Tests puros de la traducción de URLs históricas de la web a las páginas query (rewrites) y de la redirección de la ruta antigua de práctica. | M-001.2; sin servidor ni proxy real, se prueba la decisión que aplica proxy.web.ts y que el resto de rutas pasan sin tocar. |
+| `frontend/src/lib/settings-access.ts` | Decisión pura del guard de sesión de /ajustes a partir del resultado de la consulta de sesión cliente. | M-001.2; sin DOM para poder probar los tres estados (comprobando, permitido, redirigir a la portada). |
+| `frontend/src/lib/settings-access.test.ts` | Tests puros del guard cliente de /ajustes: comprobando, permitido con sesión y redirección sin sesión. | M-001.2; sin DOM ni hooks, se prueba la decisión que usa SettingsGuard. |
+| `frontend/src/lib/use-app-routes.ts` | Hook cliente que expone pathname y query visibles para resolver las rutas de la app y de la web con los helpers puros de app-routes. | M-001.2. No usa useSearchParams (obligaría a Suspense y a renderizar en cliente todo el árbol del export): lee window.location, se suscribe a pushState/replaceState/popstate y normaliza la instantánea de servidor/hidratación a la página estática sin query para evitar desajustes de hidratación (#418). |
+| `frontend/src/proxy.web.ts` | Proxy del build web: conserva las URLs actuales (/{uuid}, /recuperar/{token}, /ajustes/{slug}) con rewrite a las páginas query y redirige /practice/{id} a /{id}. | M-001.2; la extensión .web.ts lo excluye del build Android (allí no hay servidor ni proxy) gracias a pageExtensions de next.config.ts. Solo actúa sobre las formas históricas; el resto de rutas siguen de largo. |
 
 _Para añadir un archivo nuevo: agrega su fila en `docs/architecture/files.csv` y ejecuta `python docs/architecture/generate_architecture.py`._

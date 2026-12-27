@@ -9,6 +9,8 @@ import {
   SETTINGS_SECTIONS,
   findSettingsSection,
   resolveActiveSlug,
+  resolveActiveSlugFromLocation,
+  resolveSettingsPage,
   sectionsOf,
   settingsHref,
 } from "./settings-sections";
@@ -46,5 +48,50 @@ describe("catálogo de ajustes", () => {
     expect(resolveActiveSlug("/ajustes/admin/piezas/")).toBe("admin/piezas");
     expect(resolveActiveSlug("/library")).toBeUndefined();
     expect(resolveActiveSlug("/ajustes/inexistente")).toBeUndefined();
+  });
+
+  it("construye la ruta de cada sección según el target", () => {
+    expect(settingsHref("perfil", "web")).toBe("/ajustes/perfil");
+    expect(settingsHref("perfil", "android")).toBe("/ajustes?s=perfil");
+    expect(settingsHref("admin/piezas", "android")).toBe("/ajustes?s=admin%2Fpiezas");
+  });
+
+  it("resuelve la sección activa desde path (web) o query (app)", () => {
+    expect(resolveActiveSlugFromLocation({ pathname: "/ajustes/perfil", search: "" }, "web")).toBe("perfil");
+    expect(resolveActiveSlugFromLocation({ pathname: "/ajustes", search: "" }, "web")).toBe(
+      DEFAULT_SETTINGS_SLUG,
+    );
+    expect(resolveActiveSlugFromLocation({ pathname: "/ajustes", search: "?s=perfil" }, "android")).toBe(
+      "perfil",
+    );
+    expect(
+      resolveActiveSlugFromLocation({ pathname: "/ajustes", search: "?s=admin%2Fpiezas" }, "android"),
+    ).toBe("admin/piezas");
+    expect(resolveActiveSlugFromLocation({ pathname: "/ajustes", search: "" }, "android")).toBe(
+      DEFAULT_SETTINGS_SLUG,
+    );
+    expect(resolveActiveSlugFromLocation({ pathname: "/library", search: "" }, "web")).toBeUndefined();
+    expect(
+      resolveActiveSlugFromLocation({ pathname: "/ajustes", search: "?s=inexistente" }, "android"),
+    ).toBeUndefined();
+  });
+
+  it("resuelve la página de ajustes: default sin slug, sección válida o missing", () => {
+    expect(resolveSettingsPage({ pathname: "/ajustes", search: "" }, "web")).toEqual({
+      kind: "default",
+    });
+    expect(resolveSettingsPage({ pathname: "/ajustes/perfil", search: "" }, "web")).toMatchObject({
+      kind: "section",
+      section: { slug: "perfil" },
+    });
+    expect(
+      resolveSettingsPage({ pathname: "/ajustes", search: "?s=admin%2Fpiezas" }, "android"),
+    ).toMatchObject({ kind: "section", section: { slug: "admin/piezas" } });
+    expect(
+      resolveSettingsPage({ pathname: "/ajustes", search: "?s=inexistente" }, "android"),
+    ).toEqual({ kind: "missing" });
+    expect(resolveSettingsPage({ pathname: "/library", search: "" }, "web")).toEqual({
+      kind: "missing",
+    });
   });
 });

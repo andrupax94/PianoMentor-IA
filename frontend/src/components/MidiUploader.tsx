@@ -5,16 +5,16 @@
 
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { HOME_ROUTE, isSessionLocation } from "../lib/app-routes";
+import { useAppLocation } from "../lib/use-app-routes";
 import { ApiError, previewPiece } from "../lib/api-client";
 import { publishPianoPiece } from "../lib/piece-store";
 import styles from "./MidiUploader.module.css";
 const ALLOWED_EXTENSIONS = [".mid", ".midi"];
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB, espejo orientativo del backend
-/** Página del piano: donde suena lo que se elige aquí. */
-const PIANO_PATH = "/";
 
 type LoadState =
   | { kind: "idle" }
@@ -36,7 +36,7 @@ function validateClientSide(file: File): string | null {
 
 export function MidiUploader() {
   const router = useRouter();
-  const pathname = usePathname();
+  const location = useAppLocation();
   const [state, setState] = useState<LoadState>({ kind: "idle" });
   const [selectedName, setSelectedName] = useState<string | null>(null);
 
@@ -79,8 +79,11 @@ export function MidiUploader() {
         duration: piece.duration_seconds,
         notes: piece.notes_total,
       });
-      // Desde la Library hay que ir al piano; en la página principal ya estamos.
-      if (pathname !== PIANO_PATH) router.push(PIANO_PATH);
+      // Desde la Library hay que ir al piano; en la portada (con o sin sesión)
+      // ya estamos, tanto en web como en la app.
+      const onPiano =
+        location.pathname === HOME_ROUTE || isSessionLocation(location);
+      if (!onPiano) router.push(HOME_ROUTE);
     } catch (error) {
       const message =
         error instanceof ApiError

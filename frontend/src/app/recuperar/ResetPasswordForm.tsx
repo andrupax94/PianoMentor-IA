@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { resetPassword } from "@/lib/api-client";
-import styles from "../AuthShell.module.css";
+import styles from "./AuthShell.module.css";
 
 type Status = "idle" | "sending" | "done" | "invalid";
 

@@ -237,7 +237,8 @@ export class ApiError extends Error {
 }
 
 function getBaseUrl(): string {
-  return (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
+  // En Android, next.config.ts inyecta producción por defecto (M-001).
+  return (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 }
 
 // --- Sesión actual para las piezas de uso personal (p65) --------------------
