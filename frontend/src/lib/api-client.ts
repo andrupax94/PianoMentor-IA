@@ -1,6 +1,9 @@
 // description: Cliente HTTP tipado hacia FastAPI con tipos de los contratos Pydantic (PieceResponse con source y deduplicated; PieceNotesResponse con la rejilla PieceMeasures y los opcionales tracks/chords y PlayableNote.hand de B-009.3; PieceCatalogItem para la lista del catálogo) y errores ApiError con código estable. Expone previewPiece (POST /pieces/preview, efímero), getPieceList (GET /pieces?source=corpus|upload), getPieceNotes (con opciones withHands/withChords) y uploadPiece (conservado sin uso, ahora con id_token opcional de Google para owner_id); desde B-012.1 añade createSession (POST /sessions) y getSessionState (GET /sessions/{id}/state) con los tipos SessionResponse/SessionState, los estados idle/playing/paused y el control student/agent; y desde B-012.8 añade sendAgentMessage (POST /agent/chat) con los tipos AgentChatRequest/AgentChatResponse, AgentClientAction y AgentToolCall; desde B-012.6 añade runAgentStep (POST /sessions/{id}/agent-step) con el tipo AgentStepResponse (action, status, provider, reason y used_fallback); desde U-005 añade registerAuthSession (POST /auth/session) con AuthUser/AuthSessionResponse y los códigos auth_*, y loginWithPassword (POST /auth/login) para el login simple con contraseña (AuthLoginResponse con access_token); desde B-033.3 añade getPracticeReport (GET /sessions/{id}/practice-report, con PracticeReport y sus bloques) y desde B-033.4 los tipos del resumen determinista (PracticeSummary y sus subobjetos) y la bandera ephemeral del turno de chat que no graba historial. B-033.8: finishSession (POST /sessions/{id}/finish, estado terminal finished) y startSessionRun (POST /sessions/{id}/runs); SessionStatus acepta finished.
 // context: Único punto de llamadas REST desde componentes; usado por B-004 y reutilizado por B-012. La subida persistente se conserva a propósito, aunque hoy la interfaz use previewPiece. Los campos de B-009.3 son opcionales en los tipos y no los pide ningún componente todavía: el uso visible (manos, acordes) es de B-012. Los códigos session_not_found, invalid_event_payload y ws_error se reconocen como errores estables, al igual que invalid_chat_payload, unknown_tool y tool_failed del chat; los auth_* de identidad llegan con U-005.
 
+import { getAccessToken, notifyAuthInvalid, resetAuthTokenCache } from "./auth-token";
+import { isInvalidAuthError } from "./auth-provider.types";
+
 export interface PieceMetadata {
   tracks: number | null;
   duration_seconds: number | null;
@@ -245,22 +248,9 @@ function getBaseUrl(): string {
 // Las piezas con `visibility: "admin"` del catálogo solo responden con el
 // header Authorization (el listado, la ficha, las notas y la partitura devuelven
 // 404 para el resto de cuentas), así que esas llamadas traen el token de la
-// sesión jwt de Auth.js (GET /api/auth/session). Se cachea por visita: sin
-// sesión el backend contesta 404 y la pieza simplemente no existe.
-let sessionTokenPromise: Promise<string | null> | null = null;
-
-function currentAccessToken(): Promise<string | null> {
-  if (!sessionTokenPromise) {
-    sessionTokenPromise = fetch("/api/auth/session", { headers: { Accept: "application/json" } })
-      .then((response: Response) =>
-        response.ok ? (response.json() as Promise<{ accessToken?: string | null } | null>) : null,
-      )
-      .then((session) => session?.accessToken ?? null)
-      .catch(() => null);
-  }
-  return sessionTokenPromise;
-}
-
+// sesión de la plataforma (M-001.3: fachada auth-session; en web NextAuth y en
+// Android el almacén seguro). Sin sesión el backend contesta 404 y la pieza
+// simplemente no existe.
 /**
  * Cabecera Authorization con el token de la sesión actual.
  *
@@ -268,13 +258,13 @@ function currentAccessToken(): Promise<string | null> {
  * sin header y el backend aplica el 404 de las piezas de uso personal.
  */
 async function sessionHeaders(): Promise<Record<string, string> | undefined> {
-  const token = await currentAccessToken();
+  const token = await getAccessToken();
   return token ? { Authorization: `Bearer ${token}` } : undefined;
 }
 
 /** Vuelca la caché del token de sesión: la piden el cierre de sesión y los tests. */
 export function resetSessionAccessToken(): void {
-  sessionTokenPromise = null;
+  resetAuthTokenCache();
 }
 
 /** Extrae el detalle {code, message} que FastAPI devuelve en los HTTPException del backend. */
@@ -313,7 +303,14 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 
   if (!response.ok) {
-    throw await toApiError(response);
+    const error = await toApiError(response);
+    // Token caducado o inválido en una llamada autenticada (no en los
+    // endpoints de identidad, donde auth_invalid_token puede ser el token de
+    // recuperación): la sesión se limpia y se pide login de nuevo (M-001.3).
+    if (isInvalidAuthError(error) && !path.startsWith("/api/v1/auth/")) {
+      notifyAuthInvalid();
+    }
+    throw error;
   }
 
   try {

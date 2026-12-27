@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { homeRoute } from "../../../lib/app-routes";
-import { fetchSignedIn } from "../../../lib/auth-session";
+import { fetchSignedIn, subscribeAuthSession } from "../../../lib/auth-session";
 import { settingsAccessFromSignedIn } from "../../../lib/settings-access";
 import type { SettingsGuardProps } from "./SettingsGuard.types";
 
@@ -25,8 +25,14 @@ export function SettingsGuard({ children }: SettingsGuardProps) {
         if (alive) setSignedIn(false);
       },
     );
+    // En Android el logout o la caducidad no recargan: el guard reacciona
+    // cerrando el acceso y redirigiendo a la portada.
+    const off = subscribeAuthSession((session) => {
+      if (alive) setSignedIn(session.user !== null);
+    });
     return () => {
       alive = false;
+      off();
     };
   }, []);
 

@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { fetchSignedIn } from "../../../lib/auth-session";
+import { fetchSignedIn, subscribeAuthSession } from "../../../lib/auth-session";
 import styles from "./MainNav.module.css";
 import type { MainNavProps } from "./MainNav.types";
 
@@ -32,8 +32,12 @@ export function MainNav({ active = "learn" }: MainNavProps) {
     void fetchSignedIn().then((value) => {
       if (mounted) setSignedIn(value);
     });
+    // En Android el login/logout no recargan la página: «Opciones» aparece o
+    // desaparece al cambiar la sesión (en web no emite eventos).
+    const off = subscribeAuthSession((session) => setSignedIn(session.user !== null));
     return () => {
       mounted = false;
+      off();
     };
   }, []);
 

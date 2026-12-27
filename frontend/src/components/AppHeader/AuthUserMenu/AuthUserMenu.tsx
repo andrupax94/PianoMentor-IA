@@ -1,17 +1,22 @@
-// description: Menú de usuario de la cabecera (cliente): botón «Iniciar sesión» que abre el mini box, avatar con color aleatorio del usuario y Salir; consulta /api/auth/session y activa el autologin (AUTOLOGIN, solo fuera de producción).
-// context: U-005 (login simple añadido después); punto visible de la identidad en AppHeader; única pieza cliente de la cabecera.
-
-// Auth.js (/api/auth/session) en una única lectura al montar; el botón
-// "Iniciar sesión" abre el mini box (AuthSignInModal) y el registro en el
-// backend ocurre en los callbacks de lib/auth.ts, aquí nada va al backend.
+// description: Menú de usuario de la cabecera (cliente): botón «Iniciar sesión» que abre el mini box, avatar con color aleatorio del usuario y Salir; usa la fachada de sesión común (web NextAuth o Android FastAPI/Keystore), valida el token contra el backend y activa el autologin (AUTOLOGIN, solo fuera de producción).
+// context: U-005 (login simple añadido después); M-001.3 lo desacopla de next-auth/react y de /api/auth/session para que el mismo componente funcione en web y en Android.
 
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { signIn, signOut } from "next-auth/react";
 
-import { toAuthUserInfo, type AuthSessionRaw, type AuthUserInfo } from "../../../lib/auth-user";
-import { ApiError, registerAuthSession } from "../../../lib/api-client";
+import { registerAuthSession } from "../../../lib/api-client";
+import { consumeLoginRequest } from "../../../lib/auth-events";
+import {
+  authReloadsOnChange,
+  getSession,
+  invalidateSession,
+  isInvalidAuthError,
+  signInWithPassword,
+  signOut,
+  subscribeAuthSession,
+} from "../../../lib/auth-session";
+import type { AuthUserInfo } from "../../../lib/auth-user";
 import { AuthSignInModal } from "./AuthSignInModal/AuthSignInModal";
 import { UserAvatar } from "../UserAvatar/UserAvatar";
 import styles from "./AuthUserMenu.module.css";
@@ -32,28 +37,45 @@ export function AuthUserMenu({ fallbackInitial = "A" }: AuthUserMenuProps) {
   // Escucha evento global para abrir el modal desde componentes hermanos (p.ej. RegisterWizard).
   useEffect(() => {
     function onOpenLogin() {
+      consumeLoginRequest();
       setModalOpen(true);
     }
     window.addEventListener("piano-mentor:open-login", onOpenLogin);
     return () => window.removeEventListener("piano-mentor:open-login", onOpenLogin);
   }, []);
 
-  // Una única consulta al montar. El sign-in y el sign-out recargan la
-  // página entera (redirect de Google o del login con contraseña), con lo
-  // que este efecto vuelve a ejecutarse: no hace falta escuchar la sesión.
+  // En Android la sesión cambia sin recargar (login nativo, caducidad, logout);
+  // la web mantiene su recarga completa y no emite eventos.
+  useEffect(
+    () =>
+      subscribeAuthSession((session) => {
+        if (session.user) {
+          setUser(session.user);
+          setStatus("signed");
+        } else {
+          setUser(null);
+          setStatus("anonymous");
+        }
+      }),
+    [],
+  );
+
+  // Una única consulta al montar. En web el sign-in y el sign-out recargan la
+  // página entera; en Android la suscripción de arriba mantiene la UI al día.
   // Además se valida el token contra el backend: si caducó (id_token de
-  // Google ~1 h, JWT propio 12 h) la sesión local de Auth.js ya no sirve y
-  // se limpia para que la UI no mienta (icono de usuario sin piezas).
+  // Google ~1 h, JWT propio 12 h) la sesión local ya no sirve y se limpia
+  // para que la UI no mienta (icono de usuario sin piezas).
   useEffect(() => {
     let active = true;
 
     (async () => {
       try {
-        const response = await fetch("/api/auth/session", { cache: "no-store" });
-        const raw: AuthSessionRaw | null = response.ok ? await response.json() : null;
+        const { user: info, accessToken } = await getSession();
         if (!active) return;
-        const { user: info, accessToken } = toAuthUserInfo(raw ?? null);
         if (!info) {
+          // Si la caducidad local ya pidió login antes de montar la cabecera,
+          // se recupera la petición pendiente y se abre el modal.
+          if (consumeLoginRequest()) setModalOpen(true);
           setStatus("anonymous");
           return;
         }
@@ -62,19 +84,13 @@ export function AuthUserMenu({ fallbackInitial = "A" }: AuthUserMenuProps) {
           try {
             await registerAuthSession(accessToken);
           } catch (err) {
-            if (
-              err instanceof ApiError &&
-              (err.code === "auth_invalid_token" ||
-                err.code === "auth_invalid_header" ||
-                err.code === "auth_missing_header")
-            ) {
+            if (isInvalidAuthError(err)) {
               if (!active) return;
-              await signOut({ redirect: false });
+              await invalidateSession();
               if (active) {
                 setUser(null);
                 setStatus("anonymous");
               }
-              window.location.reload();
               return;
             }
             // Otro error (backend caído, etc.): conservamos la sesión local.
@@ -97,7 +113,7 @@ export function AuthUserMenu({ fallbackInitial = "A" }: AuthUserMenuProps) {
   // caducado al llamar al backend y avisar aquí para limpiar la sesión.
   useEffect(() => {
     function onInvalid() {
-      void signOut({ redirect: false }).then(() => window.location.reload());
+      void invalidateSession();
     }
     window.addEventListener("piano-mentor:auth-invalid", onInvalid);
     return () => window.removeEventListener("piano-mentor:auth-invalid", onInvalid);
@@ -110,12 +126,27 @@ export function AuthUserMenu({ fallbackInitial = "A" }: AuthUserMenuProps) {
   useEffect(() => {
     if (status !== "anonymous" || !autologinRequested()) return;
     setStatus("loading");
-    void signIn("credentials", { autologin: "1" })
+    void signInWithPassword("", "", { autologin: true })
+      .then((result) => {
+        if (!result.ok) {
+          setStatus("anonymous");
+          return;
+        }
+        if (authReloadsOnChange) return; // la web recarga al iniciar sesión
+        return getSession().then(({ user: info }) => {
+          if (info) {
+            setUser(info);
+            setStatus("signed");
+          } else {
+            setStatus("anonymous");
+          }
+        });
+      })
       .catch(() => setStatus("anonymous"));
   }, [status]);
 
   const handleSignOut = () => {
-    void signOut().then(() => window.location.reload());
+    void signOut();
   };
 
   let content: ReactNode;

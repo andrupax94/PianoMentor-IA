@@ -1,5 +1,5 @@
 // description: Configuración de Next.js con build dual: web (servidor Next, URLs con path) y Android (export estático con rutas query).
-// context: M-001.2; APP_TARGET=android activa output:"export", trailingSlash e images.unoptimized y deja fuera los ficheros *.web.ts (route handler de NextAuth y proxy web). Sin APP_TARGET, el build es la web de siempre.
+// context: M-001.2/M-001.3; APP_TARGET=android activa output:"export", trailingSlash, images.unoptimized, resuelve ./auth-provider a auth-provider.android.ts (sin next-auth en el bundle) y deja fuera los ficheros *.web.ts (route handler de NextAuth y proxy web). Sin APP_TARGET, el build es la web de siempre.
 
 import type { NextConfig } from "next";
 
@@ -25,6 +25,12 @@ const nextConfig: NextConfig = {
             process.env.NEXT_PUBLIC_API_URL || "https://api.pianomentoria.com",
           NEXT_PUBLIC_WS_URL:
             process.env.NEXT_PUBLIC_WS_URL || "wss://api.pianomentoria.com",
+          // Cliente OAuth web (serverClientId de Credential Manager). Lo inyecta
+          // el build; nunca hay un valor por defecto incrustado (M-001.3).
+          NEXT_PUBLIC_GOOGLE_CLIENT_ID:
+            process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
+            process.env.GOOGLE_CLIENT_ID ||
+            "",
         }
       : {}),
   },
@@ -34,6 +40,21 @@ const nextConfig: NextConfig = {
         output: "export" as const,
         trailingSlash: true,
         images: { unoptimized: true },
+        // El proveedor de sesión web (next-auth/react) se sustituye por el
+        // nativo en el build Android resolviendo ./auth-provider al fichero
+        // .android.ts por orden de extensiones (M-001.3).
+        turbopack: {
+          resolveExtensions: [
+            ".android.ts",
+            ".android.tsx",
+            ".ts",
+            ".tsx",
+            ".js",
+            ".jsx",
+            ".mjs",
+            ".json",
+          ],
+        },
       }
     : {
         // En web, *.web.ts (route handler de NextAuth y proxy.web.ts) sí son ficheros

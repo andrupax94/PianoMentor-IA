@@ -1,7 +1,7 @@
 // description: Runner del build Android (export estático): lanza `next build` con APP_TARGET=android y verifica que out/ tiene las páginas estáticas y que no se coló el servidor (route handler de NextAuth ni proxy).
 // context: M-001.2; `npm run build:android`. Capacitor copia out/ al APK con `npm run android:sync`.
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,4 +71,37 @@ if (existsSync(proxyManifest)) {
   }
 }
 
-console.log(`build:android: OK — ${requiredPages.length} páginas estáticas en out/ sin route handlers ni proxy.`);
+// M-001.3: ningún chunk del export Android puede contener NextAuth ni llamar
+// al endpoint de sesión web de Auth.js.
+const forbiddenMarkers = ["/api/auth/session", "next-auth"];
+function listFiles(dir) {
+  const result = [];
+  for (const entry of readdirSync(dir)) {
+    const full = path.join(dir, entry);
+    if (statSync(full).isDirectory()) result.push(...listFiles(full));
+    else result.push(full);
+  }
+  return result;
+}
+const nextDir = path.join(outDir, "_next");
+const chunkFiles = existsSync(nextDir)
+  ? listFiles(nextDir).filter((file) => file.endsWith(".js"))
+  : [];
+const leakedAuth = [];
+for (const file of chunkFiles) {
+  const content = readFileSync(file, "utf8");
+  for (const marker of forbiddenMarkers) {
+    if (content.includes(marker)) {
+      leakedAuth.push(`${path.relative(outDir, file)} contiene ${marker}`);
+    }
+  }
+}
+if (leakedAuth.length > 0) {
+  console.error("build:android: el bundle Android incluye código de NextAuth:");
+  for (const item of leakedAuth) console.error(`  - ${item}`);
+  process.exit(1);
+}
+
+console.log(
+  `build:android: OK — ${requiredPages.length} páginas estáticas en out/ sin route handlers, proxy ni NextAuth.`,
+);

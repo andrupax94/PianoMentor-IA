@@ -38,6 +38,7 @@ import {
   interpretationContext,
   interpretationPrompt,
 } from "../../../lib/session-interpretation";
+import { getSession, subscribeAuthSession } from "../../../lib/auth-session";
 import { isPendingOffer, offerMessage, repeatOfferMessage } from "../../../lib/agent-offer";
 import { publishPianoPiece } from "../../../lib/piece-store";
 import { publishOfferChoice } from "../../../lib/offer-choice";
@@ -504,12 +505,11 @@ export function MentorChat({
   // con las respuestas reales.
   useEffect(() => {
     let active = true;
-    fetch("/api/auth/session", { cache: "no-store" })
-      .then((response) => (response.status === 200 ? response.json() : null))
-      .then((raw: { user?: { name?: string | null } | null; accessToken?: string | null } | null) => {
+    getSession()
+      .then((session) => {
         if (!active) return;
-        tokenRef.current = raw?.accessToken ?? null;
-        setUserName(raw?.user?.name ?? null);
+        tokenRef.current = session.accessToken;
+        setUserName(session.user?.name ?? null);
       })
       .catch(() => {
         // Sin sesión de navegador: el chat se queda con su genérico.
@@ -519,6 +519,17 @@ export function MentorChat({
       active = false;
     };
   }, [reply]);
+
+  // En Android el login/logout no recargan la página: el chat se entera por
+  // la suscripción de la fachada de sesión (en web no emite eventos).
+  useEffect(
+    () =>
+      subscribeAuthSession((session) => {
+        tokenRef.current = session.accessToken;
+        setUserName(session.user?.name ?? null);
+      }),
+    [],
+  );
 
   // Efecto de escritura: revela la respuesta como en las interfaces de IA
   // actuales. En respuestas largas avanza en bloques para que la revelación

@@ -6,13 +6,16 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { resetPassword } from "@/lib/api-client";
+import { homeRoute } from "@/lib/app-routes";
 import styles from "./AuthShell.module.css";
 
 type Status = "idle" | "sending" | "done" | "invalid";
 
 export default function ResetPasswordForm({ token }: { token: string }) {
+  const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<{ password?: string; confirm?: string; server?: string }>({});
@@ -34,8 +37,9 @@ export default function ResetPasswordForm({ token }: { token: string }) {
       await resetPassword({ token, password });
       setStatus("done");
       // Redirigir al login después de un breve delay para mostrar el mensaje
+      // (router.replace funciona igual en web y en el export estático Android).
       setTimeout(() => {
-        window.location.href = "/";
+        router.replace(homeRoute());
       }, 2000);
     } catch (err) {
       setStatus("idle");
