@@ -1,4 +1,4 @@
-// description: Cargador de Verovio (B-037.2/B-037.3): singleton de la visita que importa dinamicamente verovio/wasm y verovio/esm, crea el toolkit una vez y renderiza el MusicXML a un SVG de tirada continua con stripOptions (breaks none, header/footer none, adjustPageHeight, STRIP_SCALE 40 SIN zoom — el 1.2x se probo y se retiro el mismo dia porque cortaba notas en la franja de 210 px, B-037.4 — y margenes de pagina a 0 para que el grabado llene sin blanco sobrante). Tras cargar construye el timemap (renderToMIDI) y expone notesStartingBetween(ms): los xml:id de las notas que EMPIEZAN en la ventana, para el resaltado en oro de B-037.3; y notePitchFor(xmlId) de B-037.4: el pitch MIDI de una nota pulsada en la partitura (getMIDIValuesForElement, exige el renderToMIDI previo) para dispararla en el teclado. Expone getTimemap(): el timemap completo para el diagnostico de sincronia (plan A).
+// description: Cargador de Verovio (B-037.2/B-037.3): singleton de la visita que importa dinamicamente verovio/wasm y verovio/esm, crea el toolkit una vez y renderiza el MusicXML a un SVG de tirada continua con stripOptions (breaks none, header/footer none, adjustPageHeight, STRIP_SCALE 40 SIN zoom — el 1.2x se probo y se retiro el mismo dia porque cortaba notas en la franja de 210 px, B-037.4 — y margenes de pagina a 0 para que el grabado llene sin blanco sobrante). DOS PASADAS (2026-12-27): el timemap exacto (renderToMIDI + renderToTimemap) sale del XML completo (con sus marcas de tempo: en rubato son imprescindibles) y el SVG de stripTempoMarks(xml) sin los <direction> con <metronome> — Verovio no ofrece ocultarlos y con tempo variable se apilan sobre el pentagrama y agrandan el SVG; los ids de nota explicitos (score_xml) hacen casar el timemap con el SVG. Expone notesStartingBetween(ms): los xml:id de las notas que EMPIEZAN en la ventana, para el resaltado en oro de B-037.3; y notePitchFor(xmlId) de B-037.4: el pitch MIDI de una nota pulsada en la partitura (getMIDIValuesForElement, exige el renderToMIDI previo) para dispararla en el teclado. Expone getTimemap(): el timemap completo (sin marcas de tempo) para el diagnostico de sincronia (plan A).
 // context: B-037.2/B-037.3/B-037.4; los dos import() son dinamicos para no pagar bundle ni WASM hasta abrir la franja y nunca en SSR. El toolkit no se destruye al cerrar la franja: recrear el modulo WASM es caro y se reutiliza al reabrir. El timemap comparte reloj con el motor porque score_xml exporta los cambios de tempo (B-037.3). Dependencia verovio@6.x (LGPL-3.0, avisada en THIRD_PARTY_NOTICES).
 
 // Los tipos viven en exports distintos del runtime: el módulo en el paquete
@@ -58,25 +58,52 @@ export function getStripToolkit(): Promise<VerovioToolkit> {
 }
 
 /**
+ * Quita del MusicXML las marcas de tempo visibles (`<direction>` que contenga
+ * `<metronome>`) para la pasada del DIBUJO: Verovio no tiene opción para no
+ * pintarlas y, con tempo variable (rubato), se apilan sobre el pentagrama y
+ * agrandan el SVG (Träumerei: 38 marcas → 258 px de alto en vez de 174).
+ * El TIMEMAP se sigue sacando del XML completo (con sus marcas) y los ids de
+ * nota son explícitos y deterministas (score_xml), así que casan entre las dos
+ * cargas (2026-12-27).
+ */
+export function stripTempoMarks(musicxml: string): string {
+  return musicxml.replace(
+    /<direction[^>]*>(?:(?!<\/direction>)[\s\S])*?<metronome[\s\S]*?<\/direction>\s*/g,
+    "",
+  );
+}
+
+/**
  * Renderiza el MusicXML de una pieza al SVG de la tirada continua (página única).
- * Tras cargar construye el timemap (`renderToMIDI` + `renderToTimemap`), cuya
- * lista de onsets alimenta `notesStartingBetween` para el resaltado en la
- * aguja (B-037.3). Lanza si Verovio no está disponible o no puede cargar el
- * XML: el componente traduce el fallo a estado de error.
+ * Dos pasadas del mismo XML (2026-12-27):
+ *   A) XML completo → `renderToMIDI` + `renderToTimemap`: el timemap respeta
+ *      los cambios de tempo (rubato) y alimenta `notesStartingBetween`.
+ *   B) XML sin las marcas de tempo visibles (`stripTempoMarks`) → `renderToSVG`:
+ *      grabado limpio, sin el racimo de metrónomos. Los ids del timemap de A y
+ *      los elementos del SVG de B coinciden (ids explícitos en las notas).
+ *      `renderToMIDI` final sobre B solo para que `notePitchFor` (audición al
+ *      pulsar una nota) tenga su mapa de pitches.
+ * Lanza si Verovio no está disponible o no puede cargar el XML: el componente
+ * traduce el fallo a estado de error.
  */
 export async function renderStripSvg(musicxml: string, scale: number = STRIP_SCALE): Promise<string> {
   const toolkit = await getStripToolkit();
   toolkit.setOptions(stripOptions(scale));
-  const loaded = toolkit.loadData(musicxml);
-  if (!loaded) {
+  // Pasada A — timemap exacto, con las marcas de tempo del XML.
+  if (!toolkit.loadData(musicxml)) {
+    throw new Error("Verovio no pudo cargar el MusicXML de la pieza");
+  }
+  toolkit.renderToMIDI();
+  timemapEntries = toolkit
+    .renderToTimemap({})
+    .map((entry) => ({ tstamp: entry.tstamp, on: entry.on ?? [] }));
+  // Pasada B — dibujo limpio, sin las marcas de tempo visibles.
+  if (!toolkit.loadData(stripTempoMarks(musicxml))) {
     throw new Error("Verovio no pudo cargar el MusicXML de la pieza");
   }
   // breaks "none" da una única página: la tirada entera en un solo SVG.
   const svg = toolkit.renderToSVG(1, false);
   toolkit.renderToMIDI();
-  timemapEntries = toolkit
-    .renderToTimemap({})
-    .map((entry) => ({ tstamp: entry.tstamp, on: entry.on ?? [] }));
   return svg;
 }
 

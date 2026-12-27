@@ -10,6 +10,7 @@ from pathlib import Path
 
 import mido
 import pytest
+import re
 from fastapi.testclient import TestClient
 from music21 import converter
 
@@ -106,6 +107,15 @@ class TestBuildMusicXML:
 
         assert first == second
 
+    def test_notes_have_explicit_deterministic_ids(self) -> None:
+        # 2026-12-27: el frente carga el XML dos veces (timemap con marcas de
+        # tempo, dibujo sin ellas); los ids explícitos y deterministas de nota
+        # (P<parte>-s<unidad>p<altura>) son los que hacen casar las dos cargas.
+        result = build_musicxml(PRACTICE_PHRASE)
+
+        assert re.search(r'<note[^>]* id="P[12]-s\d+p\d+"', result.musicxml)
+        assert build_musicxml(PRACTICE_PHRASE).musicxml == result.musicxml
+
     def test_off_grid_ppq_still_engraves(self, tmp_path: Path) -> None:
         # PPQ no divisible entre 24 (2026-12-27: Kinderszenen No. 1 y Traeumerei
         # usan 1000 y devolvían 500): con el truncado a int de _quantize NINGUNA
@@ -133,6 +143,11 @@ class TestBuildMusicXML:
         assert result.total_measures >= 1
         assert '<sign>G</sign>' in result.musicxml
         assert '<sign>F</sign>' in result.musicxml
+        # Duraciones grabables: ningún tuplet de proporción absurda (12:7,
+        # 24:19…) — los únicos time-modification legitimos son 3:2.
+        ratios = set(re.findall(r"<normal-notes>(\d+)</normal-notes>", result.musicxml))
+        assert ratios <= {"2"}
+        assert 'id="P1-s' in result.musicxml
 
     def test_single_track_is_unsupported(self) -> None:
         with pytest.raises(MidiParseError) as excinfo:

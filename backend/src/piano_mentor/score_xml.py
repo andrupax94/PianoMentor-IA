@@ -1,4 +1,4 @@
-# description: Partitura grabada (B-037.1): conversión determinista del motor a MusicXML con music21. Lee el MIDI con el motor (filtro de canales de B-029), empareja notas en ticks (`PairedNoteEvent`), cuantiza a rejilla de 24 divisiones por pulso (múltiplos FLOTANTES de la división: con PPQ no divisible entre 24, p. ej. 1000, el truncado a int dejaba TODAS las duraciones fuera de rejilla y music21 moría con «2048th» — 2026-12-27, Kinderszenen/Traumerei), decide los compases desde `MeasureGrid` (no `makeMeasures`) con las barras también cuantizadas a la rejilla, asigna pentagramas con `hand_by_track` (sol la mano derecha, fa la izquierda), trocea y liga las notas que cruzan compás, agrupa acordes por (inicio, figura, ligadura), reparte voces por solape para la polifonía intra-mano (orden sin comparar None con str), inserta las armaduras del propio MIDI (`key_signature`) resueltos becuadros compás a compás con contexto, y escribe firmas solo cuando cambian. `build_musicxml` lanza MidiParseError estable (`score_unsupported` sin dos manos etiquetables, `score_conversion_failed` si el grabado falla) y `musicxml_for_piece` cachea el XML en disco por content_hash + metadatos (JSON, escritura atómica en `<midi_storage_path>/../scores`).
+# description: Partitura grabada (B-037.1): conversión determinista del motor a MusicXML con music21. Lee el MIDI con el motor (filtro de canales de B-029), empareja notas en ticks (`PairedNoteEvent`), cuantiza a rejilla de 24 divisiones por pulso (múltiplos FLOTANTES de la división: con PPQ no divisible entre 24, p. ej. 1000, el truncado a int dejaba TODAS las duraciones fuera de rejilla y music21 moría con «2048th» — 2026-12-27, Kinderszenen/Traumerei), decide los compases desde `MeasureGrid` (no `makeMeasures`) con las barras también cuantizadas a la rejilla, asigna pentagramas con `hand_by_track` (sol la mano derecha, fa la izquierda), trocea y liga las notas que cruzan compás, agrupa acordes por (inicio, figura, ligadura), reparte voces por solape para la polifonía intra-mano (empaquetando por (inicio, longitud) ÚNICO: con dos spans para el mismo (s,l) y distinto rol las notas se duplicaban — ligaduras «stop» huérfanas en Traumerei, 2026-12-27), inserta las armaduras del propio MIDI (`key_signature`) resueltos becuadros compás a compás con contexto (y también sin armadura), y escribe firmas solo cuando cambian. DIBUJO (2026-12-27): cada nota lleva `id` explícito determinista (`P<parte>-s<unidad>p<altura>`) para que el frente haga dos pasadas (timemap con tempo, dibujo sin marcas); toda duración visible se ajusta a figura GRABABLE validada por music21 (tabla de unidades exactas de 1/24: hasta 128avo, ≤2 puntillos, tuplets simples 3:2 — fuera 12:7/24:19/«Unknown dur») y los huecos se enlosan con silencios grabables propios (`_fill_rests`, Fractions exactas); el export va con `makeNotation=False` (makeNotation recreaba ligaduras tuplets absurdas) y se piden aparte `makeAccidentals` y `makeBeams`. `build_musicxml` lanza MidiParseError estable (`score_unsupported` sin dos manos etiquetables, `score_conversion_failed` si el grabado falla) y `musicxml_for_piece` cachea el XML en disco por content_hash + metadatos (JSON, escritura atómica en `<midi_storage_path>/../scores`).
 # context: Capa del motor determinista (ADR 0002): music21 solo graba, nunca releerá el MIDI; la fuente única de emparejamiento es `_pair_note_events` de midi.py. Determinista: misma pieza produce el mismo XML byte a byte (los tests lo comprueban, incluidos los ids estables de parte e instrumento que music21 genera de memoria). Fuera del camino de reproducción: solo lo llama GET /pieces/{id}/score bajo demanda del front.
 
 """Conversión determinista de un MIDI del motor a MusicXML para el pentagrama.
@@ -31,6 +31,7 @@ import tempfile
 from bisect import bisect_right
 from collections import defaultdict
 from dataclasses import dataclass
+from fractions import Fraction
 from hashlib import sha256
 from pathlib import Path
 
@@ -204,15 +205,136 @@ def _tie_for(role: str | None) -> m21tie.Tie | None:
     return m21tie.Tie(role) if role else None
 
 
-def _object_for(group: list[TickNote], quarter_length: float) -> m21note.GeneralNote:
-    """Nota o acorde de music21 a partir de las notas de una misma capa."""
+# ------------------------------------------------- Duraciones grabables --
+
+# 2026-12-27 (diagnóstico del dibujo, p45 Kinderszenen): con timing humano la
+# rejilla de 24 produce longitudes que music21 solo sabe escribir como tuplets
+# de proporción absurda (12:7, 12:11, 24:17, 48:35…) — Verovio las dibuja con
+# corchetes «12», «24», «48» por todo el pentagrama y avisa «Unknown dur».
+# Grabable = una figura (hasta 128avo), como mucho dos puntillos y como mucho
+# un grupo simple (n en el sitio de 2, 4 u 8; n ≤ 9). Todo lo demás se ajusta a
+# la figura grabable más cercana que NO la exceda (solo notación: el audio y la
+# sesión leen el MIDI, nunca este XML).
+_CLEAN_TYPES = ("whole", "half", "quarter", "eighth", "16th", "32nd", "64th", "128th")
+
+
+def _music21_engraveable(units: int) -> bool:
+    """¿music21 graba `units`/24 de negra como UNA figura simple?
+
+    Lo valida music21 (no una tabla a mano): tipo hasta 128avo, hasta dos
+    puntillos y como mucho un grupo simple con base 2, 4 u 8. Así quedan fuera
+    los combos que music21 convierte en tuplets absurdos (p. ej. 7/24 =
+    16avo doble-punteado con tresillo → 12:7) y los «Unknown dur» de Verovio.
+    """
+    d = m21duration.Duration(Fraction(units, DIVISIONS_PER_BEAT))
+    if d.type not in _CLEAN_TYPES or d.dots > 2:
+        return False
+    if len(d.tuplets) > 1:
+        return False
+    for tup in d.tuplets:
+        if tup.tupletNormal[0] not in (2, 4, 8) or not (2 <= tup.tupletActual[0] <= 9):
+            return False
+    return True
+
+
+def _engraveable_units() -> tuple[int, ...]:
+    """Longitudes grabables EXACTAS en la rejilla (unidades de 1/24 de negra).
+
+    Incluye 1 (64avo con tresillo = 1/24 de negra), así que TODO hueco entero
+    de la rejilla se puede enlosar con estas piezas (el 1 garantiza terminar).
+    Hasta la redonda doble-punteada (168 unidades).
+    """
+    return tuple(u for u in range(1, 4 * DIVISIONS_PER_BEAT * 2) if _music21_engraveable(u))
+
+
+_ENGRAVEABLE_UNITS = _engraveable_units()
+_MIN_ENGRAVEABLE_UNITS = _ENGRAVEABLE_UNITS[0]
+# Longitudes en negras (floats) coherentes con las unidades, para los ayudantes
+# de abajo; el camino real (notas y silencios) trabaja en unidades enteras.
+_ENGRAVEABLE_LENGTHS = tuple(u / DIVISIONS_PER_BEAT for u in _ENGRAVEABLE_UNITS)
+
+
+def _snap_engraveable(quarter_length: float) -> float:
+    """Duración grabable más cercana que no exceda `quarter_length` (mínima si es menor)."""
+    if quarter_length <= 0:
+        return _ENGRAVEABLE_LENGTHS[0]
+    best = _ENGRAVEABLE_LENGTHS[0]
+    for candidate in _ENGRAVEABLE_LENGTHS:
+        if candidate <= quarter_length + 1e-9:
+            best = candidate
+        else:
+            break
+    return best
+
+
+def _is_engraveable(quarter_length: float) -> bool:
+    return any(abs(candidate - quarter_length) < 1e-9 for candidate in _ENGRAVEABLE_LENGTHS)
+
+
+def _snap_units(units: int) -> int:
+    """Mayor longitud grabable (en unidades) que no exceda `units`; mínimo 1."""
+    best = _MIN_ENGRAVEABLE_UNITS
+    for candidate in _ENGRAVEABLE_UNITS:
+        if candidate <= units:
+            best = candidate
+        else:
+            break
+    return best
+
+
+def _rest_tiles(units: int) -> list[int]:
+    """Enlosa un hueco de `units` en silencios grabables (voraz, termina por el 1)."""
+    tiles: list[int] = []
+    while units > 0:
+        tile = _snap_units(units)
+        tiles.append(tile)
+        units -= tile
+    return tiles
+
+
+def _object_for(
+    group: list[TickNote],
+    quarter_length: float,
+    start_units: int,
+    id_prefix: str,
+) -> m21note.GeneralNote:
+    """Nota o acorde de music21 a partir de las notas de una misma capa.
+
+    Lleva `id` explícito y determinista (`<id_prefix>s<inicio>p<altura>`): Verovio
+    lo conserva tal cual en el SVG y en el timemap, de modo que el frente puede
+    cargar el XML dos veces (timemap con las marcas de tempo, dibujo sin ellas)
+    y los ids de nota siguen casando (2026-12-27).
+    """
     if len(group) == 1:
         obj: m21note.GeneralNote = m21note.Note(group[0].pitch)
         obj.volume.velocity = group[0].velocity
+        obj.id = f"{id_prefix}s{start_units}p{group[0].pitch}"
     else:
-        obj = m21chord.Chord(sorted(g.pitch for g in group))
+        pitches = sorted(g.pitch for g in group)
+        obj = m21chord.Chord(pitches)
+        for pitch, inner in zip(pitches, obj.notes, strict=True):
+            inner.id = f"{id_prefix}s{start_units}p{pitch}"
+    if not _is_engraveable(float(quarter_length)):
+        quarter_length = _snap_engraveable(float(quarter_length))
     obj.duration = m21duration.Duration(quarter_length)
     return obj
+
+
+def _fill_rests(container: m21stream.Stream, from_unit: int, to_unit: int) -> None:
+    """Rellena el hueco [from_unit, to_unit) con silencios grabables enlosados.
+
+    Se hace aquí (y no con makeRests) para que el exportador de music21 no
+    invente sus propios silencios rellenando huecos: sus duraciones caen fuera
+    de lo grabable y abortan la exportación («inexpressible»).
+    """
+    cursor = from_unit
+    for tile in _rest_tiles(to_unit - from_unit):
+        rest = m21note.Rest()
+        # Fraction exacta: con floats, la suma de duraciones dejaba huecos
+        # epsilon que el exportador rellenaba con silencios «2048th».
+        rest.duration = m21duration.Duration(Fraction(tile, DIVISIONS_PER_BEAT))
+        container.insert(Fraction(cursor, DIVISIONS_PER_BEAT), rest)
+        cursor += tile
 
 
 def _assign_voices(
@@ -229,7 +351,13 @@ def _assign_voices(
     # y role="start"/"stop" con el MISMO (start, length); sorted() comparaba
     # None con str y moría. El orden solo lo necesita (start, length): el
     # papel va al final con "" para que ninguna comparación mezcle tipos.
-    for start, length, _role in sorted(classes, key=lambda key: (key[0], key[1], key[2] or "")):
+    # Y se empaqueta por (inicio, longitud) ÚNICO: dos clases con el mismo
+    # (inicio, longitud) y distinto papel van JUNTAS a la misma voz (después el
+    # llamador las inserta todas en esa voz). Si fueran dos spans, cada voz
+    # insertaría todas las clases que casan con su (s, l) y las notas saldrían
+    # DUPLICADAS (ligaduras «stop» huérfanas en p25, 2026-12-27).
+    unique_spans = sorted({(key[0], key[1]) for key in classes})
+    for start, length in unique_spans:
         for voice in voices:
             if all(start >= s + l or start + length <= s for s, l in voice):
                 voice.append((start, length))
@@ -245,6 +373,7 @@ def _build_part(
     piece_end_tick: int,
     ticks_per_beat: int,
     clef: m21clef.Clef,
+    id_prefix: str = "P-",
 ) -> tuple[m21stream.PartStaff, int]:
     """Construye un pentagrama (PartStaff) con los compases del MeasureGrid.
 
@@ -300,6 +429,10 @@ def _build_part(
     for measure_index in range(grid.count):
         measure = m21stream.Measure(number=measure_index + 1)
         measure_start = starts_ticks[measure_index]
+        measure_end = (
+            starts_ticks[measure_index + 1] if measure_index + 1 < grid.count else piece_end
+        )
+        measure_units = round((measure_end - measure_start) / tick_unit)
         previous = grid.signatures[measure_index - 1] if measure_index > 0 else None
         if previous is None or previous != grid.signatures[measure_index]:
             signature = grid.signatures[measure_index]
@@ -312,36 +445,53 @@ def _build_part(
             classes[(seg_start, seg_end - seg_start, tie_role)].append(note)
 
         if not classes:
-            rest = m21note.Rest()
-            if measure_index + 1 < grid.count:
-                rest_ticks = starts_ticks[measure_index + 1] - measure_start
-            else:
-                rest_ticks = piece_end - measure_start
-            rest.duration = m21duration.Duration(rest_ticks / ticks_per_beat)
-            measure.insert(0, rest)
+            _fill_rests(measure, 0, measure_units)
         elif len(classes) == 1:
-            for (start, length, role), group in classes.items():
-                obj = _object_for(group, length / ticks_per_beat)
-                obj.tie = _tie_for(role)
-                measure.insert((start - measure_start) / ticks_per_beat, obj)
+            (start, length, role), group = next(iter(classes.items()))
+            start_u = round((start - measure_start) / tick_unit)
+            length_u = _snap_units(round(length / tick_unit))
+            obj = _object_for(
+                group,
+                Fraction(length_u, DIVISIONS_PER_BEAT),
+                round(start / tick_unit),
+                id_prefix,
+            )
+            obj.tie = _tie_for(role)
+            measure.insert(Fraction(start_u, DIVISIONS_PER_BEAT), obj)
+            _fill_rests(measure, 0, start_u)
+            _fill_rests(measure, start_u + length_u, measure_units)
         else:
             for voice_id, voice_keys in enumerate(_assign_voices(classes), start=1):
                 voice = m21stream.Voice(id=voice_id)
+                spans: list[tuple[int, int]] = []
                 for start, length in sorted(voice_keys):
+                    start_u = round((start - measure_start) / tick_unit)
+                    length_u = _snap_units(round(length / tick_unit))
+                    if (start_u, length_u) not in spans:
+                        spans.append((start_u, length_u))
                     # bajo la misma (inicio, figura) puede haber clases con
                     # distinto papel de ligadura; todas van en esta voz
                     for (s, l, role), group in classes.items():
                         if s != start or l != length:
                             continue
-                        obj = _object_for(group, length / ticks_per_beat)
+                        obj = _object_for(
+                            group,
+                            Fraction(length_u, DIVISIONS_PER_BEAT),
+                            round(start / tick_unit),
+                            id_prefix,
+                        )
                         obj.tie = _tie_for(role)
-                        voice.insert((start - measure_start) / ticks_per_beat, obj)
-                voice.makeRests(inPlace=True)
+                        voice.insert(Fraction(start_u, DIVISIONS_PER_BEAT), obj)
+                cursor = 0
+                for start_u, span_u in sorted(spans):
+                    if start_u > cursor:
+                        _fill_rests(voice, cursor, start_u)
+                    cursor = max(cursor, start_u + span_u)
+                _fill_rests(voice, cursor, measure_units)
                 measure.insert(0, voice)
                 voices_used += 1
         part.append(measure)
 
-    part.makeRests(inPlace=True)
     return part, voices_used
 
 
@@ -371,6 +521,12 @@ def _apply_keys_and_accidentals(
     prueba aislada pasó de 139 naturales a 6 legítimos en el Minueto).
     """
     if not key_events:
+        # sin armadura declarada, los becuadros/acordes alterados a mano se
+        # resuelven igual (esta pasada la hacía makeNotation cuando el export
+        # la ejecutaba; ahora el export va sin makeNotation).
+        for part in score.parts:
+            for measure in part.getElementsByClass("Measure"):
+                measure.makeAccidentals(inPlace=True)
         return
     measures_by_part = {
         part: list(part.getElementsByClass("Measure")) for part in score.parts
@@ -475,6 +631,7 @@ def build_musicxml(
             piece_end_tick,
             tempo_map.ticks_per_beat,
             staff_clef,
+            id_prefix=f"P{part_number}-",
         )
         # ids estables: sin ellos music21 usa la dirección de memoria (en el
         # Instrument.partId/instrumentId que el exportador escribe) y el mismo
@@ -487,6 +644,10 @@ def build_musicxml(
         score.insert(0, part)
 
     _apply_keys_and_accidentals(score, key_events, grid, tempo_map.ticks_per_beat)
+    # Barras de corchea/semicorchea: las hacía makeNotation, y el export va sin
+    # él (makeNotation=False, ver _score_to_xml). Se piden explícitamente.
+    for part in score.parts:
+        part.makeBeams(inPlace=True)
     # MetronomeMark por cada cambio de tempo del motor (TempoMap): sin ellos
     # Verovio grabaría su timemap con el tempo inicial y el resaltado de notas
     # sonando (B-037.3) divergería del motor en piezas con rubato (Op. 66).
@@ -524,7 +685,12 @@ def _score_to_xml(score: m21stream.Score) -> str:
     """Serializa el score a MusicXML en texto (directorio temporal, autolimpio)."""
     with tempfile.TemporaryDirectory() as tmp:
         target = Path(tmp) / "score.musicxml"
-        score.write("musicxml", fp=str(target))
+        # makeNotation=False (2026-12-27): el score ya viene con medidas, voces,
+        # silencios enlosados, ligaduras y becuadros resueltos. Con makeNotation
+        # music21 recreaba las ligaduras/tuplets sobre una copia y volvía a
+        # inventar duraciones absurdas (19/24, 13/12 → 24:19, 12:11) que Verovio
+        # no sabe dibujar y avisaba «tie identical startid/endid».
+        score.write("musicxml", fp=str(target), makeNotation=False)
         return target.read_text(encoding="utf-8")
 
 
