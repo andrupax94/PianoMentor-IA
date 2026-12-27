@@ -112,6 +112,16 @@
   fill: var(--gold) !important;
 }
 
+/* Despintado suave (2026-12-27, petición del usuario): el fill transiciona
+   en el estado BASE, así que la regla cubre las dos direcciones — al quitar
+   `sounding` la nota hace un fade de ~140 ms en vez de un apagón (sensación
+   de «se despinta al salir de la aguja»), y el hover/encendido entra igual
+   de suave. Los rects de golpe quedan fuera (fill none por construcción). */
+.canvas :global(g.note),
+.canvas :global(g.note *:not(.note-hit)) {
+  transition: fill 140ms linear;
+}
+
 /* Relleno del hueco: LO CLONA el componente desde el propio SVG (los 5 <path>
    de pauta de cada staff, con su trazo y color reales) en dos <svg> gemelos
    dentro del padding. Aquí no hay pseudo-elementos ni gradientes: por
