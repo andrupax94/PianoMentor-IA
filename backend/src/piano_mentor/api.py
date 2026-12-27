@@ -1,4 +1,4 @@
-# description: Rutas HTTP y WebSocket del MVP (/pieces, /sessions, /actions, /agent-step, /ws, /auth/*). Debe mantenerse delgado. POST /sessions/{id}/actions valida y ejecuta la acción del agente (B-012.4–B-012.7): demonstrate/return_control cambian el control y accompany difunde la mano de la IA y sus notas; el WS responde ping con pong para medir la latencia. Desde B-032.4-B-032.6 traduce también modos de práctica, posición y señales de práctica; tras cada señal decide en vivo y ejecuta las reglas de strikes (practice_rules), y una demostración de strikes programa su propia return control al acabar la ventana. Con B-032.7 (ADR 0008) el WS lleva además la respuesta del alumno a la oferta (`offer_accept`/`offer_dismiss`/`offer_repeat`), que ejecuta la demo con los parámetros ya guardados y mueve el motor solo cuando el alumno lo pide. B-033.8: el informe acepta ?final=true (409 session_not_finished si la sesión no está terminada; sin final sigue on-demand), POST /sessions/{id}/finish (difunde estado) y POST /sessions/{id}/runs; el WS cuenta señales recibidas vs persistidas vía practice_channel y las cita en el informe.
+# description: Rutas HTTP y WebSocket del MVP (/pieces, /sessions, /actions, /agent-step, /ws, /auth/*). Debe mantenerse delgado. POST /sessions/{id}/actions valida y ejecuta la acción del agente (B-012.4–B-012.7): demonstrate/return_control cambian el control y accompany difunde la mano de la IA y sus notas; el WS responde ping con pong para medir la latencia. Desde B-032.4-B-032.6 traduce también modos de práctica, posición y señales de práctica; tras cada señal decide en vivo y ejecuta las reglas de strikes (practice_rules), y una demostración de strikes programa su propia return control al acabar la ventana. Con B-032.7 (ADR 0008) el WS lleva además la respuesta del alumno a la oferta (`offer_accept`/`offer_dismiss`/`offer_repeat`), que ejecuta la demo con los parámetros ya guardados y mueve el motor solo cuando el alumno lo pide. B-033.8: el informe acepta ?final=true (409 session_not_finished si la sesión no está terminada; sin final sigue on-demand), POST /sessions/{id}/finish (difunde estado) y POST /sessions/{id}/runs; el WS cuenta señales recibidas vs persistidas vía practice_channel y las cita en el informe. 2026-12-27: GET/PUT /pieces/{id}/symbols (simbología por pieza; PUT solo administrador) y hidden_symbols efectivo (persistido por pieza, default derivado del MusicXML) en GET /pieces/{id}/score.
 # context: Traduce HTTP/WS a servicios; sin lógica musical compleja. La identidad (U-005) y el registro por pasos (U-006) también viven aquí. El acompañamiento no cambia el control (el estudiante sigue tocando) y sus notas viajan con tiempos relativos al inicio de la sección.
 
 import asyncio
@@ -58,6 +58,7 @@ from .database import (
     max_signal_id_at,
     open_db,
     save_piece,
+    set_piece_symbols,
     update_pending_registration,
     upsert_user,
 )
@@ -113,6 +114,8 @@ from .schemas import (
     PiecePreviewResponse,
     PieceResponse,
     PieceSummary,
+    PieceSymbolsResponse,
+    PieceSymbolsUpdate,
     PracticeReportResponse,
     ScoreResponse,
     SessionCreate,
@@ -123,7 +126,14 @@ from .schemas import (
     ToolCallResult,
     TrackSummary,
 )
-from .score_xml import musicxml_for_piece
+from .score_symbols import (
+    SYMBOL_KEYS,
+    default_hidden_symbols,
+    normalize_hidden_symbols,
+    parse_hidden_symbols,
+    serialize_hidden_symbols,
+)
+from .score_xml import ScoreXMLResult, musicxml_for_piece
 from .storage import content_hash, create_storage
 from .validators import (
     ValidationError,
@@ -1538,18 +1548,8 @@ def get_piece_notes(
     )
 
 
-@router.get("/pieces/{piece_id}/score", response_model=ScoreResponse)
-def get_piece_score(piece_id: str, authorization: str | None = Header(default=None)) -> ScoreResponse:
-    # B-037.1: la partitura grabada en MusicXML, determinista y cacheada por
-    # content_hash. Read-only como /notes: el cliente nunca manda rutas ni
-    # archivos, la pieza se resuelve por id (corpus o subida). El pentagrama
-    # es petición lazy del front; nunca entra en el camino de reproducción.
-    ensure_catalog_loaded()
-    row = find_piece_by_id(piece_id)
-    # Piezas de uso personal (p65): sin la cuenta autorizada no existen.
-    if row is None or not _can_serve_piece(row, authorization):
-        raise _piece_not_found(piece_id)
-
+def _musicxml_for_row(row) -> tuple[ScoreXMLResult, str | None, str | None]:
+    """Genera (con caché) la partitura de una fila; traduce MidiParseError a HTTP."""
     midi_path = (
         Path(settings.midi_storage_path) / row["midi_path"]
         if row["midi_path"]
@@ -1579,14 +1579,109 @@ def get_piece_score(piece_id: str, authorization: str | None = Header(default=No
         raise HTTPException(
             status_code=400, detail={"code": exc.code, "message": exc.message}
         ) from exc
+    return result, title, composer
 
+
+def _hidden_symbols_for_row(row, musicxml: str | None) -> list[str]:
+    """Simbologia efectiva de una pieza; persiste el default la primera vez.
+
+    pieces.symbols NULL = sin configurar: se deriva un default por pieza del
+    MusicXML (partituras densas en silencios arrancan sin silencios) y se
+    guarda en SU fila; así cada canción conserva su propio comportamiento.
+    """
+    stored = parse_hidden_symbols(row["symbols"])
+    if stored is not None:
+        return stored
+    if musicxml is None:
+        return []
+    hidden = default_hidden_symbols(musicxml)
+    with open_db() as conn:
+        set_piece_symbols(conn, str(row["id"]), serialize_hidden_symbols(hidden))
+    return hidden
+
+
+@router.get("/pieces/{piece_id}/score", response_model=ScoreResponse)
+def get_piece_score(piece_id: str, authorization: str | None = Header(default=None)) -> ScoreResponse:
+    # B-037.1: la partitura grabada en MusicXML, determinista y cacheada por
+    # content_hash. Read-only como /notes: el cliente nunca manda rutas ni
+    # archivos, la pieza se resuelve por id (corpus o subida). El pentagrama
+    # es petición lazy del front; nunca entra en el camino de reproducción.
+    ensure_catalog_loaded()
+    row = find_piece_by_id(piece_id)
+    # Piezas de uso personal (p65): sin la cuenta autorizada no existen.
+    if row is None or not _can_serve_piece(row, authorization):
+        raise _piece_not_found(piece_id)
+
+    result, title, composer = _musicxml_for_row(row)
+    hidden_symbols = _hidden_symbols_for_row(row, result.musicxml)
     return ScoreResponse(
         piece_id=row["id"],
         musicxml=result.musicxml,
         total_measures=result.total_measures,
         title=title,
         composer=composer,
+        hidden_symbols=hidden_symbols,
     )
+
+
+@router.get("/pieces/{piece_id}/symbols", response_model=PieceSymbolsResponse)
+def get_piece_symbols(piece_id: str, authorization: str | None = Header(default=None)) -> PieceSymbolsResponse:
+    """Simbología efectiva de una pieza (por defecto la guardada o la inferida)."""
+    ensure_catalog_loaded()
+    row = find_piece_by_id(piece_id)
+    if row is None or not _can_serve_piece(row, authorization):
+        raise _piece_not_found(piece_id)
+    stored = parse_hidden_symbols(row["symbols"])
+    if stored is not None:
+        return PieceSymbolsResponse(piece_id=row["id"], hidden_symbols=stored)
+    try:
+        result, _title, _composer = _musicxml_for_row(row)
+    except HTTPException:
+        return PieceSymbolsResponse(piece_id=row["id"], hidden_symbols=[])
+    return PieceSymbolsResponse(
+        piece_id=row["id"],
+        hidden_symbols=_hidden_symbols_for_row(row, result.musicxml),
+    )
+
+
+@router.put("/pieces/{piece_id}/symbols", response_model=PieceSymbolsResponse)
+def put_piece_symbols(
+    piece_id: str,
+    payload: PieceSymbolsUpdate,
+    authorization: str | None = Header(default=None),
+) -> PieceSymbolsResponse:
+    """Cambia la simbología de una pieza: SOLO administrador (menú futuro).
+
+    Guarda la configuración en la fila de la pieza (pieces.symbols). El menú
+    de modificación de administración todavía no existe; este endpoint deja el
+    contrato listo y autorizado en el servidor.
+    """
+    ensure_catalog_loaded()
+    user = _current_user(authorization)
+    if not _may_see_restricted(user):
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": "admin_required",
+                "message": "Solo el administrador puede modificar la simbología de las partituras",
+            },
+        )
+    row = find_piece_by_id(piece_id)
+    if row is None or not _can_serve_piece(row, authorization):
+        raise _piece_not_found(piece_id)
+    invalid = [key for key in payload.hidden_symbols if key not in SYMBOL_KEYS]
+    if invalid:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "code": "invalid_symbols",
+                "message": f"Símbolos desconocidos: {', '.join(sorted(set(invalid)))}",
+            },
+        )
+    hidden = normalize_hidden_symbols(payload.hidden_symbols)
+    with open_db() as conn:
+        set_piece_symbols(conn, str(row["id"]), serialize_hidden_symbols(hidden))
+    return PieceSymbolsResponse(piece_id=row["id"], hidden_symbols=hidden)
 
 
 @router.post("/sessions", response_model=SessionResponse, status_code=201)

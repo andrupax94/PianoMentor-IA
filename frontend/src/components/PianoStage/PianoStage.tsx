@@ -1,4 +1,4 @@
-// description: Estanque del escenario: compone NoteFallGrid (la cascada con el schedule de la pieza entera como referencia de estudio) y Keyboard (la verdad del sonido, que desde B-032.9 compone su schedule de sombras audible por modo). B-037.4: pasa a la cascada la cuenta atrás del arranque seekado (countdown_s = prerollRemaining_s solo en preroll de un adelanto; la del inicio viaja y no la lleva).
+// description: Estanque del escenario: compone NoteFallGrid (la cascada con el schedule de la pieza entera como referencia de estudio) y Keyboard (la verdad del sonido, que desde B-032.9 compone su schedule de sombras audible por modo). B-037.4: pasa a la cascada la cuenta atrás del arranque seekado (countdown_s = prerollRemaining_s solo en preroll de un adelanto; la del inicio viaja y no la lleva). 2026-12-27: reenvía restPreview (escucha libre) para que la cascada no se vacíe en reposo.
 // context: El schedule se reconstruye al cambiar de pieza o de factor; la cascada y el teclado beben de fuentes distintas a propósito desde B-032.9: la primera pinta la pieza entera, el segundo el audible del modo.
 
 "use client";
@@ -17,6 +17,7 @@ export function PianoStage({
   octaves = ["C1", "C2", "C3"],
   agentHand = null,
   dimmedHand = null,
+  restPreview = false,
 }: PianoStageProps) {
   // El schedule solo se reconstruye al cambiar de pieza o de factor (no en cada tick).
   const schedule = useMemo(
@@ -36,6 +37,7 @@ export function PianoStage({
         // B-037.4: cuenta atrás 3-2-1 SOLO del arranque seekado (la pantalla
         // espera quieta); la del inicio viaja por su región vacía y no la lleva.
         countdown_s={player.status === "preroll" && player.prerollSeeked ? player.prerollRemaining_s : null}
+        restPreview={restPreview}
       />
       {/* B-032.9: el teclado compone su schedule de sombras según el modo (el
           audible que suena de verdad), no el de la pieza entera de la cascada. */}

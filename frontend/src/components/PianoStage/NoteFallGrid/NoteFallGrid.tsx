@@ -1,4 +1,4 @@
-// description: Cuadrícula con las notas cayendo: una columna por tecla blanca visible y bloques movidos por un rAF local, sin re-render por frame; la mano que toca la IA se pinta con su color (B-012.7). B-037.4: con countdown_s (preroll de un arranque seekado) monta el 3-2-1 centrado — tres números que aparecen pequeños, crecen y se desvanecen, uno por tercio del aire (ciclo capturado al entrar en preroll, animación CSS pura); se desmonta solo al arrancar la música. 2026-12-27: durante el arrastre de la partitura (score-scrub-preview) la cascada sigue la vista previa con easing exponencial (adelante y atrás, incluso en pausa/parada) y al soltar vuelve suavemente a la posición del motor.
+// description: Cuadrícula con las notas cayendo: una columna por tecla blanca visible y bloques movidos por un rAF local, sin re-render por frame; la mano que toca la IA se pinta con su color (B-012.7). B-037.4: con countdown_s (preroll de un arranque seekado) monta el 3-2-1 centrado — tres números que aparecen pequeños, crecen y se desvanecen, uno por tercio del aire (ciclo capturado al entrar en preroll, animación CSS pura); se desmonta solo al arrancar la música. 2026-12-27: durante el arrastre de la partitura (score-scrub-preview) la cascada sigue la vista previa con easing exponencial (adelante y atrás, incluso en pausa/parada) y al soltar vuelve suavemente a la posición del motor. Con restPreview (escucha libre, sin sesión) en stopped no se vacía: muestra las notas del horizonte en reposo para que no aparezcan de golpe al dar play ni se borren al soltar el scrub en el inicio.
 // context: B-007.3/B-012.7/B-037.4; alinea líneas y bloques con key-geometry (desfase residual 0.15 px), se congela en pausa salvo durante el scrub de la partitura (vista previa suavizada con scrubEasePosition, 2026-12-27) y se limpia en stop si no hay scrub. agentHand se lee por ref en cada frame para no reiniciar el bucle.
 
 "use client";
@@ -87,6 +87,7 @@ export function NoteFallGrid({
   agentHand = null,
   dimmedHand = null,
   countdown_s = null,
+  restPreview = false,
 }: NoteFallGridProps) {
   const { fromKey, toKey } = useVisibleRange();
   const columns = Math.max(MIN_COLUMNS, countWhiteKeys(fromKey, toKey));
@@ -152,8 +153,10 @@ export function NoteFallGrid({
     const pool = poolRef.current;
 
     // En stop no se pinta nada (la posición vuelve a 0), salvo que se esté
-    // arrastrando la partitura: entonces se previsualiza el punto del scrub.
-    if (status === "stopped" && !scrubbing) {
+    // arrastrando la partitura o que estemos en escucha libre (restPreview:
+    // 2026-12-27 — las notas del horizonte se ven ya en reposo, así al dar
+    // play no aparecen de golpe y el scrub que acaba en el inicio no las borra).
+    if (status === "stopped" && !scrubbing && !restPreview) {
       for (const block of pool.values()) block.remove();
       pool.clear();
       smoothedRef.current = null;
@@ -231,7 +234,7 @@ export function NoteFallGrid({
     frame = window.requestAnimationFrame(step);
     // Solo se cancela el bucle; al desmontar los bloques se van con su contenedor.
     return () => window.cancelAnimationFrame(frame);
-  }, [status, scrubbing]);
+  }, [status, scrubbing, restPreview]);
 
   return (
     <div className={styles.grid} aria-label="Notas cayendo">
@@ -264,7 +267,9 @@ export function NoteFallGrid({
       </div>
       {/* Solo en reposo: mientras hay notas cayendo (o se previsualiza un
           arrastre de la partitura), el aviso estorbaría. */}
-      {status === "stopped" && !scrubbing && <p className={styles.hint}>Aquí caerán las notas.</p>}
+      {status === "stopped" && !scrubbing && !restPreview && (
+        <p className={styles.hint}>Aquí caerán las notas.</p>
+      )}
       <div className={styles.side}>
         {octaves.map((octave) => (
           <span key={`right-${octave}`}>{octave}</span>

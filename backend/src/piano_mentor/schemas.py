@@ -1,4 +1,4 @@
-# description: Modelos Pydantic de peticiones y respuestas de la API. B-033.8: PracticeExecutionBlock y PracticeRunSummary nuevos, PracticeReportResponse lleva execution/runs y SessionRunResponse responde el nº de pasada abierta. B-033.9: PracticeSignalItem lleva anticipated (false en las señales anteriores a la migración).
+# description: Modelos Pydantic de peticiones y respuestas de la API. B-033.8: PracticeExecutionBlock y PracticeRunSummary nuevos, PracticeReportResponse lleva execution/runs y SessionRunResponse responde el nº de pasada abierta. B-033.9: PracticeSignalItem lleva anticipated (false en las señales anteriores a la migración). 2026-12-27: ScoreResponse añade hidden_symbols (simbología por pieza) y nuevos PieceSymbolsResponse/PieceSymbolsUpdate para GET/PUT /pieces/{id}/symbols.
 # context: Contrato tipado entre frontend y backend.
 
 from pydantic import BaseModel, Field
@@ -492,6 +492,21 @@ class ScoreResponse(BaseModel):
     total_measures: int = 0
     title: str | None = None
     composer: str | None = None
+    # Simbologia oculta por defecto de ESTA pieza (persistida en pieces.symbols).
+    hidden_symbols: list[str] = []
+
+
+class PieceSymbolsResponse(BaseModel):
+    """Simbologia efectiva de una pieza (GET /pieces/{id}/symbols)."""
+
+    piece_id: str
+    hidden_symbols: list[str] = []
+
+
+class PieceSymbolsUpdate(BaseModel):
+    """Cambio de simbologia de una pieza (PUT /pieces/{id}/symbols, solo admin)."""
+
+    hidden_symbols: list[str] = []
 
 
 class PiecePreviewResponse(BaseModel):

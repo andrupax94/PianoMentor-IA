@@ -1,4 +1,4 @@
-# description: Conexión SQLite + sqlite-vec (DATABASE_URL) en modo WAL y con busy_timeout, migraciones SQL versionadas (0012 practice_signals, 0013 agent_decisions incluidas), open_db() como conexión con el esquema al día, metadatos de piezas (incluye tracks, duration_s, notes_count y tempo desde B-005.4) con búsqueda por content_hash y prioridad del corpus (find_piece_by_hash), y persistencia de sesiones y su log de eventos (insert_session, get_session, update_session_state, insert_session_event, list_session_events de B-012.1), señales de práctica (insert_practice_signal y las consultas de ventana de B-032.6), decisiones del agente (insert_agent_decision, count_agent_action_total y la oferta pendiente last_pending_offer de B-032.7) y las cuentas de usuario: find_user_by_email, upsert_user (U-005) y del registro por pasos (U-006) create_pending_registration, find_user_by_verification_token, mark_email_verified, regenerate_verification_token y update_pending_registration (reenvío). B-033.3 añade para el informe las lecturas completas list_practice_signals (con created_at) y list_agent_decisions (en orden temporal). B-033.8: list_practice_signals trae run_id, y nuevos get_current_run/increment_current_run (solo reinicio explícito) y summarize_runs (GROUP BY run_id con conteos por outcome y ventana); PRACTICE_SIGNAL_COLUMNS incluye run_id.
+# description: Conexión SQLite + sqlite-vec (DATABASE_URL) en modo WAL y con busy_timeout, migraciones SQL versionadas (0012 practice_signals, 0013 agent_decisions incluidas), open_db() como conexión con el esquema al día, metadatos de piezas (incluye tracks, duration_s, notes_count y tempo desde B-005.4) con búsqueda por content_hash y prioridad del corpus (find_piece_by_hash), y persistencia de sesiones y su log de eventos (insert_session, get_session, update_session_state, insert_session_event, list_session_events de B-012.1), señales de práctica (insert_practice_signal y las consultas de ventana de B-032.6), decisiones del agente (insert_agent_decision, count_agent_action_total y la oferta pendiente last_pending_offer de B-032.7) y las cuentas de usuario: find_user_by_email, upsert_user (U-005) y del registro por pasos (U-006) create_pending_registration, find_user_by_verification_token, mark_email_verified, regenerate_verification_token y update_pending_registration (reenvío). B-033.3 añade para el informe las lecturas completas list_practice_signals (con created_at) y list_agent_decisions (en orden temporal). B-033.8: list_practice_signals trae run_id, y nuevos get_current_run/increment_current_run (solo reinicio explícito) y summarize_runs (GROUP BY run_id con conteos por outcome y ventana); PRACTICE_SIGNAL_COLUMNS incluye run_id. Migración 0019 (2026-12-27): pieces.symbols guarda la simbología oculta por pieza en JSON y set_piece_symbols la actualiza (solo la llama el backend/admin).
 # context: Persistencia de piezas (B-003.2/B-003.3), base de la deduplicación de subidas y de las sesiones de B-012. WAL deja leer mientras el WebSocket escribe y busy_timeout (3 s) evita fallos por lock; si el sistema de archivos no admite WAL, SQLite mantiene el modo anterior en vez de fallar.
 
 """Conexión reutilizable a SQLite con sqlite-vec y migraciones SQL versionadas."""
@@ -103,6 +103,8 @@ PIECE_COLUMNS = (
     "cover",
     # Visibilidad de la pieza: NULL (normal) o 'admin' (solo cuentas autorizadas).
     "visibility",
+    # Simbologia de la partitura por pieza: JSON {"hidden": [...]} o NULL (default).
+    "symbols",
 )
 
 
@@ -138,6 +140,12 @@ def upsert_piece(conn: sqlite3.Connection, record: Mapping[str, object]) -> None
 def get_piece(conn: sqlite3.Connection, piece_id: str) -> sqlite3.Row | None:
     """Lee una pieza persistida por su id."""
     return conn.execute("SELECT * FROM pieces WHERE id = ?", (piece_id,)).fetchone()
+
+
+def set_piece_symbols(conn: sqlite3.Connection, piece_id: str, symbols: str) -> None:
+    """Guarda la simbologia (JSON) de una pieza; solo la llama el backend/admin."""
+    conn.execute("UPDATE pieces SET symbols = ? WHERE id = ?", (symbols, piece_id))
+    conn.commit()
 
 
 def find_piece_by_hash(conn: sqlite3.Connection, content_hash: str) -> sqlite3.Row | None:

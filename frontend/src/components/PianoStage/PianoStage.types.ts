@@ -16,4 +16,6 @@ export interface PianoStageProps {
    * practicando en el modo «una mano».
    */
   dimmedHand?: "left" | "right" | null;
+  /** Escucha libre: en reposo la cascada muestra las notas del horizonte (sin vaciarse). */
+  restPreview?: boolean;
 }

@@ -1,4 +1,4 @@
-// description: MusicXML en memoria (B-037.2): getScoreXml(pieceId) pide GET /pieces/{id}/score una vez y cachea por pieza mientras dura la visita; isScoreUnsupported reconoce el código estable del backend y resetScoreXmlCache limpia la caché (tests).
+// description: MusicXML en memoria (B-037.2): getScoreXml(pieceId) pide GET /pieces/{id}/score una vez y cachea por pieza mientras dura la visita, incluida su simbología oculta por defecto (hidden_symbols, persistida por pieza en BD); isScoreUnsupported reconoce el código estable del backend y resetScoreXmlCache limpia la caché (tests).
 // context: B-037.2; la respuesta es pesada (la pieza entera en XML) y la franja no debe repetir la petición en cada despliegue. Un error no deja caché caliente.
 
 import { getPieceScore, type PieceScoreResponse } from "./api-client";
@@ -9,6 +9,8 @@ export interface ScoreXml {
   total_measures: number;
   title: string | null;
   composer: string | null;
+  /** Símbolos ocultos por defecto de la pieza (persistidos en el backend). */
+  hidden_symbols: string[];
 }
 
 const cache = new Map<string, ScoreXml>();
@@ -23,6 +25,7 @@ export async function getScoreXml(pieceId: string): Promise<ScoreXml> {
     total_measures: response.total_measures,
     title: response.title,
     composer: response.composer,
+    hidden_symbols: response.hidden_symbols ?? [],
   };
   cache.set(pieceId, score);
   return score;

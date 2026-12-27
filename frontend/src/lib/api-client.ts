@@ -535,6 +535,36 @@ export interface PieceScoreResponse {
   total_measures: number;
   title: string | null;
   composer: string | null;
+  /** Símbolos ocultos por defecto de ESTA pieza (pieces.symbols, migración 0019). */
+  hidden_symbols?: string[];
+}
+
+/** Simbología efectiva de una pieza (GET /pieces/{id}/symbols). */
+export interface PieceSymbolsResponse {
+  piece_id: string;
+  hidden_symbols: string[];
+}
+
+/** Pide la simbología guardada de una pieza (pública salvo piezas restringidas). */
+export async function getPieceSymbols(pieceId: string): Promise<PieceSymbolsResponse> {
+  return request<PieceSymbolsResponse>(
+    `/api/v1/pieces/${encodeURIComponent(pieceId)}/symbols`,
+    { headers: await sessionHeaders() },
+  );
+}
+
+/** Cambia la simbología de una pieza: solo el administrador (menú futuro). */
+export async function updatePieceSymbols(
+  pieceId: string,
+  hiddenSymbols: string[],
+  accessToken?: string,
+): Promise<PieceSymbolsResponse> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  return request<PieceSymbolsResponse>(
+    `/api/v1/pieces/${encodeURIComponent(pieceId)}/symbols`,
+    { method: "PUT", headers, body: JSON.stringify({ hidden_symbols: hiddenSymbols }) },
+  );
 }
 
 /**
