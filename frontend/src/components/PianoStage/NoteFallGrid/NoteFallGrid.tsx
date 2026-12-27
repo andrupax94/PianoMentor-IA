@@ -1,18 +1,25 @@
-// description: Cuadrícula con las notas cayendo: una columna por tecla blanca visible y bloques movidos por un rAF local, sin re-render por frame; la mano que toca la IA se pinta con su color (B-012.7). B-037.4: con countdown_s (preroll de un arranque seekado) monta el 3-2-1 centrado — tres números que aparecen pequeños, crecen y se desvanecen, uno por tercio del aire (ciclo capturado al entrar en preroll, animación CSS pura); se desmonta solo al arrancar la música.
-// context: B-007.3/B-012.7/B-037.4; alinea líneas y bloques con key-geometry (desfase residual 0.15 px), se congela en pausa y se limpia en stop. agentHand se lee por ref en cada frame para no reiniciar el bucle.
+// description: Cuadrícula con las notas cayendo: una columna por tecla blanca visible y bloques movidos por un rAF local, sin re-render por frame; la mano que toca la IA se pinta con su color (B-012.7). B-037.4: con countdown_s (preroll de un arranque seekado) monta el 3-2-1 centrado — tres números que aparecen pequeños, crecen y se desvanecen, uno por tercio del aire (ciclo capturado al entrar en preroll, animación CSS pura); se desmonta solo al arrancar la música. 2026-12-27: durante el arrastre de la partitura (score-scrub-preview) la cascada sigue la vista previa con easing exponencial (adelante y atrás, incluso en pausa/parada) y al soltar vuelve suavemente a la posición del motor.
+// context: B-007.3/B-012.7/B-037.4; alinea líneas y bloques con key-geometry (desfase residual 0.15 px), se congela en pausa salvo durante el scrub de la partitura (vista previa suavizada con scrubEasePosition, 2026-12-27) y se limpia en stop si no hay scrub. agentHand se lee por ref en cada frame para no reiniciar el bucle.
 
 "use client";
 // notas las mueve un bucle rAF local escribiendo transform directamente en el DOM,
 // así no se re-renderiza el árbol por frame. La velocidad deriva de la posición del
 // transporte: pausar congela la cascada y el factor de tempo la escala que el sonido.
 
-import { useEffect, useMemo, useRef, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties } from "react";
 
 import { fallingNotes, type FallingNote } from "../../../lib/falling-notes";
 import { handColor, handOpacity, type AgentHand } from "../../../lib/hand-color";
 import { createKeyGeometry, type KeyGeometry } from "../../../lib/key-geometry";
 import { HORIZON_S } from "../../../lib/key-states";
 import { countWhiteKeys } from "../../../lib/pitch";
+import {
+  SCRUB_EASE_EPS_S,
+  getScoreScrubPreview,
+  isScoreScrubPreviewActive,
+  scrubEasePosition,
+  subscribeScoreScrubPreview,
+} from "../../../lib/score-scrub-preview";
 import { useVisibleRange } from "../../../lib/useVisibleRange";
 import styles from "./NoteFallGrid.module.css";
 import type { NoteFallGridProps } from "./NoteFallGrid.types";
@@ -128,26 +135,64 @@ export function NoteFallGrid({
     return () => observer.disconnect();
   }, []);
 
+  // ¿Hay scrub activo en la partitura? Solo el booleano entra en React; la
+  // posición se lee por frame en el rAF (sin re-render por frame).
+  const scrubbing = useSyncExternalStore(
+    subscribeScoreScrubPreview,
+    isScoreScrubPreviewActive,
+    () => false,
+  );
+  const smoothedRef = useRef<number | null>(null);
+
   // Cascada: mientras suena, un rAF local mueve los bloques sin re-render de React.
+  // 2026-12-27: durante el scrub de la partitura la posición se suaviza hacia
+  // la vista previa (adelante y atrás) sin tocar el motor; al soltar vuelve al
+  // motor con el mismo easing. En pausa el bucle sigue vivo para el scrub.
   useEffect(() => {
     const pool = poolRef.current;
 
-    // En stop no se pinta nada (la posición vuelve a 0).
-    if (status === "stopped") {
+    // En stop no se pinta nada (la posición vuelve a 0), salvo que se esté
+    // arrastrando la partitura: entonces se previsualiza el punto del scrub.
+    if (status === "stopped" && !scrubbing) {
       for (const block of pool.values()) block.remove();
       pool.clear();
+      smoothedRef.current = null;
       return;
     }
-    // En pausa se quedan congelados donde estaban (B-007.3). En waiting la
-    // cascada sí anima: es el rebote del gate (B-032.8), presentación pura.
-    if (status !== "playing" && status !== "preroll" && status !== "waiting") return;
 
     const layer = layerRef.current;
     if (!layer) return;
     let frame = 0;
+    let lastTs = 0;
 
-    const step = () => {
-      const notes = fallingNotes(scheduleRef.current, getPositionRef.current(), horizonRef.current);
+    const step = (ts: number) => {
+      const preview = getScoreScrubPreview();
+      const base = getPositionRef.current();
+      const dt = lastTs === 0 ? 0 : Math.min(Math.max(ts - lastTs, 0), 100) / 1000;
+      lastTs = ts;
+      let position = base;
+      const previous = smoothedRef.current;
+      if (preview !== null) {
+        const from = previous ?? base;
+        const next = scrubEasePosition(from, preview, dt);
+        smoothedRef.current = next;
+        position = next;
+      } else if (previous !== null) {
+        const next = scrubEasePosition(previous, base, dt);
+        if (Math.abs(next - base) < SCRUB_EASE_EPS_S) {
+          smoothedRef.current = null;
+          position = base;
+        } else {
+          smoothedRef.current = next;
+          position = next;
+        }
+      }
+      // En pausa sin scrub ni suavizado pendiente no hay nada que mover.
+      if (status === "paused" && preview === null && smoothedRef.current === null) {
+        frame = window.requestAnimationFrame(step);
+        return;
+      }
+      const notes = fallingNotes(scheduleRef.current, position, horizonRef.current);
       const seen = new Set<string>();
       for (const note of notes) {
         const center = geometryRef.current.centerFraction(note.pitch);
@@ -186,7 +231,7 @@ export function NoteFallGrid({
     frame = window.requestAnimationFrame(step);
     // Solo se cancela el bucle; al desmontar los bloques se van con su contenedor.
     return () => window.cancelAnimationFrame(frame);
-  }, [status]);
+  }, [status, scrubbing]);
 
   return (
     <div className={styles.grid} aria-label="Notas cayendo">
@@ -217,8 +262,9 @@ export function NoteFallGrid({
           <span key={`left-${octave}`}>{octave}</span>
         ))}
       </div>
-      {/* Solo en reposo: mientras hay notas cayendo, el aviso estorbaría. */}
-      {status === "stopped" && <p className={styles.hint}>Aquí caerán las notas.</p>}
+      {/* Solo en reposo: mientras hay notas cayendo (o se previsualiza un
+          arrastre de la partitura), el aviso estorbaría. */}
+      {status === "stopped" && !scrubbing && <p className={styles.hint}>Aquí caerán las notas.</p>}
       <div className={styles.side}>
         {octaves.map((octave) => (
           <span key={`right-${octave}`}>{octave}</span>
