@@ -1,4 +1,4 @@
-/* description: Estilos de la franja: viewport de 210 px con overflow hidden y BORDER-RADIUS 14 px (peticion del usuario, B-037.4), cursor grab/grabbing segun arrastre, cursor pointer sobre las notas (pulsables, B-037.4), touch-action pan-y (el gesto horizontal es de la partitura, el scroll vertical de pagina sigue), user-select none; canvas flex con el SVG CENTRADO en vertical (con los margenes de Verovio a 0 el grabado llena la franja), fondo blanco, aguja dorada, hover de nota en oro (y ACORDES enteros via g.chord:has(g.note:hover): notas conjuntas, peticion del usuario) excluyendo el area de golpe con :not(.note-hit) (los rects invisibles que permiten pulsar el hueco de las blancas), nota sonando en oro, boton flotante circular y boton de ocultar. El papel de carga (2026-12-09): mientras Verovio renderiza, la franja muestra papel blanco con las 10 lineas de pauta vacias a todo el ancho (geometria real medida a escala 40, cacheada del ultimo render) y el Spinner compartido centrado; error y subida a mano conservan el texto de placeholder oscuro. Anade el toggle D del diagnostico (espejo del ocultar, esquina izquierda, solo development). */
+/* description: Estilos de la franja: viewport de 210 px con overflow hidden y BORDER-RADIUS 14 px (peticion del usuario, B-037.4), cursor grab/grabbing segun arrastre, cursor pointer sobre las notas (pulsables, B-037.4), touch-action pan-y (el gesto horizontal es de la partitura, el scroll vertical de pagina sigue), user-select none; canvas flex con el SVG CENTRADO en vertical (con los margenes de Verovio a 0 el grabado llena la franja), fondo blanco, aguja dorada — banda translucida del ancho de una cabeza de nota (2026-12-27, --needle-w medida del grabado), hover de nota en oro (y ACORDES enteros via g.chord:has(g.note:hover): notas conjuntas, peticion del usuario) excluyendo el area de golpe con :not(.note-hit) (los rects invisibles que permiten pulsar el hueco de las blancas), nota sonando en oro, boton flotante circular y boton de ocultar. El papel de carga (2026-12-09): mientras Verovio renderiza, la franja muestra papel blanco con las 10 lineas de pauta vacias a todo el ancho (geometria real medida a escala 40, cacheada del ultimo render) y el Spinner compartido centrado; error y subida a mano conservan el texto de placeholder oscuro. Anade el toggle D del diagnostico (espejo del ocultar, esquina izquierda, solo development). */
 /* context: B-037.2/B-037.4; identidad navy+oro, CSS Modules sin frameworks nuevos. Los estados de carga y error se pintan como texto de placeholder y el modo inmersivo vive en AppHeader.module.css y en el layout (home), no aqui. */
 
 .strip {
@@ -180,19 +180,29 @@
   border-color: var(--gold);
 }
 
-/* Aguja: línea vertical que VIAJA — arranca en el borde izquierdo (con la
+/* Aguja: banda vertical que VIAJA — arranca en el borde izquierdo (con la
    partitura pegada a él) y el rAF la mueve hasta la mitad del contenedor,
    donde se planta mientras corre la partitura (el left lo escribe el rAF;
-   el 50 % es el fallback antes del primer frame). */
+   el 50 % es el fallback antes del primer frame). 2026-12-27 (petición del
+   usuario): ancho de UNA CABEZA DE NOTA — el componente mide la mediana de
+   los g.notehead del grabado y la deja en --needle-w del propio elemento
+   (18 px es el fallback de carga) — y banda TRANSLÚCIDA: gradiente de oro con
+   bordes algo más fuertes, la nota bajo la aguja se lee a través del centro
+   y la banda sigue notándose. Sigue centrada en el ancla (margin-left -w/2). */
 .needle {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 50%;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--gold);
-  opacity: 0.9;
+  width: var(--needle-w, 18px);
+  margin-left: calc(var(--needle-w, 18px) / -2);
+  background: linear-gradient(
+    90deg,
+    rgba(245, 166, 35, 0.55),
+    rgba(245, 166, 35, 0.25) 30%,
+    rgba(245, 166, 35, 0.25) 70%,
+    rgba(245, 166, 35, 0.55)
+  );
   pointer-events: none;
 }
 
