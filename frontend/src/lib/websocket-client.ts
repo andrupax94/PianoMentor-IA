@@ -142,7 +142,6 @@ export interface SessionSocketOptions {
   autoReconnect?: boolean;
 }
 
-const DEFAULT_BASE_URL = "ws://localhost:8000";
 const DEFAULT_BASE_DELAY_MS = 500;
 const DEFAULT_MAX_DELAY_MS = 8000;
 
@@ -151,7 +150,8 @@ export function sessionSocketUrl(sessionId: string, baseUrl?: string): string {
   // `||` y no `??`: un `NEXT_PUBLIC_WS_URL` vacío dejaría una ruta relativa,
   // que `new WebSocket` no acepta.
   const configured = baseUrl ?? process.env.NEXT_PUBLIC_WS_URL;
-  const base = (configured || DEFAULT_BASE_URL).replace(/\/+$/, "");
+  // En Android, next.config.ts inyecta producción por defecto (M-001).
+  const base = (configured || "ws://localhost:8000").replace(/\/+$/, "");
   return `${base}/api/v1/ws/sessions/${encodeURIComponent(sessionId)}`;
 }
 

@@ -1,19 +1,13 @@
 // description: Layout global de la aplicación web.
-// context: Envoltorio común de páginas: carga Tailwind (globals.css con @import tailwindcss + @config al tema de Stitch), los estilos globales, la fuente Manrope (next/font) y los <link> de Google Fonts para Material Symbols y JetBrains Mono; monta AgentDock. Bootstrap retirado el 2026-11-12.
+// context: Envoltorio común de páginas: carga Tailwind (globals.css con @import tailwindcss + @config al tema de Stitch), los estilos globales, la fuente Manrope (fonts.ts, next/font) y los <link> de Google Fonts para Material Symbols y JetBrains Mono; monta AgentDock. Bootstrap retirado el 2026-11-12.
 
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
 import { AgentDock } from "../components/AgentDock/AgentDock";
 import { ChatSpotlight } from "../components/ChatSpotlight/ChatSpotlight";
+import { manrope } from "./fonts";
 // Bootstrap y su extensión de fracciones de columna se han retirado (2026-11-12):
 // Tailwind (grid/flex/gap) cubre el mismo layout sin otro framework CSS.
 import "./globals.css";
-
-const manrope = Manrope({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-manrope",
-});
 
 export const metadata: Metadata = {
   title: "PianoMentor AI",

@@ -203,6 +203,33 @@ def find_user_by_email(conn: sqlite3.Connection, email: str) -> sqlite3.Row | No
     ).fetchone()
 
 
+def update_user_profile(
+    conn: sqlite3.Connection,
+    google_sub: str,
+    name: str | None = None,
+    bubble_color: str | None = None,
+) -> sqlite3.Row | None:
+    """Actualiza el nombre y/o color visible de una cuenta existente."""
+    assignments: list[str] = []
+    values: list[object] = []
+    if name is not None:
+        assignments.append("name = ?")
+        values.append(name)
+    if bubble_color is not None:
+        assignments.append("bubble_color = ?")
+        values.append(bubble_color)
+    if not assignments:
+        return _user_row(conn, google_sub)
+    assignments.append("updated_at = datetime('now')")
+    values.append(google_sub)
+    conn.execute(
+        f"UPDATE users SET {', '.join(assignments)} WHERE google_sub = ?",
+        values,
+    )
+    conn.commit()
+    return _user_row(conn, google_sub)
+
+
 def new_user_google(
     conn: sqlite3.Connection, google_sub: str, email: str | None, name: str | None, picture: str | None
 ) -> sqlite3.Row:

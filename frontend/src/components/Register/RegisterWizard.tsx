@@ -13,6 +13,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 
 import { ApiError, registerUser } from "../../lib/api-client";
+import { APP_TARGET } from "../../lib/app-routes";
 import styles from "./register.module.css";
 import {
   GENRES,
@@ -234,11 +235,17 @@ export default function RegisterWizard() {
                   <span>
                     Acepto los{" "}
                     {/* TODO(P-001): rutas reales cuando existan los documentos */}
-                    <Link href="/legal/terminos" target="_blank">
+                    <Link
+                      href="/legal/terminos"
+                      target={APP_TARGET === "android" ? undefined : "_blank"}
+                    >
                       términos y condiciones
                     </Link>{" "}
                     y la{" "}
-                    <Link href="/legal/privacidad" target="_blank">
+                    <Link
+                      href="/legal/privacidad"
+                      target={APP_TARGET === "android" ? undefined : "_blank"}
+                    >
                       política de privacidad
                     </Link>
                     .

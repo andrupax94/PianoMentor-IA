@@ -9,7 +9,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
-import { ApiError, getPieceList, getPieceNotes, type PieceNotesResponse } from "../../../lib/api-client";
+import { getPieceList, getPieceNotes, type PieceNotesResponse } from "../../../lib/api-client";
+import {
+  getSession,
+  isInvalidAuthError,
+  subscribeAuthSession,
+} from "../../../lib/auth-session";
 import {
   EMPTY_FILTERS,
   matchesFilters,
@@ -43,6 +48,11 @@ export function LibraryPage() {
   const [sort, setSort] = useState<SortState | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const [sesionVersion, setSesionVersion] = useState(0);
+
+  // En Android el login/logout no recargan la página: el corpus se vuelve a
+  // pedir con el token nuevo (en web no hay eventos y basta el montaje).
+  useEffect(() => subscribeAuthSession(() => setSesionVersion((v) => v + 1)), []);
 
   // Preview de la lista: mismo motor que el piano, pero transporte propio de la página.
   const preview = usePlayback();
@@ -57,11 +67,10 @@ export function LibraryPage() {
     let active = true;
 
     let accessToken: string | null = null;
-    fetch("/api/auth/session", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((raw: { user?: { id?: string | null; color?: string | null } | null; accessToken?: string | null } | null) => {
+    getSession()
+      .then((session) => {
         if (!active) return;
-        accessToken = raw?.accessToken ?? null;
+        accessToken = session.accessToken;
         // Solo el corpus: lo que se sube a mano suena en el piano y no entra aquí (B-027.3).
         return getPieceList("corpus", accessToken ?? undefined);
       })
@@ -77,7 +86,7 @@ export function LibraryPage() {
         // Sesión caducada en el backend: avisar a la cabecera (que limpia la
         // cookie de Auth.js) y reintentar el listado como anónimo para no
         // dejar la biblioteca vacía.
-        if (err instanceof ApiError && (err.code === "auth_invalid_token" || err.code === "auth_invalid_header")) {
+        if (isInvalidAuthError(err)) {
           window.dispatchEvent(new CustomEvent("piano-mentor:auth-invalid"));
           getPieceList("corpus", undefined)
             .then((items) => {
@@ -98,7 +107,7 @@ export function LibraryPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [sesionVersion]);
 
   const visibleSongs = useMemo(
     () => sortSongs(songs.filter((song) => matchesFilters(song, filters)), sort),

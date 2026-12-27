@@ -1,23 +1,24 @@
-// description: Mini box de acceso sobre el fondo atenuado: usuario o correo, contraseña, Entrar (sign-in Credentials contra /auth/login) y Continuar con Google (flujo de U-005); mensaje de combinación errónea en los fallos.
-// context: U-005 (login simple); se abre desde «Iniciar sesión» de AuthUserMenu; Escap y clic fuera lo cierran.
-
-// levemente. El login simple va al backend por Auth.js (Credentials en
-// lib/auth.ts); el botón de Google reutiliza el flujo de U-005. El registro
-// propio (U-006) vive en la página /registro (ruta propia, sin box ni modal) y
-// desde aquí se enlaza: el wizard mantiene el paso inverso al volver al login.
+// description: Mini box de acceso sobre el fondo atenuado: usuario o correo, contraseña, Entrar (login por contraseña) y Continuar con Google (nativo en Android, NextAuth en web); mensaje de error en los fallos.
+// context: U-005 (login simple); M-001.3 usa la fachada de sesión común en vez de next-auth/react. Se abre desde «Iniciar sesión» de AuthUserMenu; Escap y clic fuera lo cierran.
 
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
 
+import {
+  authReloadsOnChange,
+  signInWithGoogle,
+  signInWithPassword,
+} from "../../../../lib/auth-session";
 import styles from "./AuthSignInModal.module.css";
 import type { AuthSignInModalProps } from "./AuthSignInModal.types";
 
 /** El mensaje típico, sin revelar si falló el usuario o la contraseña. */
 export const INVALID_CREDENTIALS_MESSAGE = "No existe esta combinación de usuario y contraseña.";
+
+const GOOGLE_FALLBACK_MESSAGE = "No se pudo iniciar sesión con Google. Inténtalo de nuevo.";
 
 export function AuthSignInModal({ open, onClose }: AuthSignInModalProps) {
   const [email, setEmail] = useState("");
@@ -55,25 +56,33 @@ export function AuthSignInModal({ open, onClose }: AuthSignInModalProps) {
     if (busy) return;
     setBusy(true);
     setError(null);
-    // redirect: false deja la respuesta en esta página; fallar muestra el
-    // mensaje del box y acertar recarga para que la cabecera pinte al usuario.
-    const result = await signIn("credentials", { email, password, redirect: false }).catch(
-      (reason: unknown) => reason,
-    );
-    if (result && (result instanceof Error || (result as { error?: string }).error)) {
-      setError(INVALID_CREDENTIALS_MESSAGE);
+    const result = await signInWithPassword(email, password);
+    if (!result.ok) {
+      setError(
+        result.code === "auth_invalid_credentials"
+          ? INVALID_CREDENTIALS_MESSAGE
+          : result.message || INVALID_CREDENTIALS_MESSAGE,
+      );
       setBusy(false);
       return;
     }
-    window.location.reload();
+    if (authReloadsOnChange) {
+      // La web recarga para que la cabecera lea la nueva sesión de Auth.js.
+      window.location.reload();
+      return;
+    }
+    onClose();
   };
 
-  /** Si ya estamos en /registro, "Regístrate" solo cierra el modal; si no, navega. */
+  /** Si ya estamos en /registro, "Regístrate" solo cierra el modal; si no, navega y lo cierra. */
   const handleRegisterClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (typeof window !== "undefined" && window.location.pathname === "/registro") {
+    if (
+      typeof window !== "undefined" &&
+      /^\/registro\/?$/.test(window.location.pathname)
+    ) {
       event.preventDefault();
-      onClose();
     }
+    onClose();
   };
 
   return createPortal(
@@ -124,7 +133,7 @@ export function AuthSignInModal({ open, onClose }: AuthSignInModalProps) {
         </p>
         <p className={styles.alt}>
           Olvidaste tu contraseña?{" "}
-          <Link href="/recuperar">Recuperala</Link>
+          <Link href="/recuperar" onClick={onClose}>Recuperala</Link>
         </p>
         <div className={styles.divider}>
           <span className={styles.dividerText}>o</span>
@@ -142,8 +151,19 @@ export function AuthSignInModal({ open, onClose }: AuthSignInModalProps) {
     if (event.target === event.currentTarget) onClose();
   }
 
-  function handleGoogle() {
-    // Igual que antes: redirect completo al consentimiento y vuelta.
-    void signIn("google");
+  async function handleGoogle() {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    const result = await signInWithGoogle();
+    if (result.ok) {
+      if (authReloadsOnChange) return; // la web redirige al consentimiento de Google
+      onClose();
+      return;
+    }
+    setBusy(false);
+    // Cancelar el selector de cuentas no es un error que haya que gritar.
+    if (result.code === "cancelled") return;
+    setError(result.message || GOOGLE_FALLBACK_MESSAGE);
   }
 }

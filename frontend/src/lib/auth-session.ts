@@ -1,49 +1,33 @@
-// description: Consulta única por visita a /api/auth/session para saber si hay una sesión activa (la usa la cabecera para ocultar «Opciones» sin usuario) y para leer el usuario normalizado (nombre, correo, foto y color); un solo fetch compartido y caché por visita.
-// context: U-009.2; el guardia real de /ajustes es el layout servidor (auth() + redirect). El sign-in/sign-out recargan la página, así que la caché no se queda obsoleta. U-009.4 reutiliza la misma lectura para pintar la sección Cuenta sin otra petición.
+// description: Fachada única de sesión para la UI: getSession, fetchAuthSession, fetchSignedIn, getToken, signInWithPassword, signInWithGoogle, signOut, invalidateSession, subscribeAuthSession y resetSignedIn; delega en el proveedor de la plataforma (web NextAuth o Android FastAPI).
+// context: M-001.3; sustituye las lecturas directas a /api/auth/session y los imports de next-auth/react en componentes. La lógica vive en auth-client.ts y el proveedor se resuelve en build (auth-provider.ts en web/tests; auth-provider.android.ts en el export Android).
 
-import {
-  toAuthUserInfo,
-  type AuthSessionRaw,
-  type AuthUserInfo,
-} from "./auth-user";
+import authProvider from "./auth-provider";
+import { createAuthSessionClient } from "./auth-client";
+import { registerAuthTokenSource } from "./auth-token";
 
-/** Lo que la UI necesita de la sesión: identidad normalizada y token Bearer. */
-export interface AuthSessionInfo {
-  user: AuthUserInfo | null;
-  accessToken: string | null;
-}
+export type { AuthSessionInfo, SignInOptions, SignInResult } from "./auth-provider.types";
+export { isInvalidAuthError } from "./auth-provider.types";
 
-let sessionPromise: Promise<AuthSessionInfo> | null = null;
+const client = createAuthSessionClient(authProvider);
 
-/**
- * Lee /api/auth/session una sola vez por visita y normaliza la identidad con el
- * mismo criterio que la cabecera (`toAuthUserInfo`). Ante cualquier fallo de red
- * responde sin usuario ni token: sin verdades, la UI se comporta como anónima.
- */
-export function fetchAuthSession(): Promise<AuthSessionInfo> {
-  if (!sessionPromise) {
-    sessionPromise = fetch("/api/auth/session", {
-      cache: "no-store",
-      headers: { Accept: "application/json" },
-    })
-      .then((response) =>
-        response.ok ? (response.json() as Promise<AuthSessionRaw | null>) : null,
-      )
-      .then((session) => toAuthUserInfo(session))
-      .catch(() => ({ user: null, accessToken: null }));
-  }
-  return sessionPromise;
-}
+/** Conecta api-client con la sesión real (token y aviso de 401). */
+registerAuthTokenSource({
+  getToken: client.getToken,
+  invalidate: () => {
+    void client.invalidateSession();
+  },
+});
 
-/**
- * true solo si /api/auth/session devuelve identidad y token, con el mismo
- * criterio que la cabecera (`toAuthUserInfo`).
- */
-export function fetchSignedIn(): Promise<boolean> {
-  return fetchAuthSession().then((session) => session.user !== null);
-}
+/** true si el proveedor recarga la página al cambiar sesión (web); false en Android. */
+export const authReloadsOnChange = authProvider.reloadsOnChange;
 
-/** Vuelca la caché por visita: la piden los tests y, si hiciera falta, un cierre de sesión sin recarga. */
-export function resetSignedIn(): void {
-  sessionPromise = null;
-}
+export const getSession = client.getSession;
+export const fetchAuthSession = client.fetchAuthSession;
+export const fetchSignedIn = client.fetchSignedIn;
+export const getToken = client.getToken;
+export const resetSignedIn = client.resetSignedIn;
+export const subscribeAuthSession = client.subscribeAuthSession;
+export const signInWithPassword = client.signInWithPassword;
+export const signInWithGoogle = client.signInWithGoogle;
+export const signOut = client.signOut;
+export const invalidateSession = client.invalidateSession;

@@ -100,6 +100,8 @@ from .schemas import (
     AuthResetPasswordResponse,
     AuthSessionResponse,
     AuthUser,
+    ProfileUpdateRequest,
+    ProfileUpdateResponse,
     ChatMessageRequest,
     ChatMessageResponse,
     ChordSummary,
@@ -745,6 +747,28 @@ def auth_session(authorization: str | None = Header(default=None)) -> AuthSessio
     401: este endpoint no tiene variante anónima.
     """
     return AuthSessionResponse(user=_current_user(authorization))
+
+
+@router.patch("/me/profile", response_model=ProfileUpdateResponse)
+def update_profile(
+    payload: ProfileUpdateRequest,
+    authorization: str | None = Header(default=None),
+) -> ProfileUpdateResponse:
+    """Actualiza el nombre visible de la cuenta autenticada."""
+    current = _current_user(authorization)
+    name = payload.name.strip() if payload.name is not None else None
+    bubble_color = payload.bubble_color
+
+    if name is None and bubble_color is None:
+        raise HTTPException(status_code=422, detail={"code": "profile_update_empty", "message": "No hay cambios de perfil."})
+
+    from .database import update_user_profile
+
+    with open_db() as conn:
+        row = update_user_profile(conn, current.id, name=name, bubble_color=bubble_color)
+    if row is None:
+        raise HTTPException(status_code=404, detail={"code": "user_not_found", "message": "No existe la cuenta."})
+    return ProfileUpdateResponse(user=_auth_user_from_row(row))
 
 
 INVALID_CREDENTIALS = {

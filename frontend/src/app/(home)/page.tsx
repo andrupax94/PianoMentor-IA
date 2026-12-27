@@ -1,6 +1,8 @@
-// description: Portada sin sesión: todo lo visible vive en el layout del grupo.
-// context: Con la práctica reubicada sobre la portada, / y /{id} comparten layout; el piano y el panel del mentor no se remontan al pasar de una a otra.
+// description: Portada estática: sin sesión no pinta nada (todo vive en el layout del grupo); con sesión (path en web, ?session= en Android) monta HomePractice.
+// context: M-001.2; sustituye a /{sessionId} dinámico para que el export estático no necesite generateStaticParams.
+
+import { HomePractice } from "./HomePractice";
 
 export default function HomePage() {
-  return null;
+  return <HomePractice />;
 }

@@ -1,5 +1,14 @@
 // description: Catálogo de secciones de /ajustes (slug, etiqueta, icono, grupo y fase) y helpers de ruta y de sección activa.
-// context: U-009.2; lo consumen el sidebar, la página catch-all y los tests. Etiquetas e iconos vienen de la carátula de Stitch (U-009.1).
+// context: U-009.2; lo consumen el sidebar, la página catch-all y los tests. Etiquetas e iconos vienen de la carátula de Stitch (U-009.1). M-001.2: la ruta depende del target (path en web, query `?s=` en la app) y la sección activa se resuelve también desde la ubicación query.
+
+import {
+  APP_TARGET,
+  SETTINGS_ROUTE,
+  settingsRoute,
+  settingsSlugFromLocation,
+  type AppTarget,
+  type RouteLocation,
+} from "../../lib/app-routes";
 
 /** Los dos bloques del panel: lo del usuario y lo de administración. */
 export type SettingsGroupId = "user" | "admin";
@@ -155,9 +164,9 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionDef[] = [
   },
 ];
 
-/** Ruta canónica de una sección. */
-export function settingsHref(slug: string): string {
-  return `/ajustes/${slug}`;
+/** Ruta canónica de una sección según el target (web `/ajustes/{slug}`, app `/ajustes?s={slug}`). */
+export function settingsHref(slug: string, target: AppTarget = APP_TARGET): string {
+  return settingsRoute(slug, target);
 }
 
 /** Sección por slug (con barra incluida) o undefined si no existe. */
@@ -182,4 +191,47 @@ export function resolveActiveSlug(pathname: string): string | undefined {
   const slug = match[1] ?? "";
   if (!slug) return DEFAULT_SETTINGS_SLUG;
   return findSettingsSection(slug)?.slug;
+}
+
+/** Resultado de resolver la página /ajustes desde la ubicación visible. */
+export type SettingsPageResolution =
+  | { kind: "default" }
+  | { kind: "section"; section: SettingsSectionDef }
+  | { kind: "missing" };
+
+/**
+ * Resuelve la página de ajustes desde la ubicación (M-001.2): sin slug en una
+ * ruta `/ajustes` pide la redirección canónica (`default`); un slug del
+ * catálogo devuelve su sección; un slug desconocido o una ruta que no es de
+ * ajustes es `missing`.
+ */
+export function resolveSettingsPage(
+  location: RouteLocation,
+  target: AppTarget = APP_TARGET,
+): SettingsPageResolution {
+  const onSettings =
+    target === "android"
+      ? location.pathname === SETTINGS_ROUTE ||
+        location.pathname === `${SETTINGS_ROUTE}/`
+      : /^\/ajustes(?:\/.*)?\/?$/.test(location.pathname);
+  if (!onSettings) return { kind: "missing" };
+  const raw = settingsSlugFromLocation(location, target);
+  if (raw === null) return { kind: "default" };
+  const section = findSettingsSection(raw);
+  return section ? { kind: "section", section } : { kind: "missing" };
+}
+
+/**
+ * Sección activa a partir de la ubicación visible (M-001.2): en la web usa el
+ * path `/ajustes/{slug}`; en la app el query `/ajustes?s={slug}`. Sin slug en
+ * una ruta de ajustes devuelve la sección por defecto; un slug desconocido o
+ * una ruta que no es de ajustes devuelve undefined.
+ */
+export function resolveActiveSlugFromLocation(
+  location: RouteLocation,
+  target: AppTarget = APP_TARGET,
+): string | undefined {
+  const page = resolveSettingsPage(location, target);
+  if (page.kind === "default") return DEFAULT_SETTINGS_SLUG;
+  return page.kind === "section" ? page.section.slug : undefined;
 }

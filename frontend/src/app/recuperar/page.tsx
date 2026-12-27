@@ -1,8 +1,8 @@
-// description: Página /recuperar — formulario para pedir el enlace de reset (U-007).
-// context: Ruta propia sin modales, misma estética que el wizard de registro.
+// description: Página /recuperar — elige en cliente entre pedir el enlace (sin token) y restablecer la contraseña con ?token= (app) o /recuperar/{token} (web).
+// context: M-001.2; una sola página estática sirve los dos flujos, con la misma estética que el wizard de registro.
+
 import { AppHeader } from "../../components/AppHeader/AppHeader";
-import AuthShell from "./AuthShell";
-import ForgotPasswordForm from "./ForgotPasswordForm";
+import { RecoverGate } from "./RecoverGate";
 
 export const metadata = {
   title: "Recuperar contraseña · PianoMentor AI",
@@ -13,12 +13,7 @@ export default function RecuperarPage() {
   return (
     <div className="shell">
       <AppHeader />
-      <AuthShell
-        title="Recupera tu contraseña"
-        hint="Te enviaremos un enlace para elegir una contraseña nueva."
-      >
-        <ForgotPasswordForm />
-      </AuthShell>
+      <RecoverGate />
     </div>
   );
 }

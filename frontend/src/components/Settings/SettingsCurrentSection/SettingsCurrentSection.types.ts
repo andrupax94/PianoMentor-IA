@@ -2,6 +2,6 @@
 // context: U-009.2.
 
 export interface SettingsCurrentSectionProps {
-  /** Slug ya validado por la página catch-all. */
+  /** Slug ya validado por la página de ajustes. */
   slug: string;
 }

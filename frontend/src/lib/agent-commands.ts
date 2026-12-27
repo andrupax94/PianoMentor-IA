@@ -1,6 +1,7 @@
 // description: Acciones que el agente manda al navegador: canal al transporte, ejecución de client_action y, desde B-032.7, las respuestas del alumno a la oferta del mentor conversadas con el chat. Incluye point_at (señalizar un elemento con el bocadillo del mentor), que valida el destino contra el catálogo cerrado y congela el texto del bocadillo.
 // context: B-012.8 bloque C; el backend solo devuelve la intención y valida contra la lista blanca, aquí se convierte en efectos reales con las dependencias inyectadas (piece-store, agent-commands, createSession, navegación, offer-choice, señales de la partitura), igual que piece-store: publicar/suscribirse, en memoria y sin persistencia. El LLM nunca toca el reloj de reproducción: solo elige el nombre de la función. En point_at, un destino fuera del catálogo se ignora en silencio y el texto es el de la orden o, si no viene, la respuesta del turno (lo mismo que lee el alumno en el chat).
 
+import { homeRoute, sessionRoute } from "./app-routes";
 import { getPieceDetail } from "./api-client";
 import type { AgentClientAction } from "./api-client";
 import { publishOfferChoice, type OfferChoice } from "./offer-choice";
@@ -117,7 +118,7 @@ export async function executeClientAction(
     });
     // Si ya se está en /, la publicación basta: PlaybackArea está suscrito.
     // Si no, la navegación monta el piano, que lee el almacén al entrar.
-    deps.navigate("/");
+    deps.navigate(homeRoute());
     return true;
   }
 
@@ -150,7 +151,7 @@ export async function executeClientAction(
     }
     // La práctica es la portada con el id en la URL: al entrar, PracticeBridge
     // abre el WebSocket de la sesión y el mini cuadro del mentor la muestra viva.
-    deps.navigate(`/${sessionId}`);
+    deps.navigate(sessionRoute(sessionId));
     return true;
   }
 

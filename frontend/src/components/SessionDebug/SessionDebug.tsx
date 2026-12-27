@@ -17,6 +17,7 @@ import { isTraceAudio, setTraceAudio } from "../../lib/audio-trace";
 import { START_LEAD_S } from "../../lib/practice-gate";
 import { isNoteInputEnabled, subscribeNoteInputGate } from "../../lib/note-input";
 import { createSession, type SessionResponse } from "../../lib/api-client";
+import { sessionRoute } from "../../lib/app-routes";
 import { SCENARIO_IDS, type ScenarioId } from "../../lib/practice-scenarios";
 import {
   getRecSnapshot,
@@ -144,7 +145,7 @@ export function SessionDebug() {
     try {
       const next: SessionResponse = await createSession(pieceId);
       publishDebugLog("system", `sesión reiniciada: ${next.id}`);
-      router.push(`/${next.id}`);
+      router.push(sessionRoute(next.id));
     } catch (failure: unknown) {
       const message = failure instanceof Error ? failure.message : "No se pudo abrir la sesión nueva.";
       publishDebugLog("system", `el reinicio no abrió sesión nueva (${message})`);

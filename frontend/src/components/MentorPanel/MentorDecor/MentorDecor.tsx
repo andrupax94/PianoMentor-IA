@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { getPieceList } from "../../../lib/api-client";
-import { toAuthUserInfo, type AuthSessionRaw } from "../../../lib/auth-user";
+import { getSession, subscribeAuthSession } from "../../../lib/auth-session";
 import { publishPianoPiece } from "../../../lib/piece-store";
 import { inform, playingText } from "../../../lib/chat-feed";
 import {
@@ -55,22 +55,23 @@ export function MentorDecor() {
   /** True cuando el catálogo ya resolvió (bien o mal): el Swiper nace con las
    * carátulas definitivas, no a medias. */
   const [datosListos, setDatosListos] = useState(false);
+  const [sesionVersion, setSesionVersion] = useState(0);
   const instanciaRef = useRef<SwiperInstancia | null>(null);
+
+  // En Android el login/logout no recargan la página: refresca el catálogo
+  // cuando cambia la sesión (en web no emite eventos y basta el remontaje).
+  useEffect(() => subscribeAuthSession(() => setSesionVersion((v) => v + 1)), []);
 
   // 1. Catálogo de piezas (paralelo a la carga de la librería). El token va
   // incluido: con sesión abierta el catálogo trae también las subidas del
-  // usuario (B-029), no solo el corpus. El login/logout recarga la página
-  // entera (patrón de AuthUserMenu), así que este efecto re-fetch sola al
-  // remontar: no hace falta escuchar la sesión.
+  // usuario (B-029), no solo el corpus.
   useEffect(() => {
     let montado = true;
 
     (async () => {
       let token: string | null = null;
       try {
-        const respuesta = await fetch("/api/auth/session", { cache: "no-store" });
-        const cruda: AuthSessionRaw | null = respuesta.ok ? await respuesta.json() : null;
-        token = toAuthUserInfo(cruda ?? null).accessToken;
+        token = (await getSession()).accessToken;
       } catch {
         // Sin sesión legible: catálogo público.
       }
@@ -97,7 +98,7 @@ export function MentorDecor() {
     return () => {
       montado = false;
     };
-  }, []);
+  }, [sesionVersion]);
 
   // 2. Cargar la librería (CDN → respaldo local) y revelar el carrusel.
   useEffect(() => {

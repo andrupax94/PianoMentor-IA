@@ -38,6 +38,8 @@ declare module "next-auth" {
     idToken?: string;
     /** JWT propio del backend tras el login con contraseña. */
     pmToken?: string;
+    /** Nombre visible persistido en el backend. */
+    profileName?: string | null;
     /** Color de la burbuja del usuario (no cambia tras el alta). */
     color?: string | null;
   }
@@ -100,23 +102,39 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         const registered = await registerAuthSession(account.id_token).catch(() => null);
         if (registered) {
           token.sub = registered.id;
+          token.profileName = registered.name ?? null;
           token.color = registered.bubble_color ?? null;
         }
       }
       // Vía contraseña: authorize ya validó y el backend devolvió el token.
       if (user && account?.provider === "credentials") {
         token.pmToken = typeof user.pmToken === "string" ? user.pmToken : undefined;
+        token.profileName = typeof user.name === "string" ? user.name : null;
         token.color = user.bubbleColor ?? null;
         if (user.id) token.sub = user.id;
       }
       return token;
     },
-    session({ session, token }) {
-      if (typeof token.idToken === "string") {
-        session.accessToken = token.idToken;
-      } else if (typeof token.pmToken === "string") {
-        session.accessToken = token.pmToken;
+    async session({ session, token }) {
+      const accessToken = typeof token.idToken === "string"
+        ? token.idToken
+        : typeof token.pmToken === "string"
+          ? token.pmToken
+          : null;
+
+      if (accessToken) {
+        session.accessToken = accessToken;
+        const profile = await registerAuthSession(accessToken).catch(() => null);
+        if (profile) {
+          token.profileName = profile.name ?? null;
+          token.color = profile.bubble_color ?? null;
+          session.user.name = profile.name ?? session.user.name;
+          session.user.color = profile.bubble_color ?? null;
+          return session;
+        }
       }
+
+      session.user.name = typeof token.profileName === "string" ? token.profileName : session.user.name;
       session.user.color = typeof token.color === "string" ? token.color : null;
       return session;
     },

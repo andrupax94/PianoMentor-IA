@@ -9,7 +9,7 @@ import { useState, lazy, Suspense, useSyncExternalStore, useEffect, useRef } fro
 import { getSessionSnapshot, subscribeSession } from "../lib/session-store";
 import { useTransport } from "../lib/transport-context";
 import { SessionStatus } from "./SessionStatus";
-import { toAuthUserInfo, type AuthSessionRaw } from "../lib/auth-user";
+import { getSession } from "../lib/auth-session";
 import {
   isDebugBubbleVisible,
   isDebugModeRequested,
@@ -32,7 +32,7 @@ const DebugPanelLazy = IS_DEV
 type StatusTab = "estado" | "depurar";
 
 export interface SessionStatusLiveProps {
-  /** Correo del usuario (sobrescribe la lectura de /api/auth/session). Útil en tests. */
+  /** Correo del usuario (sobrescribe la lectura de la sesión común). Útil en tests. */
   userEmail?: string | null;
   /** Fuerza el modo depuración (sobrescribe ?debugmode de la URL). Útil en tests. */
   debugMode?: boolean;
@@ -92,9 +92,7 @@ export function SessionStatusLive({
     let active = true;
     (async () => {
       try {
-        const response = await fetch("/api/auth/session", { cache: "no-store" });
-        const raw: AuthSessionRaw | null = response.ok ? await response.json() : null;
-        const { user: info } = toAuthUserInfo(raw ?? null);
+        const { user: info } = await getSession();
         if (active) setUserEmail(info?.email ?? null);
       } catch {
         if (active) setUserEmail(null);

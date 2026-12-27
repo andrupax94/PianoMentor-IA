@@ -1,6 +1,7 @@
 // description: Cabecera y contenedor de cada sección de /ajustes: migas, etiqueta, título, filete dorado y estado del esqueleto.
 // context: U-009.2; mismo patrón visual que la cabecera de documento de /documentacion.
 
+import { settingsHref } from "../settings-sections";
 import type { SettingsSectionProps } from "./SettingsSection.types";
 
 export function SettingsSection({ section, children }: SettingsSectionProps) {
@@ -36,7 +37,7 @@ export function SettingsSection({ section, children }: SettingsSectionProps) {
             <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-primary">
               link
             </span>
-            /ajustes/{section.slug}
+            {settingsHref(section.slug)}
           </span>
           <span className="flex items-center gap-1.5 font-mono">
             <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-primary">
