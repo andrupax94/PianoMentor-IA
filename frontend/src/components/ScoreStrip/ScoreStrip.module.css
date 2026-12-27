@@ -11,8 +11,11 @@
 .floatToggle {
   position: fixed;
   right: 14px;
-  /* `bottom` lo escribe el componente: se ancla al borde superior del teclado
-     (esquina inferior derecha de la cascada), no un valor fijo. */
+  /* `bottom` y `right` los escribe el componente: bottom se ancla al borde
+     superior del teclado y right al borde derecho de la sección Piano (la
+     esquina inferior derecha de la cascada) — 2026-12-27, antes right era
+     fijo del viewport y en escritorio caía sobre el panel del mentor. Los
+     valores de aquí son solo el fallback del primer frame. */
   width: 42px;
   height: 42px;
   display: flex;
