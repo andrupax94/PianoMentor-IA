@@ -9,6 +9,9 @@ export interface SettingsInputProps {
   placeholder?: string;
   /** Ancho del campo en escritorio; en móvil siempre ocupa el 100 %. */
   width?: "sm" | "md";
+  disabled?: boolean;
+  maxLength?: number;
+  onChange?: (value: string) => void;
 }
 
 export interface SettingsSelectProps {

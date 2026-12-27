@@ -4,6 +4,16 @@
 import { getAccessToken, notifyAuthInvalid, resetAuthTokenCache } from "./auth-token";
 import { isInvalidAuthError } from "./auth-provider.types";
 
+export interface ProfileUpdateResponse {
+  user: {
+    id: string;
+    email: string | null;
+    name: string | null;
+    picture: string | null;
+    bubble_color: string | null;
+  };
+}
+
 export interface PieceMetadata {
   tracks: number | null;
   duration_seconds: number | null;
@@ -283,8 +293,12 @@ async function toApiError(response: Response): Promise<ApiError> {
       if (typeof rawMessage === "string" && rawMessage.trim().length > 0) {
         message = rawMessage;
       }
+    } else if (Array.isArray(detail) && detail.length > 0) {
+      const first = detail[0] as { msg?: unknown };
+      if (typeof first.msg === "string" && first.msg.trim().length > 0) {
+        message = first.msg;
+      }
     } else if (typeof detail === "string" && detail.trim().length > 0) {
-      // Errores de validación nativos de FastAPI/Pydantic: {detail: [{msg, loc, ...}]}
       message = detail;
     }
   } catch {
@@ -374,6 +388,27 @@ export async function registerAuthSession(idToken: string): Promise<AuthUser> {
     headers: { Authorization: `Bearer ${idToken}` },
   });
   return response.user;
+}
+
+/** Actualiza el nombre visible y/o el color del avatar (U-009). */
+export async function updateProfile(changes: {
+  name?: string;
+  bubble_color?: string;
+}): Promise<ProfileUpdateResponse> {
+  const headers = await sessionHeaders();
+  if (!headers?.Authorization) {
+    throw new ApiError("auth_missing_header", "No hay una sesión activa.", 401);
+  }
+  return request<ProfileUpdateResponse>("/api/v1/me/profile", {
+    method: "PATCH",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify(changes),
+  });
+}
+
+/** Compatibilidad para el flujo anterior que solo actualizaba nombre. */
+export async function updateProfileName(name: string): Promise<ProfileUpdateResponse> {
+  return updateProfile({ name });
 }
 
 /**
