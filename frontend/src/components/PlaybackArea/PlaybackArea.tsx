@@ -626,7 +626,8 @@ export function PlaybackArea({ octaves = ["C1", "C2", "C3"] }: PlaybackAreaProps
         agentHand={agentHand}
         dimmedHand={dimmed}
       />
-      {/* B-037.2: la franja de partitura grabada, colapsada por defecto. Es
+      {/* B-037.2: la franja de partitura grabada, desplegada por defecto
+          (2026-12-27). Es
           una vista de estudio del mismo reloj: no toca la cascada ni la práctica. */}
       <ScoreStrip player={player} />
     </div>

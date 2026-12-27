@@ -1,4 +1,4 @@
-// description: Tests de la caché de MusicXML y del estado de la franja: pide una vez y cachea por pieza (misma referencia), un error no deja caché caliente, isScoreUnsupported, y el almacén de la franja (arranca colapsada, toggle alterna, avisa solo al cambiar).
+// description: Tests de la caché de MusicXML y del estado de la franja: pide una vez y cachea por pieza (misma referencia), un error no deja caché caliente, isScoreUnsupported, y el almacén de la franja (arranca desplegada, toggle alterna, avisa solo al cambiar).
 // context: B-037.2; api-client se dobla con vi.mock, sin red.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -30,19 +30,19 @@ beforeEach(() => {
 });
 
 describe("score-strip-store", () => {
-  it("arranca colapsada y toggle alterna", () => {
-    expect(getScoreStripSnapshot().expanded).toBe(false);
-    toggleScoreStrip();
+  it("arranca desplegada y toggle alterna", () => {
     expect(getScoreStripSnapshot().expanded).toBe(true);
     toggleScoreStrip();
     expect(getScoreStripSnapshot().expanded).toBe(false);
+    toggleScoreStrip();
+    expect(getScoreStripSnapshot().expanded).toBe(true);
   });
 
   it("avisa solo cuando cambia", () => {
     const listener = vi.fn();
     const unsubscribe = subscribeScoreStrip(listener);
-    setScoreStripExpanded(true);
-    setScoreStripExpanded(true);
+    setScoreStripExpanded(false);
+    setScoreStripExpanded(false);
     expect(listener).toHaveBeenCalledTimes(1);
     unsubscribe();
   });
