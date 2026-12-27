@@ -1,4 +1,4 @@
-# description: Partitura grabada (B-037.1): conversión determinista del motor a MusicXML con music21. Lee el MIDI con el motor (filtro de canales de B-029), empareja notas en ticks (`PairedNoteEvent`), cuantiza a rejilla de 24 divisiones por pulso (múltiplos FLOTANTES de la división: con PPQ no divisible entre 24, p. ej. 1000, el truncado a int dejaba TODAS las duraciones fuera de rejilla y music21 moría con «2048th» — 2026-12-27, Kinderszenen/Traumerei), decide los compases desde `MeasureGrid` (no `makeMeasures`) con las barras también cuantizadas a la rejilla, asigna pentagramas con `hand_by_track` (sol la mano derecha, fa la izquierda), trocea y liga las notas que cruzan compás, agrupa acordes por (inicio, figura, ligadura), reparte voces por solape para la polifonía intra-mano (empaquetando por (inicio, longitud) ÚNICO: con dos spans para el mismo (s,l) y distinto rol las notas se duplicaban — ligaduras «stop» huérfanas en Traumerei, 2026-12-27), inserta las armaduras del propio MIDI (`key_signature`) resueltos becuadros compás a compás con contexto (y también sin armadura), y escribe firmas solo cuando cambian. DIBUJO (2026-12-27): cada nota lleva `id` explícito determinista (`P<parte>-s<unidad>p<altura>`) para que el frente haga dos pasadas (timemap con tempo, dibujo sin marcas); toda duración visible se ajusta a figura GRABABLE validada por music21 (tabla de unidades exactas de 1/24: hasta 128avo, ≤2 puntillos, tuplets simples 3:2 — fuera 12:7/24:19/«Unknown dur») y los huecos se enlosan con silencios grabables propios (`_fill_rests`, Fractions exactas); el export va con `makeNotation=False` (makeNotation recreaba ligaduras tuplets absurdas) y se piden aparte `makeAccidentals` y `makeBeams`. `build_musicxml` lanza MidiParseError estable (`score_unsupported` sin dos manos etiquetables, `score_conversion_failed` si el grabado falla) y `musicxml_for_piece` cachea el XML en disco por content_hash + metadatos (JSON, escritura atómica en `<midi_storage_path>/../scores`).
+# description: Partitura grabada (B-037.1): conversión determinista del motor a MusicXML con music21. Lee el MIDI con el motor (filtro de canales de B-029), empareja notas en ticks (`PairedNoteEvent`), cuantiza a rejilla de 4 divisiones por pulso (semicorchea: legibilidad para aprender piano; 2026-12-27 se cambió desde 24 — tresillos 3:2/64avos/silencios de 1/24 de negra en MIDI humano como Kinderszenen; el audio y la rejilla del motor NO cambian; los múltiplos siguen siendo flotantes para PPQ no divisible como 1000), decide los compases desde `MeasureGrid` (no `makeMeasures`) con las barras también cuantizadas a la rejilla, asigna pentagramas con `hand_by_track` (sol la mano derecha, fa la izquierda), trocea y liga las notas que cruzan compás, agrupa acordes por (inicio, figura, ligadura), reparte voces por solape para la polifonía intra-mano (empaquetando por (inicio, longitud) ÚNICO: con dos spans para el mismo (s,l) y distinto rol las notas se duplicaban — ligaduras «stop» huérfanas en Traumerei, 2026-12-27), inserta las armaduras del propio MIDI (`key_signature`) y, si el MIDI no declara ninguna, infiere una tonalidad candidata con music21 (`_infer_key`: Krumhansl con correlación ≥0,80 y ≥30 notas, formato mido; si es ambigua graba sin armadura), resuelve becuadros compás a compás con contexto y escribe firmas solo cuando cambian. DIBUJO (2026-12-27): cada nota lleva `id` explícito determinista (`P<parte>-s<unidad>p<altura>`) para que el frente haga dos pasadas (timemap con tempo, dibujo sin marcas); toda duración visible se ajusta a figura GRABABLE validada por music21 (tabla de unidades exactas de la rejilla: figuras estándar, ≤2 puntillos, tuplets simples 3:2 — fuera 12:7/24:19/«Unknown dur») y los huecos se enlosan con silencios grabables propios (`_fill_rests`, Fractions exactas); el export va con `makeNotation=False` (makeNotation recreaba ligaduras tuplets absurdas) y se piden aparte `makeAccidentals` y `makeBeams`. `build_musicxml` lanza MidiParseError estable (`score_unsupported` sin dos manos etiquetables, `score_conversion_failed` si el grabado falla) y `musicxml_for_piece` cachea el XML en disco por content_hash + metadatos (JSON, escritura atómica en `<midi_storage_path>/../scores`).
 # context: Capa del motor determinista (ADR 0002): music21 solo graba, nunca releerá el MIDI; la fuente única de emparejamiento es `_pair_note_events` de midi.py. Determinista: misma pieza produce el mismo XML byte a byte (los tests lo comprueban, incluidos los ids estables de parte e instrumento que music21 genera de memoria). Fuera del camino de reproducción: solo lo llama GET /pieces/{id}/score bajo demanda del front.
 
 """Conversión determinista de un MIDI del motor a MusicXML para el pentagrama.
@@ -10,16 +10,21 @@ Decisiones fijadas por la prueba aislada del 2026-12-03 (evidencia en
   (`midi._pair_note_events`), compases del `MeasureGrid` (no `makeMeasures`),
   manos de `hand_by_track`. music21 solo hace el grabado (figuras, barras,
   silencios, becuadros), nunca releerá el MIDI.
-- Cuantización a rejilla de 24 divisiones por pulso: sin ella music21
-  genera duraciones absurdas («2048th») y el XML se rompe. Con ella solo
-  se ajustan los instantes que no caen en la rejilla (7 % del corpus).
+- Cuantización a rejilla de 4 divisiones por pulso (semicorchea, 2026-12-27):
+  sin cuantizar music21 genera duraciones absurdas («2048th») y el XML se
+  rompe; con 24 la interpretación humana del MIDI (PPQ 1000 sin rejilla
+  musical) se grababa literalmente y llenaba la partitura de tresillos 3:2,
+  64avos y silencios de relleno de 1/24 de negra. Con semicorchea la notación
+  es estándar y legible; solo cambia la representación escrita, no el audio.
   Las BARRAS de compás también se cuantizan a la misma rejilla (2026-12-27):
   venían del MIDI y desalineadas creaban tramos fuera de rejilla aunque las
   notas estuvieran cuantizadas (Kinderszenen No. 1, medida 1).
 - Polifonía intra-mano con voces por solape (Op. 13 tiene 148 grupos con
   duraciones mixtas), no una voz por cada figura.
 - La firma de compás se escribe solo cuando cambia y los becuadros se
-  resuelven compás a compás con la armadura vigente como contexto.
+  resuelven compás a compás con la armadura vigente como contexto. Si el MIDI
+  no declara armadura, se infiere la tonalidad solo cuando el análisis es
+  claro (correlación Krumhansl ≥0,80); si no, se graba sin armadura.
 - Determinismo: misma pieza → mismo XML (los tests lo comprueban).
 """
 
@@ -88,10 +93,16 @@ from .midi import (
 
 logger = logging.getLogger(__name__)
 
-# Divisiones por pulso de la rejilla de cuantización: 24 cubre 32avos (3 div),
-# puntillos (x1.5) y tresillos (8 div). No cubre quintillos ni septillos, que
-# el corpus no usa (documentado en B-037.1).
-DIVISIONS_PER_BEAT = 24
+# Divisiones por pulso de la rejilla de cuantización: 4 = semicorchea (16avo).
+# 2026-12-27 (petición del usuario: app para aprender piano, la simbología
+# excesiva abruma): con 24 la interpretación humana del MIDI (onsets fuera del
+# pulso, p. ej. Kinderszenen con PPQ 1000) se grababa literalmente y llenaba la
+# partitura de tresillos 3:2, figuras de 64avo y silencios de relleno de 1/24
+# de negra. Con semicorcheas la notación es estándar (redonda/negra/corchea/
+# semicorchea y puntillos), sin tresillos ni 64avos; el audio y el motor NO
+# cambian: solo la representación escrita (el timemap se renormaliza por compás
+# en el frente, plan B de B-037.5).
+DIVISIONS_PER_BEAT = 4
 
 
 @dataclass(frozen=True)
@@ -208,13 +219,14 @@ def _tie_for(role: str | None) -> m21tie.Tie | None:
 # ------------------------------------------------- Duraciones grabables --
 
 # 2026-12-27 (diagnóstico del dibujo, p45 Kinderszenen): con timing humano la
-# rejilla de 24 produce longitudes que music21 solo sabe escribir como tuplets
-# de proporción absurda (12:7, 12:11, 24:17, 48:35…) — Verovio las dibuja con
-# corchetes «12», «24», «48» por todo el pentagrama y avisa «Unknown dur».
-# Grabable = una figura (hasta 128avo), como mucho dos puntillos y como mucho
-# un grupo simple (n en el sitio de 2, 4 u 8; n ≤ 9). Todo lo demás se ajusta a
-# la figura grabable más cercana que NO la exceda (solo notación: el audio y la
-# sesión leen el MIDI, nunca este XML).
+# rejilla fina producía longitudes que music21 solo sabía escribir como
+# tuplets de proporción absurda (12:7, 12:11, 24:17, 48:35…) — Verovio las
+# dibujaba con corchetes «12», «24», «48» por todo el pentagrama y avisaba
+# «Unknown dur». Se conserva la validación por music21 (no una tabla a mano)
+# como red de seguridad: grabable = una figura (hasta 128avo), como mucho dos
+# puntillos y como mucho un grupo simple (n en el sitio de 2, 4 u 8; n ≤ 9).
+# Todo lo demás se ajusta a la figura grabable más cercana que NO la exceda
+# (solo notación: el audio y la sesión leen el MIDI, nunca este XML).
 _CLEAN_TYPES = ("whole", "half", "quarter", "eighth", "16th", "32nd", "64th", "128th")
 
 
@@ -496,7 +508,7 @@ def _build_part(
 
 
 def _collect_keys(midi: mido.MidiFile) -> dict[int, str]:
-    """Armaduras declaradas por tick absoluto (`key_signature`); sin inventar tonalidad."""
+    """Armaduras declaradas por tick absoluto (`key_signature`) del MIDI."""
     keys: dict[int, str] = {}
     for track in midi.tracks:
         tick = 0
@@ -505,6 +517,41 @@ def _collect_keys(midi: mido.MidiFile) -> dict[int, str]:
             if message.type == "key_signature":
                 keys[tick] = message.key
     return keys
+
+
+# Umbral de correlación de Krumhansl-Schmuckler para aceptar una armadura
+# inferida: por debajo, la pieza es ambigua y es preferible escribir sin
+# armadura (con alteraciones explícitas) antes que imponer una tonalidad falsa.
+_KEY_INFERENCE_MIN_NOTES = 30
+_KEY_INFERENCE_MIN_CORR = 0.80
+
+
+def _infer_key(notes: list[TickNote], ticks_per_beat: int) -> str | None:
+    """Tonalidad candidata (formato mido: «G», «Am», «E-») si es clara.
+
+    Solo se usa cuando el MIDI no declara `key_signature` (p. ej. Schumann
+    Kinderszenen, que llega sin armadura). Pesa las alturas por duración,
+    analiza con music21 y exige correlación alta; determinista. Devuelve None
+    si hay pocas notas o la tonalidad no es concluyente.
+    """
+    if len(notes) < _KEY_INFERENCE_MIN_NOTES:
+        return None
+    try:
+        stream = m21stream.Stream()
+        unit = max(int(ticks_per_beat), 1)
+        for item in notes:
+            quarter_length = max(1.0, float(item.end_tick - item.start_tick)) / unit
+            stream.append(m21note.Note(item.pitch, quarterLength=quarter_length))
+        analyzed = stream.analyze("key")
+        if float(getattr(analyzed, "correlationCoefficient", 0.0) or 0.0) < _KEY_INFERENCE_MIN_CORR:
+            return None
+        tonic = analyzed.tonic.name if analyzed.tonic is not None else ""
+        if not tonic:
+            return None
+        return f"{tonic}{'m' if analyzed.mode == 'minor' else ''}"
+    except Exception:  # análisis no concluyente: mejor sin armadura que fallar
+        logger.debug("No se pudo inferir la tonalidad; se graba sin armadura", exc_info=True)
+        return None
 
 
 def _apply_keys_and_accidentals(
@@ -616,6 +663,10 @@ def build_musicxml(
     grid = MeasureGrid.build(midi, tempo_map)
     piece_end_tick = _track_end_tick(midi)
     key_events = _collect_keys(midi)
+    if not key_events:
+        inferred_key = _infer_key(notes, tempo_map.ticks_per_beat)
+        if inferred_key is not None:
+            key_events = {0: inferred_key}
 
     score = m21stream.Score()
     for part_number, (track_id, staff_clef) in enumerate(

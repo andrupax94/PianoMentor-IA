@@ -1,4 +1,4 @@
-// description: Franja de partitura grabada (B-037.2): pentagrama de Verovio que fluye bajo una aguja, colapsable tipo Flowkey, montada en PlaybackArea bajo PianoStage. B-037.4: la partitura es INTERACTIVA — doble clic situa el motor en el punto pulsado (el dibujo viaja con easing exponencial de constante FOLLOW_TAU_MS y el motor hace seek via player.seek(t/factor)), un clic sobre una nota (o sobre un ACORDE entero: las g.note de su g.chord) la dispara por el puerto note-input (emitNoteOn/off source screen: TransportProvider la suena y Keyboard hunde la tecla, como el teclado del PC) y el arrastre hace scrub visual (scrubX = x inicial − dx, saturada a la partitura) cuyo cambio del motor se aplica SOLO al soltar; todo gesto se ignora mientras el dibujo no haya asentido en la posicion del motor (lockedRef, liberado al converger el easing) y en estados preroll/waiting (seekAllowed exportado y testeado: en preroll el seek se perderia, en waiting hay un gate). El oro de las notas sigue a la x PINTADA durante la interaccion (timeAtX). El papel de carga (2026-12-09): mientras Verovio renderiza, la franja muestra papel blanco con las 10 lineas de pauta vacias a todo el ancho (geometria real medida a escala 40, cacheada del ultimo render) y el Spinner compartido centrado; error y subida a mano conservan el texto de placeholder oscuro. Aguja SIEMPRE en el centro (2026-12-11, peticion del usuario): relleno izquierdo clonado de pauta igual al ancla (50% del viewport) que coloca la primera medida bajo la aguja sin desplazar el canvas; re-medida con ResizeObserver del viewport porque el padding izquierdo depende de su ancho. El preroll conserva el viaje de la cuenta (needleXAt). 2026-12-27 (peticion del usuario): la aguja es una BANDA translucida del ancho de una cabeza de nota +25% — mediana pintada de los g.notehead dejada en --needle-w del elemento — con gradiente de oro (bordes algo mas fuertes, centro translucido para leer la nota bajo ella), apoyada por su borde izquierdo en el ancla: cubre la cabeza desde su onset y sobresale por la derecha de la caja. El oro de las notas que suenan se recorta (SOUNDING_TAIL_MS 350->150) y se ADELANTE (SOUNDING_LEAD_MS 80->200) con fades de fill asimetricos en el CSS (entrada 80 ms, salida 160 ms): la nota llega a pleno oro antes de que la banda la alcance y se despinta al salir de ella. El boton flotante de apertura (franja plegada) se ancla tambien en horizontal al borde derecho de la seccion Piano (antes: right fijo del viewport, caia sobre el panel del mentor). La ventana muerta del bloqueo tras un seek desaparece (2026-12-11, peticion del usuario): el easing gana un tope temporal (700 ms — el residual invisible se asienta, la cola del exponencial bajaba de 0.5 px medio segundo despues de verse quieto) y un pointerdown durante el easing deja empezar el gesto — el arrastre retira el easing al cruzar el umbral y el drop aplica el seek; los doble clics siguen bloqueados durante el asentado. Panel DEV-ONLY de diagnostico (plan A 2026-12-11): el toggle D mide conteos, deriva de reloj Verovio<->rejilla y error de x pintada (en Minuet in G: relojes en 0.2 ms, error de x hasta 66.7 px — el intra-compas es el culpable del «disparejo»). Publica las medidas del diagnóstico en score-diag-store (el panel las consume desde la franja o desde Depurar) y atiende las peticiones de re-medida del panel. B-037.5 (plan B): con timemap disponible, la aguja y el oro siguen el mapa onset→x renormalizado por compás (score-clock) — el reloj de Verovio se lleva al de la rejilla; fallback al lineal por compás.
+// description: Franja de partitura grabada (B-037.2): pentagrama de Verovio que fluye bajo una aguja, colapsable tipo Flowkey, montada en PlaybackArea bajo PianoStage. B-037.4: la partitura es INTERACTIVA — doble clic situa el motor en el punto pulsado (el dibujo viaja con easing exponencial de constante FOLLOW_TAU_MS y el motor hace seek via player.seek(t/factor)), un clic sobre una nota (o sobre un ACORDE entero: las g.note de su g.chord) la dispara por el puerto note-input (emitNoteOn/off source screen: TransportProvider la suena y Keyboard hunde la tecla, como el teclado del PC) y el arrastre hace scrub visual (scrubX = x inicial − dx, saturada a la partitura) cuyo cambio del motor se aplica SOLO al soltar; todo gesto se ignora mientras el dibujo no haya asentido en la posicion del motor (lockedRef, liberado al converger el easing) y en estados preroll/waiting (seekAllowed exportado y testeado: en preroll el seek se perderia, en waiting hay un gate). El oro de las notas sigue a la x PINTADA durante la interaccion (timeAtX). El papel de carga (2026-12-09): mientras Verovio renderiza, la franja muestra papel blanco con las 10 lineas de pauta vacias a todo el ancho (geometria real medida a escala 40, cacheada del ultimo render) y el Spinner compartido centrado; error y subida a mano conservan el texto de placeholder oscuro. Aguja SIEMPRE en el centro (2026-12-11, peticion del usuario): relleno izquierdo clonado de pauta igual al ancla (50% del viewport) que coloca la primera medida bajo la aguja sin desplazar el canvas; re-medida con ResizeObserver del viewport porque el padding izquierdo depende de su ancho. El preroll conserva el viaje de la cuenta (needleXAt). 2026-12-27 (peticion del usuario): la aguja es una BANDA translucida del ancho de una cabeza de nota +25% — mediana pintada de los g.notehead dejada en --needle-w del elemento — con gradiente de oro (bordes algo mas fuertes, centro translucido para leer la nota bajo ella), apoyada por su borde izquierdo en el ancla: cubre la cabeza desde su onset y sobresale por la derecha de la caja. El oro de las notas que suenan se recorta (SOUNDING_TAIL_MS 350->150) y se ADELANTE (SOUNDING_LEAD_MS 80->200) con fades de fill asimetricos en el CSS (entrada 80 ms, salida 160 ms): la nota llega a pleno oro antes de que la banda la alcance y se despinta al salir de ella. El boton flotante de apertura (franja plegada) se ancla tambien en horizontal al borde derecho de la seccion Piano (antes: right fijo del viewport, caia sobre el panel del mentor). La ventana muerta del bloqueo tras un seek desaparece (2026-12-11, peticion del usuario): el easing gana un tope temporal (700 ms — el residual invisible se asienta, la cola del exponencial bajaba de 0.5 px medio segundo despues de verse quieto) y un pointerdown durante el easing deja empezar el gesto — el arrastre retira el easing al cruzar el umbral y el drop aplica el seek; los doble clics siguen bloqueados durante el asentado. Panel DEV-ONLY de diagnostico (plan A 2026-12-11): el toggle D mide conteos, deriva de reloj Verovio<->rejilla y error de x pintada (en Minuet in G: relojes en 0.2 ms, error de x hasta 66.7 px — el intra-compas es el culpable del «disparejo»). Publica las medidas del diagnóstico en score-diag-store (el panel las consume desde la franja o desde Depurar) y atiende las peticiones de re-medida del panel. B-037.5 (plan B): con timemap disponible, la aguja y el oro siguen el mapa onset→x renormalizado por compás (score-clock) — el reloj de Verovio se lleva al de la rejilla; fallback al lineal por compás. Menú «Símbolos» (2026-12-27, petición del usuario): oculta/muestra por CSS visibility:hidden los grupos del SVG (silencios g.rest, alteraciones g.accid, ligaduras g.tie, puntillos g.dots, claves g.clef, compás g.meterSig, armadura g.keySig) sin tocar XML, layout, timemap ni aguja; solo visual.
 // context: Vista de estudio del mismo reloj (B-032.2). La interaccion usa Pointer Events con captura (try/catch para eventos sinteticos) y touch-action pan-y en CSS; las notas bajo el puntero se leen en el POINTERDOWN (con captura activa el pointerup apunta al viewport, no a la nota) y los extremos los satura timeAtX (ni antes del inicio ni despues del fin). Las notas pulsadas nunca quedan colgadas (pluckRef apaga el pluck anterior antes de re-disparar). Sin barra de titulo: toggle flotante anclado con ResizeObserver y toggle en la esquina de la franja; html[data-immersive] al desplegarse o en tablet. Exporta stripTarget, stripErrorMessage y seekAllowed. La animacion de carga de la pagina (loading-service + LoadingOverlay) perdio sus keyframes con la migracion a Tailwind y vive ahora en el componente Spinner compartido.
 
 "use client";
@@ -148,6 +148,23 @@ function codeOf(exc: unknown): string | null {
   return null;
 }
 
+/** Símbolos que el botón «Símbolos» puede ocultar/mostrar (solo visual). */
+type SymbolKey = "rests" | "accid" | "tie" | "dots" | "clef" | "meter" | "key";
+
+const SYMBOL_TOGGLES: readonly { key: SymbolKey; label: string; title: string }[] = [
+  { key: "rests", label: "Silencios", title: "Oculta las figuras de silencio (los huecos se conservan)" },
+  {
+    key: "accid",
+    label: "Alteraciones",
+    title: "Oculta sostenidos, bemoles y becuadros (solo visual: la altura no cambia)",
+  },
+  { key: "tie", label: "Ligaduras", title: "Oculta los arcos de ligadura (solo visual)" },
+  { key: "dots", label: "Puntillos", title: "Oculta los puntos de duración (solo visual)" },
+  { key: "clef", label: "Claves", title: "Oculta las claves de sol y fa" },
+  { key: "meter", label: "Compás", title: "Oculta la cifra de compás" },
+  { key: "key", label: "Armadura", title: "Oculta la armadura (solo visual: la altura no cambia)" },
+];
+
 export function ScoreStrip({ player }: ScoreStripProps) {
   const { expanded } = useSyncExternalStore(
     subscribeScoreStrip,
@@ -202,6 +219,14 @@ export function ScoreStrip({ player }: ScoreStripProps) {
   // desde la franja o desde la pestaña «Partitura» del menú Depurar); el
   // toggle D solo existe en development.
   const [diagOpen, setDiagOpen] = useState(false);
+  // Petición del usuario (2026-12-27): menos tinta para leer. Oculta símbolos
+  // del SVG con visibility:hidden (el hueco y las medidas no cambian: solo se
+  // despinta la tinta; el XML, el timemap y la sincronía quedan igual). Las
+  // marcas de tempo no están en el SVG (stripTempoMarks las quita en el dibujo).
+  const [symbolsOpen, setSymbolsOpen] = useState(false);
+  const [hiddenSymbols, setHiddenSymbols] = useState<readonly SymbolKey[]>([]);
+  const toggleSymbol = (key: SymbolKey) =>
+    setHiddenSymbols((prev) => (prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key]));
   // Audición de notas pulsadas (B-037.4): qué teclas están pujadas ahora
   // mismo y su timeout de apagado, para que un clic rápido nunca deje nota
   // colgada. Va por el puerto note-input (no directo al sampler): así el
@@ -845,6 +870,47 @@ export function ScoreStrip({ player }: ScoreStripProps) {
           )}
           <button
             type="button"
+            className={symbolsOpen ? `${styles.symbolsToggle} ${styles.symbolsToggleOpen}` : styles.symbolsToggle}
+            aria-expanded={symbolsOpen}
+            aria-controls="score-symbols-menu"
+            title="Mostrar u ocultar símbolos de la partitura (solo visual)"
+            onClick={() => setSymbolsOpen((open) => !open)}
+          >
+            Símbolos
+          </button>
+          {symbolsOpen && (
+            <div
+              id="score-symbols-menu"
+              className={styles.symbolsMenu}
+              role="group"
+              aria-label="Mostrar u ocultar símbolos de la partitura"
+            >
+              {SYMBOL_TOGGLES.map(({ key, label, title }) => {
+                const visible = !hiddenSymbols.includes(key);
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    className={styles.symbolItem}
+                    aria-pressed={visible}
+                    title={title}
+                    onClick={() => toggleSymbol(key)}
+                  >
+                    <span className={styles.symbolCheck} aria-hidden="true">
+                      {visible ? "✓" : "○"}
+                    </span>
+                    {label}
+                  </button>
+                );
+              })}
+              <p className={styles.symbolsNote}>
+                Solo visual: el audio, las notas y la aguja no cambian. Las indicaciones de tempo ya
+                no se dibujan (se apilan en rubato).
+              </p>
+            </div>
+          )}
+          <button
+            type="button"
             className={styles.hideToggle}
             aria-label="Ocultar partitura"
             aria-expanded={true}
@@ -869,6 +935,7 @@ export function ScoreStrip({ player }: ScoreStripProps) {
             <div
               ref={canvasRef}
               className={styles.canvas}
+              data-hidden-symbols={hiddenSymbols.length > 0 ? hiddenSymbols.join(" ") : undefined}
               // SVG generado por Verovio a partir del MusicXML de NUESTRO
               // backend (B-037.1): contenido validado, nunca una fuente externa.
               dangerouslySetInnerHTML={{ __html: svg }}

@@ -143,11 +143,27 @@ class TestBuildMusicXML:
         assert result.total_measures >= 1
         assert '<sign>G</sign>' in result.musicxml
         assert '<sign>F</sign>' in result.musicxml
-        # Duraciones grabables: ningún tuplet de proporción absurda (12:7,
-        # 24:19…) — los únicos time-modification legitimos son 3:2.
-        ratios = set(re.findall(r"<normal-notes>(\d+)</normal-notes>", result.musicxml))
-        assert ratios <= {"2"}
+        # Rejilla de semicorchea (2026-12-27): sin tresillos ni tuplets de
+        # proporción absurda (12:7, 24:19…); las figuras son estándar.
+        assert "<time-modification>" not in result.musicxml
         assert 'id="P1-s' in result.musicxml
+
+    def test_humanized_kinderszenen_is_simplified_for_readability(self) -> None:
+        # 2026-12-27: el MIDI de Kinderszenen No. 1 (PPQ 1000, sin armadura)
+        # llenaba la partitura de tresillos/silencios de 1/24 de negra. Con la
+        # rejilla de semicorchea y armadura inferida queda legible: sin
+        # time-modification, sin figuras menores que la semicorchea y en Sol
+        # mayor (1 sostenido), que es su tonalidad real.
+        corpus = REPO_ROOT / "data" / "midi" / "corpus" / "schumann_kinderszenen_1.mid"
+        if not corpus.is_file():
+            pytest.skip("corpus no disponible")
+        result = build_musicxml(corpus)
+
+        assert "<time-modification>" not in result.musicxml
+        assert "<type>64th</type>" not in result.musicxml
+        assert "<type>32nd</type>" not in result.musicxml
+        assert "<fifths>1</fifths>" in result.musicxml
+        assert "<mode>major</mode>" in result.musicxml
 
     def test_single_track_is_unsupported(self) -> None:
         with pytest.raises(MidiParseError) as excinfo:

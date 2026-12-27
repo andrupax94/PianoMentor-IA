@@ -1,4 +1,4 @@
-/* description: Estilos de la franja: viewport de 210 px con overflow hidden y BORDER-RADIUS 14 px (peticion del usuario, B-037.4), cursor grab/grabbing segun arrastre, cursor pointer sobre las notas (pulsables, B-037.4), touch-action pan-y (el gesto horizontal es de la partitura, el scroll vertical de pagina sigue), user-select none; canvas flex con el SVG CENTRADO en vertical (con los margenes de Verovio a 0 el grabado llena la franja), fondo blanco, aguja dorada — banda translucida del ancho de una cabeza de nota +25% apoyada en el ancla (2026-12-27, --needle-w medida del grabado), oro de nota sonando con fades asimetricos (entrada 80 ms, salida 160 ms), hover de nota en oro (y ACORDES enteros via g.chord:has(g.note:hover): notas conjuntas, peticion del usuario) excluyendo el area de golpe con :not(.note-hit) (los rects invisibles que permiten pulsar el hueco de las blancas), nota sonando en oro, boton flotante circular y boton de ocultar. El papel de carga (2026-12-09): mientras Verovio renderiza, la franja muestra papel blanco con las 10 lineas de pauta vacias a todo el ancho (geometria real medida a escala 40, cacheada del ultimo render) y el Spinner compartido centrado; error y subida a mano conservan el texto de placeholder oscuro. Anade el toggle D del diagnostico (espejo del ocultar, esquina izquierda, solo development). */
+/* description: Estilos de la franja: viewport de 210 px con overflow hidden y BORDER-RADIUS 14 px (peticion del usuario, B-037.4), cursor grab/grabbing segun arrastre, cursor pointer sobre las notas (pulsables, B-037.4), touch-action pan-y (el gesto horizontal es de la partitura, el scroll vertical de pagina sigue), user-select none; canvas flex con el SVG CENTRADO en vertical (con los margenes de Verovio a 0 el grabado llena la franja), fondo blanco, aguja dorada — banda translucida del ancho de una cabeza de nota +25% apoyada en el ancla (2026-12-27, --needle-w medida del grabado), oro de nota sonando con fades asimetricos (entrada 80 ms, salida 160 ms), hover de nota en oro (y ACORDES enteros via g.chord:has(g.note:hover): notas conjuntas, peticion del usuario) excluyendo el area de golpe con :not(.note-hit) (los rects invisibles que permiten pulsar el hueco de las blancas), nota sonando en oro, boton flotante circular y boton de ocultar. El papel de carga (2026-12-09): mientras Verovio renderiza, la franja muestra papel blanco con las 10 lineas de pauta vacias a todo el ancho (geometria real medida a escala 40, cacheada del ultimo render) y el Spinner compartido centrado; error y subida a mano conservan el texto de placeholder oscuro. Anade el toggle D del diagnostico (espejo del ocultar, esquina izquierda, solo development) y el menu «Símbolos» (2026-12-27): despinta g.rest/g.accid/g.tie/g.dots/g.clef/g.meterSig/g.keySig con visibility:hidden segun data-hidden-symbols del canvas, sin mover huecos ni sincronia. */
 /* context: B-037.2/B-037.4; identidad navy+oro, CSS Modules sin frameworks nuevos. Los estados de carga y error se pintan como texto de placeholder y el modo inmersivo vive en AppHeader.module.css y en el layout (home), no aqui. */
 
 .strip {
@@ -83,6 +83,19 @@
   background: #ffffff;
 }
 
+/* Menú «Símbolos»: despinta grupos de glifos con visibility:hidden (no
+   display:none) para conservar el hueco, las cajas de compás y el timemap;
+   la posición de las notas y la aguja no se mueven. */
+.canvas[data-hidden-symbols~="rests"] :global(g.rest),
+.canvas[data-hidden-symbols~="accid"] :global(g.accid),
+.canvas[data-hidden-symbols~="tie"] :global(g.tie),
+.canvas[data-hidden-symbols~="dots"] :global(g.dots),
+.canvas[data-hidden-symbols~="clef"] :global(g.clef),
+.canvas[data-hidden-symbols~="meter"] :global(g.meterSig),
+.canvas[data-hidden-symbols~="key"] :global(g.keySig) {
+  visibility: hidden;
+}
+
 /* La nota bajo el cursor se tiñe de oro (petición del usuario). Verovio pinta
    con atributos fill y cabezas como <use> sobre glifos SMuFL, así que la regla
    apunta a todo el descendiente del grupo de nota y con !important — excepto
@@ -165,6 +178,86 @@
 .hideToggle:hover {
   opacity: 1;
   border-color: var(--gold);
+}
+
+.symbolsToggle {
+  position: absolute;
+  top: 8px;
+  right: 52px;
+  height: 34px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  border: 1px solid rgba(12, 24, 41, 0.25);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.85);
+  color: rgba(12, 24, 41, 0.8);
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.85;
+  z-index: 3;
+}
+
+.symbolsToggle:hover,
+.symbolsToggleOpen {
+  opacity: 1;
+  border-color: var(--gold);
+}
+
+.symbolsToggleOpen {
+  background: rgba(245, 166, 35, 0.16);
+}
+
+.symbolsMenu {
+  position: absolute;
+  top: 48px;
+  right: 10px;
+  z-index: 4;
+  width: 190px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid rgba(245, 166, 35, 0.45);
+  border-radius: 10px;
+  background: rgba(16, 25, 43, 0.96);
+  color: rgba(232, 237, 247, 0.92);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  font-size: 11px;
+}
+
+.symbolItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.symbolItem:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.symbolCheck {
+  width: 12px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.symbolsNote {
+  margin: 4px 4px 0;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(232, 237, 247, 0.55);
+  font-size: 9px;
+  line-height: 1.35;
 }
 
 .hideToggle .icon {
