@@ -74,9 +74,12 @@ Protocolo al empezar una sesión de TRABAJO (editar ficheros):
 1. `tools.opencode.worktree_list` y busca el directorio que acabe en tu vertical
    (`…\partitura`, `…\chatbot`, `…\catalogo`). Si existe, NO lo recrees: es tuyo y sus
    commits persisten ahí. Si no existe todavía (vertical nueva), créalo con
-   `worktree_create({ name: "<tu-vertical>" })`. Al crearlo, deja sus `.env` con el
-   par de puertos asignado y **siembra la cuenta admin en su BD** (ver «Cuenta admin
-   en la BD de un worktree nuevo»), o `AUTOLOGIN` devolverá 401 con la BD vacía.
+   `worktree_create({ name: "<tu-vertical>" })`. El creador de ramas (plugin
+   `.opencode/plugins/piano-mentor-worktrees/`) ya deja la rama `work/<tu-vertical>`,
+   copia `.env` y `frontend/.env.local` adaptados al par de puertos libre más bajo y
+   copia `.vscode` con `launch.json` apuntando a esos puertos. Aun así, **siembra la
+   cuenta admin en su BD** (ver «Cuenta admin en la BD de un worktree nuevo»), o
+   `AUTOLOGIN` devolverá 401 con la BD vacía.
 2. Entra en él y ponte en tu rama:
    `git -C "<tu worktree>" switch work/<tu-vertical>` (si la rama no existiera aún:
    `git switch -c work/<tu-vertical>`).
@@ -121,8 +124,12 @@ Reglas:
 3. Al dar por finalizada una vertical: quitar SU fila de la tabla de abajo (queda
    el par como libre) y borrar su worktree (sus `.env` se van con él).
 4. El par 3000/8000 NO se recicla: es fijo del árbol principal.
-5. Los `.env` se reescriben con el par asignado (script de este protocolo o a mano):
-   nunca reutilizar los `.env` de la vertical anterior tal cual sin revisar.
+5. Los `.env` se reescriben con el par asignado. Al crear el worktree con
+   `worktree_create`, el plugin de worktrees (`.opencode/plugins/piano-mentor-worktrees/`)
+   elige el par libre más bajo (tabla de abajo + worktrees existentes + puertos
+   escuchando), copia `.env` y `frontend/.env.local` adaptados y copia `.vscode` con
+   `launch.json` y sus configuraciones de depuración en esos puertos. Nunca reutilizar
+   los `.env` de la vertical anterior tal cual sin revisar.
 
 Asignación ACTIVA (mantener al día; quitar la fila cuando la vertical termine):
 
@@ -132,7 +139,6 @@ Asignación ACTIVA (mantener al día; quitar la fila cuando la vertical termine)
 | partitura | 3001 | 8101 |
 | chatbot | 3002 | 8102 |
 | catalogo | 3003 | 8103 |
-| settings | 3004 | 8104 |
 
 Arranque en un worktree (mismo patrón que `docs/DEMO_AGENT.md`, desde la raíz del
 worktree):

@@ -781,7 +781,7 @@ El script nunca modifica `architecture_base.md` ni `files.csv`; solo lee y escri
 
 ---
 
-> Anexo generado automáticamente el 2026-12-27 19:31 UTC por `docs/architecture/generate_architecture.py`. No editar a mano.
+> Anexo generado automáticamente el 2026-12-27 19:39 UTC por `docs/architecture/generate_architecture.py`. No editar a mano.
 
 ## Anexo A — Filetree real del repositorio
 
@@ -902,6 +902,11 @@ piano-mentor-ai/
 ├── .gitignore
 ├── .impeccable/
 ├── .impeccable/design.json
+├── .opencode/
+├── .opencode/plugins/
+├── .opencode/plugins/piano-mentor-worktrees/
+├── .opencode/plugins/piano-mentor-worktrees/index.js
+├── .opencode/plugins/piano-mentor-worktrees/strategy.js
 ├── AGENTS.md
 ├── backend/
 ├── backend/data/
@@ -2547,5 +2552,7 @@ piano-mentor-ai/
 | `frontend/android/app/src/main/java/com/androsdev/pianomentoria/app/GoogleAuthPlugin.java` | Plugin Capacitor propio (GoogleAuth): pide id_token con Credential Manager (GetGoogleIdOption + serverClientId) y lo devuelve a JS; traduce cancelación, ausencia de cuentas y errores a códigos estables. | M-001.3; el JS lo canjea en POST /api/v1/auth/session con el cliente web como aud. |
 | `frontend/android/app/src/main/java/com/androsdev/pianomentoria/app/MainActivity.java` | Actividad principal Capacitor: registra los plugins propios SecureSession y GoogleAuth antes del Bridge y sirve el HTML estático de rutas directas para evitar errores de hidratación. | M-001.2/M-001.3; el WebView local es https://localhost y los enlaces externos (correo) los abre el navegador vía BridgeWebViewClient. |
 | `frontend/android/app/build.gradle` | Build Gradle de la app Android: SDK, aplicación com.androsdev.pianomentoria.app, firma debug y dependencias (Capacitor, AndroidX, Credential Manager/Google ID desde M-001.3). | M-001.1/M-001.3; añade androidx.credentials 1.6.0, credentials-play-services-auth 1.6.0, googleid 1.2.1 y play-services-auth 22.0.0. |
+| `.opencode/plugins/piano-mentor-worktrees/index.js` | Plugin OpenCode que registra la estrategia de worktrees de PianoMentor AI (creador de ramas del agente principal) para verticales nuevas. | Al crear un worktree con worktree_create delega en strategy.js; sustituye al git por defecto mientras el plugin esté cargado. |
+| `.opencode/plugins/piano-mentor-worktrees/strategy.js` | Estrategia de worktrees: crea la rama work/<vertical>, elige el par de puertos libre más bajo (tabla de AGENTS.md + worktrees existentes + puertos escuchando), copia .env y frontend/.env.local adaptados, y copia .vscode con launch.json adaptado a esos puertos; revierte si falla la preparación. | Tabla de puertos de AGENTS.md; los .env y .vscode de cada worktree son locales y git-ignorados. |
 
 _Para añadir un archivo nuevo: agrega su fila en `docs/architecture/files.csv` y ejecuta `python docs/architecture/generate_architecture.py`._
