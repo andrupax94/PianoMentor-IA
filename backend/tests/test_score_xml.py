@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections import Counter
 from pathlib import Path
 
+import mido
 import pytest
 from fastapi.testclient import TestClient
 from music21 import converter
@@ -104,6 +105,34 @@ class TestBuildMusicXML:
         second = build_musicxml(PRACTICE_PHRASE).musicxml
 
         assert first == second
+
+    def test_off_grid_ppq_still_engraves(self, tmp_path: Path) -> None:
+        # PPQ no divisible entre 24 (2026-12-27: Kinderszenen No. 1 y Traeumerei
+        # usan 1000 y devolvían 500): con el truncado a int de _quantize NINGUNA
+        # duración caía en la rejilla («2048th») y music21 moría al grabar; y un
+        # sorted() con role None vs str mataba el reparto de voces. La rejilla
+        # se cuantiza en múltiplos flotantes y las barras también.
+        midi = mido.MidiFile(ticks_per_beat=1000)
+        meta = mido.MidiTrack()
+        midi.tracks.append(meta)
+        meta.append(mido.MetaMessage("set_tempo", tempo=500000, time=0))
+        meta.append(mido.MetaMessage("time_signature", numerator=4, denominator=4, time=0))
+        for track_index, pitches in ((1, (72, 76, 79, 72)), (2, (48, 52, 55, 48))):
+            track = mido.MidiTrack()
+            midi.tracks.append(track)
+            for index, pitch in enumerate(pitches):
+                track.append(
+                    mido.Message("note_on", note=pitch, velocity=80, time=0 if index == 0 else 1000)
+                )
+                track.append(mido.Message("note_off", note=pitch, velocity=0, time=1000))
+        path = tmp_path / "ppq1000.mid"
+        midi.save(path)
+
+        result = build_musicxml(path)
+
+        assert result.total_measures >= 1
+        assert '<sign>G</sign>' in result.musicxml
+        assert '<sign>F</sign>' in result.musicxml
 
     def test_single_track_is_unsupported(self) -> None:
         with pytest.raises(MidiParseError) as excinfo:

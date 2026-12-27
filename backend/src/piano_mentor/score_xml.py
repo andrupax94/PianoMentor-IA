@@ -1,4 +1,4 @@
-# description: Partitura grabada (B-037.1): conversión determinista del motor a MusicXML con music21. Lee el MIDI con el motor (filtro de canales de B-029), empareja notas en ticks (`PairedNoteEvent`), cuantiza a rejilla de 24 divisiones por pulso, decide los compases desde `MeasureGrid` (no `makeMeasures`), asigna pentagramas con `hand_by_track` (sol la mano derecha, fa la izquierda), trocea y liga las notas que cruzan compás, agrupa acordes por (inicio, figura, ligadura), reparte voces por solape para la polifonía intra-mano, inserta las armaduras del propio MIDI (`key_signature`) resueltos becuadros compás a compás con contexto, y escribe firmas solo cuando cambian. `build_musicxml` lanza MidiParseError estable (`score_unsupported` sin dos manos etiquetables, `score_conversion_failed` si el grabado falla) y `musicxml_for_piece` cachea el XML en disco por content_hash + metadatos (JSON, escritura atómica en `<midi_storage_path>/../scores`).
+# description: Partitura grabada (B-037.1): conversión determinista del motor a MusicXML con music21. Lee el MIDI con el motor (filtro de canales de B-029), empareja notas en ticks (`PairedNoteEvent`), cuantiza a rejilla de 24 divisiones por pulso (múltiplos FLOTANTES de la división: con PPQ no divisible entre 24, p. ej. 1000, el truncado a int dejaba TODAS las duraciones fuera de rejilla y music21 moría con «2048th» — 2026-12-27, Kinderszenen/Traumerei), decide los compases desde `MeasureGrid` (no `makeMeasures`) con las barras también cuantizadas a la rejilla, asigna pentagramas con `hand_by_track` (sol la mano derecha, fa la izquierda), trocea y liga las notas que cruzan compás, agrupa acordes por (inicio, figura, ligadura), reparte voces por solape para la polifonía intra-mano (orden sin comparar None con str), inserta las armaduras del propio MIDI (`key_signature`) resueltos becuadros compás a compás con contexto, y escribe firmas solo cuando cambian. `build_musicxml` lanza MidiParseError estable (`score_unsupported` sin dos manos etiquetables, `score_conversion_failed` si el grabado falla) y `musicxml_for_piece` cachea el XML en disco por content_hash + metadatos (JSON, escritura atómica en `<midi_storage_path>/../scores`).
 # context: Capa del motor determinista (ADR 0002): music21 solo graba, nunca releerá el MIDI; la fuente única de emparejamiento es `_pair_note_events` de midi.py. Determinista: misma pieza produce el mismo XML byte a byte (los tests lo comprueban, incluidos los ids estables de parte e instrumento que music21 genera de memoria). Fuera del camino de reproducción: solo lo llama GET /pieces/{id}/score bajo demanda del front.
 
 """Conversión determinista de un MIDI del motor a MusicXML para el pentagrama.
@@ -13,6 +13,9 @@ Decisiones fijadas por la prueba aislada del 2026-12-03 (evidencia en
 - Cuantización a rejilla de 24 divisiones por pulso: sin ella music21
   genera duraciones absurdas («2048th») y el XML se rompe. Con ella solo
   se ajustan los instantes que no caen en la rejilla (7 % del corpus).
+  Las BARRAS de compás también se cuantizan a la misma rejilla (2026-12-27):
+  venían del MIDI y desalineadas creaban tramos fuera de rejilla aunque las
+  notas estuvieran cuantizadas (Kinderszenen No. 1, medida 1).
 - Polifonía intra-mano con voces por solape (Op. 13 tiene 148 grupos con
   duraciones mixtas), no una voz por cada figura.
 - La firma de compás se escribe solo cuando cambia y los becuadros se
@@ -92,14 +95,15 @@ DIVISIONS_PER_BEAT = 24
 
 @dataclass(frozen=True)
 class TickNote:
-    """Nota del motor en ticks absolutos, lista para el grabado."""
+    """Nota del motor en ticks absolutos (tras cuantizar, múltiplos flotantes
+    de la división de rejilla), lista para el grabado."""
 
     pitch: int
     channel: int
     track: int
     velocity: int
-    start_tick: int
-    end_tick: int
+    start_tick: float
+    end_tick: float
 
 
 @dataclass(frozen=True)
@@ -143,19 +147,26 @@ def _read_tick_notes(path: Path) -> tuple[mido.MidiFile, TempoMap, list[TickNote
 # ----------------------------------------------------------- Cuantización --
 
 
-def _quantize(tick: int, tick_unit: float) -> int:
-    """Redondea un tick a la división más cercana de la rejilla."""
-    return int(round(tick / tick_unit) * tick_unit)
+def _quantize(tick: float, tick_unit: float) -> float:
+    """Redondea un tick al múltiplo MÁS CERCANO de la división de rejilla.
+
+    Devuelve un float múltiplo exacto de `tick_unit` (NO lo trunca a int):
+    con PPQ no divisible entre 24 (p. ej. 1000, Kinderszenen) ningún entero
+    cae en la rejilla y truncar dejaba duraciones fuera de ella («2048th»,
+    500 del endpoint). music21 convierte esos floats a fracciones k/24 con
+    su opFrac, así que el grabado sale con figuras y tresillos legítimos.
+    """
+    return round(tick / tick_unit) * tick_unit
 
 
-def _measure_index_of(tick: int, starts_ticks: tuple[int, ...]) -> int:
+def _measure_index_of(tick: float, starts_ticks: tuple[float, ...]) -> int:
     """Compás que contiene un tick absoluto (misma semántica que `MeasureGrid.measure_at`)."""
     return max(bisect_right(starts_ticks, tick) - 1, 0)
 
 
 def _segment_note(
-    note: TickNote, starts_ticks: tuple[int, ...], piece_end_tick: int
-) -> list[tuple[int, int, str | None]]:
+    note: TickNote, starts_ticks: tuple[float, ...], piece_end_tick: float
+) -> list[tuple[float, float, str | None]]:
     """Trocea una nota en los compases que cruza: [(inicio, fin, ligadura)].
 
     La ligadura es `start`/`continue`/`stop`/None según el tramo respecto a la
@@ -205,8 +216,8 @@ def _object_for(group: list[TickNote], quarter_length: float) -> m21note.General
 
 
 def _assign_voices(
-    classes: dict[tuple[int, int, str | None], list[TickNote]],
-) -> list[list[tuple[int, int]]]:
+    classes: dict[tuple[float, float, str | None], list[TickNote]],
+) -> list[list[tuple[float, float]]]:
     """Reparte las clases en voces por solape, no una voz por clase.
 
     Dos capas solo necesitan voces distintas si se pisan en el tiempo; lo que
@@ -214,7 +225,11 @@ def _assign_voices(
     a 2-3 con esta regla). El papel de ligadura no decide la voz.
     """
     voices: list[list[tuple[int, int]]] = []
-    for start, length, _role in sorted(classes):
+    # 2026-12-27 (p25 Traeumerei devolvía 500): la clave puede llevar role=None
+    # y role="start"/"stop" con el MISMO (start, length); sorted() comparaba
+    # None con str y moría. El orden solo lo necesita (start, length): el
+    # papel va al final con "" para que ninguna comparación mezcle tipos.
+    for start, length, _role in sorted(classes, key=lambda key: (key[0], key[1], key[2] or "")):
         for voice in voices:
             if all(start >= s + l or start + length <= s for s, l in voice):
                 voice.append((start, length))
@@ -236,6 +251,17 @@ def _build_part(
     Devuelve la parte y cuántas voces de polifonía hizo falta (diagnóstico).
     """
     tick_unit = ticks_per_beat / DIVISIONS_PER_BEAT
+    # Las barras del MeasureGrid vienen del MIDI y pueden caer FUERA de la
+    # rejilla (2026-12-27, petición del usuario: p45 Kinderszenen No. 1 y p25
+    # Traeumerei devolvían 500). Un tramo que nace o muere en una barra
+    # desalineada produce duraciones fuera de rejilla («2048th») y music21
+    # muere al grabar. Aquí las barras solo sirven para trocear y para
+    # offsets/longitudes: se cuantizan (desplazamiento máximo: medio tramo,
+    # 1/48 de pulso, inaudible; determinista porque es función pura del
+    # grid). Con barras en la rejilla, una nota cuantizada justo antes de una
+    # barra desalineada ya no genera tramos de 1 tick ni desajusta silencios.
+    starts_ticks = tuple(_quantize(tick, tick_unit) for tick in grid.starts_ticks)
+    piece_end = _quantize(piece_end_tick, tick_unit)
     part = m21stream.PartStaff()
     part.insert(0, m21instrument.Instrument())  # sin nombre: sin etiqueta "Piano" en el SVG
 
@@ -260,7 +286,7 @@ def _build_part(
                 end_tick=quantized.start_tick + tick_unit,
             )
         for seg_start, seg_end, tie_role in _segment_note(
-            quantized, grid.starts_ticks, piece_end_tick
+            quantized, starts_ticks, piece_end
         ):
             segments.append((seg_start, seg_end, tie_role, quantized))
 
@@ -268,12 +294,12 @@ def _build_part(
     #    varias alturas = acorde, clases que se pisan = voces distintas
     by_measure: dict[int, list[tuple[int, int, str | None, TickNote]]] = defaultdict(list)
     for segment in segments:
-        by_measure[_measure_index_of(segment[0], grid.starts_ticks)].append(segment)
+        by_measure[_measure_index_of(segment[0], starts_ticks)].append(segment)
 
     voices_used = 0
     for measure_index in range(grid.count):
         measure = m21stream.Measure(number=measure_index + 1)
-        measure_start = grid.starts_ticks[measure_index]
+        measure_start = starts_ticks[measure_index]
         previous = grid.signatures[measure_index - 1] if measure_index > 0 else None
         if previous is None or previous != grid.signatures[measure_index]:
             signature = grid.signatures[measure_index]
@@ -288,9 +314,9 @@ def _build_part(
         if not classes:
             rest = m21note.Rest()
             if measure_index + 1 < grid.count:
-                rest_ticks = grid.starts_ticks[measure_index + 1] - measure_start
+                rest_ticks = starts_ticks[measure_index + 1] - measure_start
             else:
-                rest_ticks = piece_end_tick - measure_start
+                rest_ticks = piece_end - measure_start
             rest.duration = m21duration.Duration(rest_ticks / ticks_per_beat)
             measure.insert(0, rest)
         elif len(classes) == 1:
