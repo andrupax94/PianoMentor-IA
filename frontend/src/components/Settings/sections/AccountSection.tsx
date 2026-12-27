@@ -5,8 +5,9 @@
 
 import { useEffect, useState } from "react";
 
-import { fetchAuthSession } from "../../../lib/auth-session";
+import { fetchAuthSession, resetSignedIn } from "../../../lib/auth-session";
 import type { AuthUserInfo } from "../../../lib/auth-user";
+import { updateProfile } from "../../../lib/api-client";
 import { hasSettingsChanges, type SettingsChangeMap } from "../settings-changes";
 import { SettingsApplyBar } from "../SettingsApplyBar/SettingsApplyBar";
 import { SettingsButton, SettingsInput } from "../SettingsControls/SettingsControls";
@@ -29,8 +30,12 @@ const FALLBACK_COLOR = "#f5a623";
 
 export function AccountSection() {
   const [user, setUser] = useState<AuthUserInfo | null>(null);
+  const [savedName, setSavedName] = useState<string>("");
+  const [nameDraft, setNameDraft] = useState<string>("");
   const [savedColor, setSavedColor] = useState<string | null>(null);
   const [pending, setPending] = useState<SettingsChangeMap>({});
+  const [applying, setApplying] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // La sesión ya viene de la cabecera; la caché por visita evita otra petición.
   useEffect(() => {
@@ -38,6 +43,9 @@ export function AccountSection() {
     fetchAuthSession().then(({ user: info }) => {
       if (!active) return;
       setUser(info);
+      const name = info?.name ?? "";
+      setSavedName(name);
+      setNameDraft(name);
       setSavedColor(info?.color ?? null);
     });
     return () => {
@@ -47,16 +55,46 @@ export function AccountSection() {
 
   const previewColor = pending.color ?? savedColor ?? FALLBACK_COLOR;
   const saved: SettingsChangeMap = savedColor ? { color: savedColor } : {};
-  const dirty = hasSettingsChanges(pending, saved);
+  const nameDirty = nameDraft.trim() !== savedName.trim();
+  const dirty = nameDirty || hasSettingsChanges(pending, saved);
   const initial = (user?.name?.trim()[0] ?? user?.email?.trim()[0] ?? "A").toUpperCase();
   const provider = user === null ? null : user.id.startsWith("manual:") ? "Contraseña" : "Google";
 
-  // Prueba de UI: fija el color elegido como guardado del componente y oculta la
-  // barra. La persistencia real (PATCH /me) llega en el siguiente paso.
-  const handleApply = () => {
-    if (!dirty) return;
-    setSavedColor(pending.color ?? savedColor);
-    setPending({});
+  const handleApply = async () => {
+    if (!dirty || applying) return;
+
+    const name = nameDraft.trim();
+    if (nameDirty && (name.length < 1 || name.length > 80)) {
+      setSaveError("El nombre visible debe tener entre 1 y 80 caracteres.");
+      return;
+    }
+
+    setApplying(true);
+    setSaveError(null);
+    try {
+      const changes: { name?: string; bubble_color?: string } = {};
+      if (nameDirty) changes.name = name;
+      if (pending.color) changes.bubble_color = pending.color;
+
+      const response = await updateProfile(changes);
+      const savedUserName = response.user.name?.trim() ?? nameDraft.trim();
+      const savedUserColor = response.user.bubble_color ?? pending.color ?? savedColor;
+
+      setSavedName(savedUserName);
+      setNameDraft(savedUserName);
+      setSavedColor(savedUserColor);
+      setUser((current) => current ? {
+        ...current,
+        name: savedUserName,
+        color: savedUserColor,
+      } : current);
+      setPending({});
+      resetSignedIn();
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "No se pudo guardar el perfil.");
+    } finally {
+      setApplying(false);
+    }
   };
 
   return (
@@ -100,7 +138,16 @@ export function AccountSection() {
         <SettingsRow
           label="Nombre visible"
           hint="Aparece en la cabecera y en el chat del mentor."
-          control={<SettingsInput value={user?.name ?? ""} />}
+          control={(
+            <SettingsInput
+              value={nameDraft}
+              maxLength={80}
+              onChange={(value) => {
+                setNameDraft(value);
+                setSaveError(null);
+              }}
+            />
+          )}
         />
         <SettingsRow
           label="Correo"
@@ -163,7 +210,12 @@ export function AccountSection() {
         />
       </SettingsCard>
 
-      <SettingsApplyBar visible={dirty} onApply={handleApply} />
+      {saveError && (
+        <p className="fixed bottom-20 right-4 z-[70] rounded-lg border border-error/40 bg-surface-container-high px-3 py-2 text-sm text-error" role="alert">
+          {saveError}
+        </p>
+      )}
+      <SettingsApplyBar visible={dirty} onApply={handleApply} applying={applying} />
     </>
   );
 }

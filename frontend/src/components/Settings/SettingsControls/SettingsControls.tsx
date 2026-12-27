@@ -18,13 +18,18 @@ export function SettingsInput({
   type = "text",
   placeholder,
   width = "md",
+  disabled = false,
+  maxLength,
+  onChange,
 }: SettingsInputProps) {
   return (
     <input
       type={type}
-      defaultValue={value}
+      value={value}
       placeholder={placeholder}
-      disabled
+      disabled={disabled}
+      maxLength={maxLength}
+      onChange={(event) => onChange?.(event.target.value)}
       className={`${INPUT_BASE} ${width === "sm" ? "w-40" : "w-full sm:w-64"}`}
     />
   );

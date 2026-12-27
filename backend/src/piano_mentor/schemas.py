@@ -1,7 +1,7 @@
 # description: Modelos Pydantic de peticiones y respuestas de la API. B-033.8: PracticeExecutionBlock y PracticeRunSummary nuevos, PracticeReportResponse lleva execution/runs y SessionRunResponse responde el nº de pasada abierta. B-033.9: PracticeSignalItem lleva anticipated (false en las señales anteriores a la migración).
 # context: Contrato tipado entre frontend y backend.
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import Literal
 
 from piano_mentor.midi import Hand
@@ -589,6 +589,41 @@ class AuthUser(BaseModel):
     name: str | None = None
     picture: str | None = None
     bubble_color: str | None = None
+
+
+class ProfileUpdateRequest(BaseModel):
+    """Campos editables del perfil visible en /ajustes/cuenta."""
+
+    name: str | None = Field(default=None, min_length=1, max_length=80)
+    bubble_color: str | None = None
+
+    @field_validator("name")
+    @classmethod
+    def normalize_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        name = value.strip()
+        if not name:
+            raise ValueError("El nombre no puede estar vacío")
+        return name
+
+    @field_validator("bubble_color")
+    @classmethod
+    def normalize_bubble_color(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        color = value.strip().lower()
+        if len(color) != 7 or not color.startswith("#"):
+            raise ValueError("El color debe usar formato hexadecimal #rrggbb")
+        if any(char not in "0123456789abcdef" for char in color[1:]):
+            raise ValueError("El color debe usar formato hexadecimal #rrggbb")
+        return color
+
+
+class ProfileUpdateResponse(BaseModel):
+    """Usuario actualizado tras guardar el perfil."""
+
+    user: AuthUser
 
 
 class AuthSessionResponse(BaseModel):
