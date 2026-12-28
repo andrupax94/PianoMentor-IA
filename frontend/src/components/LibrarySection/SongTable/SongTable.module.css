@@ -1,4 +1,4 @@
-/* description: Estilos de la rejilla de tarjetas (cinco columnas en escritorio, adaptativa y estado vacío). */
+/* description: Estilos de la rejilla de tarjetas: columnas compactas auto-fill (la tarjeta queda un poco más ancha que la portada) y estado vacío. */
 /* context: B-027.3/B-027.4; rediseño inspirado en la variante C de Stitch adaptado a los tokens de globals.css. */
 
 .wrapper {
@@ -7,7 +7,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(186px, 1fr));
   gap: 14px;
   align-items: stretch;
 }
@@ -21,27 +21,8 @@
   color: var(--text-mute);
 }
 
-@media (max-width: 1250px) {
-  .grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 960px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 760px) {
   .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-  }
-}
-
-@media (max-width: 480px) {
-  .grid {
-    grid-template-columns: 1fr;
+    gap: 12px;
   }
 }

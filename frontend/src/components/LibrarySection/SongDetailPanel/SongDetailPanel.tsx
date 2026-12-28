@@ -1,4 +1,4 @@
-// description: Hero compacto de detalle de la pieza seleccionada (portada con vinilo asomando, título, compositor, estadísticas en cristal, acciones y botón para desplegar los filtros), con acceso al piano, la práctica y carga de MIDI (B-027.3). B-023: con la subida deshabilitada para la prueba pública (flag de build), el botón y el uploader no se montan — la funcionalidad no se toca.
+// description: Hero compacto de detalle de la pieza seleccionada (portada con vinilo asomando, sombra interior, título, compositor, estadísticas en cristal, acciones con botón dorado de icono inline y botón para desplegar los filtros), con acceso al piano, la práctica y carga de MIDI (B-027.3). B-023: con la subida deshabilitada para la prueba pública (flag de build), el botón y el uploader no se montan — la funcionalidad no se toca.
 // context: "Continuar en Learn" navega a ?piece=<id>&play=1 y la portada restaura la pieza por la ruta (B-037.5); "Practicar" abre una sesión real (B-012.1), publica la pieza en el almacén para que el piano la cargue al entrar (B-032.1) y lleva a su vista. El botón de la esquina inferior derecha controla el panel de filtros de LibraryPage.
 
 "use client";
@@ -147,7 +147,19 @@ export function SongDetailPanel({
 
         <div className={styles.actions}>
           <button type="button" className={`${styles.primary} ${styles.withIcon}`} onClick={continueInLearn}>
-            <img src="/assets/icons/play.svg" alt="" aria-hidden="true" className={styles.buttonIcon} />
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className={styles.buttonIcon}
+            >
+              <path d="M7 5l12 7-12 7z" />
+            </svg>
             Reproducir en Piano
           </button>
 

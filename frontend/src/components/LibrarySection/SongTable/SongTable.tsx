@@ -1,4 +1,4 @@
-// description: Rejilla de tarjetas de piezas (hasta cinco columnas en escritorio) con una tarjeta en cristal por canción y aviso en cristal cuando no hay coincidencias.
+// description: Rejilla de tarjetas de piezas (columnas compactas auto-ajustadas al ancho de la portada) con una tarjeta en cristal por canción y aviso en cristal cuando no hay coincidencias.
 // context: B-027.3/B-027.4; recibe el estado del preview y lo reparte a cada tarjeta; el orden se elige en la barra (LibraryToolbar).
 
 import { SongRow } from "./SongRow/SongRow";

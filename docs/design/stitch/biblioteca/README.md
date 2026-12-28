@@ -23,21 +23,25 @@ componentes reales de `LibrarySection`, sin copiar el HTML de Stitch ni su tema.
 
 - Sin header, footer ni título visible «Library» de Stitch: solo el contenido
   central dentro del layout real.
-- **Hero de detalle compacto** (`SongDetailPanel`): portada más pequeña con un
-  vinilo detrás que asoma un 30 % por la derecha, rótulo «Pieza seleccionada»,
-  título con `--font1` (Gabriola), compositor · subtítulo, cuatro estadísticas
-  (tempo, duración, timing, notas), acciones «Reproducir en Piano» y «Comenzar
-  sesión de práctica», y la carga de MIDI detrás de su flag. Toda la caja usa
-  la clase global `.cristal`.
+- **Hero de detalle compacto** (`SongDetailPanel`): portada un 25 % más grande
+  con un vinilo detrás que asoma un 30 % por la derecha, rótulo «Pieza
+  seleccionada», título con `--font1` (Gabriola), compositor · subtítulo, cuatro
+  estadísticas (tempo, duración, timing, notas), acciones «Reproducir en Piano»
+  (botón dorado con icono inline en `currentColor`) y «Comenzar sesión de
+  práctica», y la carga de MIDI detrás de su flag. Toda la caja usa la clase
+  global `.cristal` con una sombra interior intensa en los bordes.
 - **Barra en panel colapsable** (`LibraryToolbar`): oculta por defecto; se
   despliega con el botón de filtros situado en la esquina inferior derecha del
   hero. Contiene búsqueda + píldoras de estado en la primera fila y
   dificultad, duración, tempo y orden en la segunda, con clases `.cristal`.
-- **Rejilla de tarjetas** (`SongTable` / `SongRow`): hasta cinco columnas en
-  escritorio (10 piezas = dos filas), portada cuadrada compacta y centrada con
-  índice, tarjeta en `.cristal` con padding reducido, título, subtítulo ·
-  compositor, dificultad, duración · BPM, «Mejor puntaje» con barra, estado y
-  botón circular de play/pausa. La tarjeta seleccionada se marca en oro.
+- **Rejilla de tarjetas** (`SongTable` / `SongRow`): columnas compactas
+  auto-ajustadas (la tarjeta queda un poco más ancha que la portada, como en
+  Stitch), portada cuadrada de 170 px (+25 %) centrada con índice, tarjeta en
+  `.cristal` con padding reducido, título limitado a dos líneas con elipsis
+  cuando es muy largo (sin altura reservada) y `title` nativo con el texto
+  completo, subtítulo · compositor, dificultad, duración · BPM, «Mejor
+  puntaje» con barra, estado y botón circular de play/pausa. La tarjeta
+  seleccionada se marca en oro.
 - **Paginación** (`TablePagination`): recuento a la izquierda y botones
   numerados con la página activa en oro.
 
