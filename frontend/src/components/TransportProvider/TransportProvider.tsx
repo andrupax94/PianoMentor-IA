@@ -13,6 +13,8 @@ import {
 } from "../../lib/note-input";
 import { handRanges } from "../../lib/pc-keyboard";
 import { publishPcKeyboard } from "../../lib/pc-keyboard-store";
+import { setKeepAwake, subscribeNativeAppState } from "../../lib/native-shell";
+import { shouldKeepScreenAwake } from "../../lib/screen-awake";
 import { getSessionSnapshot, subscribeSession } from "../../lib/session-store";
 import { TransportContext } from "../../lib/transport-context";
 import { useComputerKeyboard } from "../../lib/useComputerKeyboard";
@@ -77,14 +79,37 @@ export function TransportProvider({ children }: { children: ReactNode }) {
     const releaseOnBlur = () => releaseAll();
     window.addEventListener("blur", releaseOnBlur);
     document.addEventListener("visibilitychange", releaseOnBlur);
+    // M-001.5: en Android el evento nativo appStateChange también suelta las
+    // notas pulsadas al pasar a segundo plano (por si WebView no emite blur).
+    const unsubscribeNativeState = subscribeNativeAppState((isActive) => {
+      if (!isActive) releaseAll();
+    });
     return () => {
       unsubscribe();
       unsubscribeGate();
+      unsubscribeNativeState();
       window.removeEventListener("blur", releaseOnBlur);
       document.removeEventListener("visibilitychange", releaseOnBlur);
       releaseAll();
     };
   }, [player.auditionOn, player.auditionOff]);
+
+  // M-001.5: al pasar la app a segundo plano se pausa el transporte para no
+  // dejar notas colgadas ni desincronizar la sesión; al volver el AudioContext
+  // se reanuda con el siguiente gesto del usuario (play/audición ya lo hacen).
+  useEffect(() => {
+    return subscribeNativeAppState((isActive) => {
+      if (!isActive) player.pause();
+    });
+  }, [player.pause]);
+
+  // M-001.5: pantalla encendida durante la práctica (sesión abierta o
+  // transporte en marcha); se apaga al salir/parar o desmontar la portada.
+  const keepAwake = shouldKeepScreenAwake(inSession, player.status);
+  useEffect(() => {
+    setKeepAwake(keepAwake);
+    return () => setKeepAwake(false);
+  }, [keepAwake]);
 
   // Web MIDI (B-032.2 + B-035): si el navegador lo soporta, los teclados
   // conectados entran por el mismo puerto. El estado visible (soporte, permiso,

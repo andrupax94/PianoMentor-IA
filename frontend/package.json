@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
     "@capacitor/core": "^9.2.1",
     "eslint-config-next": "^16.4.3",
     "next": "^16.5.0",

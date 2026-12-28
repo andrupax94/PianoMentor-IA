@@ -1,6 +1,7 @@
 // description: El paquete descargable del informe (B-033.5): snapshot-package monta el .zip con los cuatro ficheros pedidos — informe.json (el informe consolidado con la evaluación y el summary), registro.txt (las líneas del Registro, robot + IA + trazas [audio]), grabacion.wav (la grabación rec si existe) y LÉEME.md (qué es cada cosa, contexto y avisos). Puro salvo la lectura del blob del audio, testeado en node.
 // context: B-033.5; la matemática del zip vive en zip.ts, el WAV en wav.ts, la grabación en practice-recorder: aquí solo se ensambla el paquete y se redacta el LÉEME. El nombre del archivo sale de la pieza y de la fecha, como el del informe de B-033.3.
 
+import { saveBlob } from "./file-download";
 import { buildStoreZip, type ZipEntry } from "./zip";
 
 /** Materiales disponibles al descargar: lo que haya, cuando lo haya. */
@@ -96,13 +97,7 @@ export async function buildPackage(parts: PackageParts, dateMs = Date.now()): Pr
 export async function downloadPackage(parts: PackageParts): Promise<void> {
   const bytes = await buildPackage(parts);
   const blob = new Blob([bytes as unknown as BlobPart], { type: "application/zip" });
-  const url = URL.createObjectURL(blob);
-  try {
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = packageName(parts.contexto.pieceTitle);
-    anchor.click();
-  } finally {
-    URL.revokeObjectURL(url);
-  }
+  // M-001.5: en web mantiene el ancla download; en Android guarda el zip en
+  // Descargas/PianoMentor con el plugin nativo FileSaver.
+  await saveBlob(blob, packageName(parts.contexto.pieceTitle));
 }

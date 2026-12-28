@@ -45,6 +45,13 @@
    principal y la Library viven aquí; los componentes solo los consumen. */
 :root {
     color-scheme: dark;
+    /* M-001.5: safe areas del shell Android (edge-to-edge con notch/barras).
+       En web env() vale 0; en Android MainActivity inyecta los pixeles CSS
+       reales de WindowInsets en estas mismas variables inline sobre <html>. */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
     --bg: #0c1829;
     --bg2: #172338;
     --panel: #0f1a2e;
@@ -113,12 +120,25 @@
     box-sizing: border-box;
 }
 
+html {
+    background: var(--bg);
+}
+
 body {
     margin: 0;
     background: var(--bg);
     background-image: url("/assets/images/motivo.png");
     color: var(--text);
     font-family: var(--font2);
+}
+
+/* Contenedor seguro para páginas que no usan .shell (docs, legales, ajustes):
+   deja libre el notch y las barras del sistema sin cambiar el layout web. */
+.app-safe-area {
+    padding-top: var(--safe-top);
+    padding-right: var(--safe-right);
+    padding-bottom: var(--safe-bottom);
+    padding-left: var(--safe-left);
 }
 
 .shell {
@@ -131,6 +151,11 @@ body {
     flex-direction: column;
     min-height: 100vh;
     min-height: 100dvh;
+    /* M-001.5: respeta notch/barras del sistema (0 en web). */
+    padding-top: var(--safe-top);
+    padding-right: var(--safe-right);
+    padding-bottom: var(--safe-bottom);
+    padding-left: var(--safe-left);
 }
 
 .eyebrow {
