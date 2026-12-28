@@ -17,6 +17,7 @@
 |---|---|---|
 | `--bg` | `#0c1829` | Fondo base del shell |
 | `--bg2` | `#172338` | Fondo alterno / cristal azul |
+| `--bg3` | `#0a1220` | Fondo del body con el mosaico |
 | `--panel` | `#0f1a2e` | Paneles |
 | `--text` | claro | Texto principal |
 | `--accent` | `#83a9d2` | Acento del proyecto (azul claro) |

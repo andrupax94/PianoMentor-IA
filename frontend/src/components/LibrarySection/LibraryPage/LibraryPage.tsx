@@ -1,12 +1,12 @@
-// description: Página de la Library (cliente): pide el corpus con getPieceList('corpus'), filtra y ordena las piezas (LibraryFilters + SortState) con la lógica pura de library.ts, pagina, guarda la pieza seleccionada y compone el hero de detalle, la barra y la rejilla de tarjetas. Además es dueña del transporte de preview, así que reproduce la pieza pulsada sin salir de la lista.
-// context: B-027.3/B-027.4/M-001.3; cambiar cualquier filtro o el orden vuelve a la primera página. La decisión del play por tarjeta vive en src/lib/library-preview.ts y las partituras del preview se cachean en memoria mientras dura la visita. Desde M-001.3 lee la sesión por la fachada común, avisa de tokens inválidos y recarga el corpus al cambiar la sesión sin recarga de página (Android).
+// description: Página de la Library (cliente): pide el corpus con getPieceList('corpus'), filtra y ordena las piezas (LibraryFilters + SortState) con la lógica pura de library.ts, pagina, guarda la pieza seleccionada y compone el hero de detalle, el panel de filtros colapsable (oculto por defecto) y la rejilla de tarjetas. Además es dueña del transporte de preview, así que reproduce la pieza pulsada sin salir de la lista.
+// context: B-027.3/B-027.4/M-001.3; cambiar cualquier filtro o el orden vuelve a la primera página. El estado filtersOpen vive aquí y el botón del hero lo alterna. La decisión del play por tarjeta vive en src/lib/library-preview.ts y las partituras del preview se cachean en memoria mientras dura la visita. Desde M-001.3 lee la sesión por la fachada común, avisa de tokens inválidos y recarga el corpus al cambiar la sesión sin recarga de página (Android).
 
 // El play de cada tarjeta suena aquí mismo con el motor del piano (src/lib/usePlayback),
 // sin navegar a Learn: el transporte de esta página es propio y muere al desmontarla.
 
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import { getPieceList, getPieceNotes, type PieceNotesResponse } from "../../../lib/api-client";
@@ -46,6 +46,8 @@ export function LibraryPage() {
   const [sort, setSort] = useState<SortState | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersPanelId = useId();
   const [sesionVersion, setSesionVersion] = useState(0);
 
   // En Android el login/logout no recargan la página: el corpus se vuelve a
@@ -180,24 +182,33 @@ export function LibraryPage() {
         {songs.length} canciones · {mastered} dominadas · {inProgress} en progreso
       </p>
 
-      <SongDetailPanel song={selectedSong} />
+      <SongDetailPanel
+        song={selectedSong}
+        filtersOpen={filtersOpen}
+        onToggleFilters={() => setFiltersOpen((open) => !open)}
+        filtersPanelId={filtersPanelId}
+      />
 
       <section className={styles.card} aria-label="Catálogo de canciones">
-        <LibraryToolbar
-          filters={filters}
-          sort={sort}
-          onFiltersChange={handleFiltersChange}
-          onSortChange={setSort}
-        />
+        {filtersOpen && (
+          <div id={filtersPanelId}>
+            <LibraryToolbar
+              filters={filters}
+              sort={sort}
+              onFiltersChange={handleFiltersChange}
+              onSortChange={setSort}
+            />
+          </div>
+        )}
 
         {state === "loading" && (
-          <p className={styles.notice} role="status">
+          <p className={`${styles.notice} cristal`} role="status">
             Cargando catálogo…
           </p>
         )}
 
         {state === "error" && (
-          <p className={styles.notice} role="alert">
+          <p className={`${styles.notice} cristal`} role="alert">
             No se pudo cargar el catálogo. Comprueba que el backend está en marcha.
           </p>
         )}
@@ -213,7 +224,7 @@ export function LibraryPage() {
             />
 
             {previewError && (
-              <p className={styles.notice} role="alert">
+              <p className={`${styles.notice} cristal`} role="alert">
                 {previewError}
               </p>
             )}

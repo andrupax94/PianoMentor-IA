@@ -23,17 +23,21 @@ componentes reales de `LibrarySection`, sin copiar el HTML de Stitch ni su tema.
 
 - Sin header, footer ni título visible «Library» de Stitch: solo el contenido
   central dentro del layout real.
-- **Hero de detalle** (`SongDetailPanel`): portada grande, rótulo «Pieza
-  seleccionada», título con `--font1` (Gabriola), compositor · subtítulo, cuatro
-  estadísticas (tempo, duración, timing, notas), acciones «Reproducir en Piano»
-  y «Comenzar sesión de práctica», y la carga de MIDI detrás de su flag.
-- **Barra en panel** (`LibraryToolbar`): búsqueda + píldoras de estado en la
-  primera fila; dificultad, duración, tempo y orden en la segunda.
+- **Hero de detalle compacto** (`SongDetailPanel`): portada más pequeña con un
+  vinilo detrás que asoma un 30 % por la derecha, rótulo «Pieza seleccionada»,
+  título con `--font1` (Gabriola), compositor · subtítulo, cuatro estadísticas
+  (tempo, duración, timing, notas), acciones «Reproducir en Piano» y «Comenzar
+  sesión de práctica», y la carga de MIDI detrás de su flag. Toda la caja usa
+  la clase global `.cristal`.
+- **Barra en panel colapsable** (`LibraryToolbar`): oculta por defecto; se
+  despliega con el botón de filtros situado en la esquina inferior derecha del
+  hero. Contiene búsqueda + píldoras de estado en la primera fila y
+  dificultad, duración, tempo y orden en la segunda, con clases `.cristal`.
 - **Rejilla de tarjetas** (`SongTable` / `SongRow`): hasta cinco columnas en
-  escritorio (10 piezas = dos filas), portada cuadrada grande con índice,
-  título, subtítulo · compositor, dificultad, duración · BPM, «Mejor puntaje»
-  con barra, estado y botón circular de play/pausa. La tarjeta seleccionada se
-  marca en oro.
+  escritorio (10 piezas = dos filas), portada cuadrada compacta y centrada con
+  índice, tarjeta en `.cristal` con padding reducido, título, subtítulo ·
+  compositor, dificultad, duración · BPM, «Mejor puntaje» con barra, estado y
+  botón circular de play/pausa. La tarjeta seleccionada se marca en oro.
 - **Paginación** (`TablePagination`): recuento a la izquierda y botones
   numerados con la página activa en oro.
 
@@ -44,7 +48,8 @@ componentes reales de `LibrarySection`, sin copiar el HTML de Stitch ni su tema.
   catálogo); la rejilla de tarjetas no pinta cabeceras de columna.
 - Los datos reales mandan: mientras no haya evaluación se muestran `--`,
   `Nueva` y la barra de puntaje vacía, nunca cifras de ejemplo de Stitch.
-- Se usan los tokens de `globals.css` (navy + oro, `--font1`/`--font2`,
-  CSS Modules) y no las fuentes ni el tema claro/violeta de Stitch.
+- Se usan los tokens de `globals.css` (navy + oro, `--bg3` con el mosaico,
+  `--font1`/`--font2`, CSS Modules) y las clases globales `.cristal` para las
+  cajas, no las fuentes ni el tema claro/violeta de Stitch.
 - El `h1` «Library» queda solo para lectores de pantalla (`sr-only`); el
   resumen de recuentos sigue visible encima del hero.

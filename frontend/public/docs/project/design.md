@@ -4,6 +4,7 @@ description: Mentor virtual de piano con IA: evalúa la interpretación y propon
 colors:
   bg: "#0c1829"
   bg2: "#172338"
+  bg3: "#0a1220"
   panel: "#0f1a2e"
   panel-soft: "#12203a"
   line: "#1a2a47"

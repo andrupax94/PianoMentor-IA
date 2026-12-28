@@ -1,5 +1,5 @@
-/* description: Estilos de la página de la Library (columna, resumen, contenedor del catálogo y avisos). */
-/* context: B-027.3; rediseño inspirado en la variante C de Stitch adaptado a los tokens de globals.css. */
+/* description: Estilos de la página de la Library (columna, resumen, contenedor del catálogo y avisos en cristal). */
+/* context: B-027.3; rediseño inspirado en la variante C de Stitch adaptado a los tokens de globals.css y a las clases globales cristal. */
 
 .page {
   display: flex;
@@ -43,7 +43,6 @@
   padding: 18px 20px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--panel) 72%, transparent);
   color: var(--text-mute);
   font-size: 15px;
 }

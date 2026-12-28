@@ -1,16 +1,14 @@
-/* description: Estilos de la tarjeta: portada grande, selección en oro, chips de dificultad, barra de puntaje, estado en píldora y botón de reproducción en dorado mientras suena. */
-/* context: B-027.3; rediseño inspirado en la variante C de Stitch adaptado a los tokens de globals.css. */
+/* description: Estilos de la tarjeta en cristal: portada compacta, selección en oro, chips de dificultad, barra de puntaje, estado en píldora y botón de reproducción en dorado mientras suena. */
+/* context: B-027.3; rediseño inspirado en la variante C de Stitch adaptado a los tokens de globals.css y a las clases globales cristal. */
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
-  padding: 14px;
+  padding: 7px;
   border: 1px solid var(--line);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--panel) 82%, transparent);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--bg) 35%, transparent);
+  border-radius: 14px;
   transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
@@ -19,12 +17,12 @@
   transform: translateY(-2px);
 }
 
-.selected {
+.card.selected {
   border-color: var(--gold);
   box-shadow: 0 0 0 1px var(--gold), 0 0 26px color-mix(in srgb, var(--gold) 15%, transparent);
 }
 
-.selected:hover {
+.card.selected:hover {
   border-color: var(--gold);
 }
 
@@ -32,7 +30,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
   min-width: 0;
   padding: 0;
@@ -53,16 +51,18 @@
 .cover {
   position: relative;
   width: 100%;
+  max-width: 136px;
+  margin-inline: auto;
   aspect-ratio: 1 / 1;
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: 10px;
   border: 1px solid var(--line-strong);
-  font-size: 34px;
+  font-size: 28px;
   font-weight: 700;
   overflow: hidden;
   background: linear-gradient(135deg, var(--line-strong), var(--bg));
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--bg) 45%, transparent);
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--bg3) 45%, transparent);
 }
 
 .coverImg {
@@ -74,14 +74,14 @@
 
 .idx {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  padding: 2px 7px;
+  top: 6px;
+  left: 6px;
+  padding: 1px 6px;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--line-strong) 75%, transparent);
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  background: color-mix(in srgb, var(--bg3) 72%, transparent);
   color: var(--text-soft);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1.5;
@@ -93,7 +93,7 @@
   display: block;
   margin-top: 2px;
   font-family: var(--font1, Gabriola, serif);
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 700;
   line-height: 1.12;
   color: var(--text);
@@ -102,8 +102,8 @@
 
 .sub {
   display: block;
-  font-size: 12.5px;
-  line-height: 1.45;
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--text-mute);
   overflow-wrap: anywhere;
 }
@@ -184,7 +184,7 @@
 .bar {
   height: 7px;
   border-radius: 99px;
-  background: color-mix(in srgb, var(--line-strong) 72%, var(--bg));
+  background: color-mix(in srgb, var(--line-strong) 72%, var(--bg3));
   overflow: hidden;
 }
 

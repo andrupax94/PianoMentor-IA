@@ -1,33 +1,65 @@
-/* description: Estilos del hero de detalle de la pieza seleccionada (portada grande, datos y acciones). */
-/* context: B-027.3; rediseño inspirado en la variante C de Stitch adaptado a los tokens de globals.css. */
+/* description: Estilos del hero compacto de detalle en cristal: portada con vinilo asomando al 30 %, estadísticas en cristal, acciones y botón de filtros en la esquina inferior derecha. */
+/* context: B-027.3; rediseño inspirado en la variante C de Stitch adaptado a los tokens de globals.css y a las clases globales cristal. */
 
 .panel {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
-  gap: 32px;
+  grid-template-columns: minmax(148px, 176px) minmax(0, 1fr);
+  gap: 20px;
   align-items: center;
   min-width: 0;
-  padding: 28px 32px;
+  padding: 14px 16px;
   border: 1px solid color-mix(in srgb, var(--gold) 42%, var(--line-strong));
-  border-radius: 20px;
+  border-radius: 16px;
+}
+
+.media {
+  position: relative;
+  width: clamp(120px, 11vw, 148px);
+  aspect-ratio: 1 / 1;
+  justify-self: start;
+}
+
+/* El disco queda detrás de la carátula y solo asoma un 30 % por la derecha. */
+.vinyl {
+  position: absolute;
+  top: 0;
+  left: 30%;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--gold) 32%, var(--line-strong));
   background:
-    radial-gradient(900px 320px at 10% 0%, color-mix(in srgb, var(--gold) 11%, transparent), transparent 68%),
-    linear-gradient(135deg, color-mix(in srgb, var(--panel) 92%, transparent), color-mix(in srgb, var(--bg2) 86%, transparent));
-  box-shadow: 0 12px 36px color-mix(in srgb, var(--bg) 62%, transparent);
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 0 63%,
+      color-mix(in srgb, var(--gold) 26%, transparent) 64% 65%,
+      transparent 66%
+    ),
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      var(--bg3) 0 2px,
+      color-mix(in srgb, var(--line-strong) 74%, var(--text-mute)) 3px 4px,
+      var(--bg3) 5px 7px
+    );
+  box-shadow: 6px 8px 16px color-mix(in srgb, var(--bg3) 74%, transparent);
 }
 
 .cover {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  height: 100%;
   display: grid;
   place-items: center;
-  border-radius: 16px;
+  border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line));
-  font-size: 48px;
+  font-size: 32px;
   font-weight: 700;
   overflow: hidden;
   background: linear-gradient(135deg, var(--line-strong), var(--bg));
-  box-shadow: 0 10px 26px color-mix(in srgb, var(--bg) 55%, transparent);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--bg3) 55%, transparent);
 }
 
 .coverImg {
@@ -40,22 +72,22 @@
 .body {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 8px;
   min-width: 0;
 }
 
 .heading {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   min-width: 0;
 }
 
 .eyebrow {
   margin: 0;
-  font-size: 11px;
+  font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--gold-soft);
 }
@@ -63,7 +95,7 @@
 .title {
   margin: 0;
   font-family: var(--font1, Gabriola, serif);
-  font-size: clamp(2.25rem, 4vw, 3.2rem);
+  font-size: clamp(1.75rem, 2.5vw, 2.35rem);
   font-weight: 600;
   line-height: 1;
   color: var(--text);
@@ -72,7 +104,7 @@
 
 .sub {
   margin: 0;
-  font-size: 15px;
+  font-size: 13.5px;
   color: var(--text-soft);
   overflow-wrap: anywhere;
 }
@@ -80,29 +112,32 @@
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 8px;
   margin: 0;
 }
 
 .stats div {
   min-width: 0;
-  padding: 11px 14px 12px;
-  border-radius: 10px;
+  padding: 5px 10px 6px;
+  border-radius: 9px;
   border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+
+.stats div.cristal {
+  box-shadow: none;
 }
 
 .stats dt {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--text-mute);
 }
 
 .stats dd {
-  margin: 4px 0 0;
-  font-size: 16px;
+  margin: 2px 0 0;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -112,7 +147,7 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -122,19 +157,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   font: inherit;
   cursor: pointer;
 }
 
 .primary {
-  height: 46px;
-  padding: 0 22px;
+  height: 40px;
+  padding: 0 16px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 9px;
   background: linear-gradient(90deg, var(--gold), var(--gold-soft));
   color: var(--bg);
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 700;
   transition: filter 150ms ease;
 }
@@ -144,13 +179,12 @@
 }
 
 .practice {
-  height: 46px;
-  padding: 0 22px;
+  height: 40px;
+  padding: 0 16px;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--panel-soft) 78%, transparent);
+  border-radius: 9px;
   color: var(--text);
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 600;
   transition: border-color 150ms ease, color 150ms ease;
 }
@@ -167,27 +201,60 @@
 
 .secondary {
   align-self: flex-start;
-  height: 44px;
-  padding: 0 18px;
+  height: 40px;
+  padding: 0 16px;
   border: 1px solid var(--blue);
-  border-radius: 10px;
+  border-radius: 9px;
   background: transparent;
   color: var(--text-soft);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .primary:focus-visible,
 .practice:focus-visible,
-.secondary:focus-visible {
+.secondary:focus-visible,
+.filtersToggle:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
 .buttonIcon {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   display: block;
   flex: none;
+}
+
+.filtersToggle {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  color: var(--gold-soft);
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.filtersToggle:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.filtersToggle.filtersToggleOpen {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--bg);
+}
+
+.filtersToggle.filtersToggleOpen:hover {
+  color: var(--bg);
 }
 
 .unavailable {
@@ -205,31 +272,33 @@
 .empty {
   grid-column: 1 / -1;
   margin: 0;
+  padding-right: 52px;
   color: var(--text-mute);
-}
-
-@media (max-width: 1100px) {
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 900px) {
   .panel {
     grid-template-columns: 1fr;
-    gap: 22px;
-    padding: 22px;
+    gap: 14px;
+    padding: 14px 16px 64px;
   }
 
-  .cover {
-    width: min(240px, 70vw);
-    margin: 0 auto;
+  .media {
+    width: min(150px, 44vw);
+    margin-inline: auto;
+    transform: translateX(-15%);
+  }
+}
+
+@media (max-width: 700px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 520px) {
   .panel {
-    padding: 18px;
+    padding: 14px 14px 62px;
   }
 
   .actions {
@@ -241,11 +310,17 @@
   .practice {
     width: 100%;
   }
+
+  .filtersToggle {
+    right: 14px;
+    bottom: 12px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .primary,
-  .practice {
+  .practice,
+  .filtersToggle {
     transition: none;
   }
 }

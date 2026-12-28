@@ -1,5 +1,5 @@
-// description: Hero de detalle de la pieza seleccionada (portada grande, título, compositor, estadísticas y acciones), con acceso al piano, la práctica y carga de MIDI (B-027.3). B-023: con la subida deshabilitada para la prueba pública (flag de build), el botón y el uploader no se montan — la funcionalidad no se toca.
-// context: "Continuar en Learn" navega a ?piece=<id>&play=1 y la portada restaura la pieza por la ruta (B-037.5); "Practicar" abre una sesión real (B-012.1), publica la pieza en el almacén para que el piano la cargue al entrar (B-032.1) y lleva a su vista.
+// description: Hero compacto de detalle de la pieza seleccionada (portada con vinilo asomando, título, compositor, estadísticas en cristal, acciones y botón para desplegar los filtros), con acceso al piano, la práctica y carga de MIDI (B-027.3). B-023: con la subida deshabilitada para la prueba pública (flag de build), el botón y el uploader no se montan — la funcionalidad no se toca.
+// context: "Continuar en Learn" navega a ?piece=<id>&play=1 y la portada restaura la pieza por la ruta (B-037.5); "Practicar" abre una sesión real (B-012.1), publica la pieza en el almacén para que el piano la cargue al entrar (B-032.1) y lleva a su vista. El botón de la esquina inferior derecha controla el panel de filtros de LibraryPage.
 
 "use client";
 
@@ -18,16 +18,56 @@ import styles from "./SongDetailPanel.module.css";
 
 const pct = (value: number | null) => (value === null ? "--" : `${value}%`);
 
-export function SongDetailPanel({ song }: SongDetailPanelProps) {
+export function SongDetailPanel({
+  song,
+  filtersOpen,
+  onToggleFilters,
+  filtersPanelId,
+}: SongDetailPanelProps) {
   const router = useRouter();
   const [showUploader, setShowUploader] = useState(false);
   const [openingSession, setOpeningSession] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const filtersToggle = (
+    <button
+      type="button"
+      className={`${styles.filtersToggle} cristal ${filtersOpen ? styles.filtersToggleOpen : ""}`}
+      aria-label={filtersOpen ? "Ocultar filtros" : "Mostrar filtros"}
+      title={filtersOpen ? "Ocultar filtros" : "Mostrar filtros"}
+      aria-expanded={filtersOpen}
+      aria-controls={filtersPanelId}
+      onClick={onToggleFilters}
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <line x1="21" x2="14" y1="4" y2="4" />
+        <line x1="10" x2="3" y1="4" y2="4" />
+        <line x1="21" x2="12" y1="12" y2="12" />
+        <line x1="8" x2="3" y1="12" y2="12" />
+        <line x1="21" x2="16" y1="20" y2="20" />
+        <line x1="12" x2="3" y1="20" y2="20" />
+        <line x1="14" x2="14" y1="2" y2="6" />
+        <line x1="8" x2="8" y1="10" y2="14" />
+        <line x1="16" x2="16" y1="18" y2="22" />
+      </svg>
+    </button>
+  );
+
   if (!song) {
     return (
-      <aside className={styles.panel}>
+      <aside className={`${styles.panel} cristal`}>
         <p className={styles.empty}>Selecciona una canción.</p>
+        {filtersToggle}
       </aside>
     );
   }
@@ -64,13 +104,16 @@ export function SongDetailPanel({ song }: SongDetailPanelProps) {
   }
 
   return (
-    <aside className={styles.panel}>
-      <div className={styles.cover}>
-        {song.cover ? (
-          <img className={styles.coverImg} src={song.cover} alt="" />
-        ) : (
-          song.initials
-        )}
+    <aside className={`${styles.panel} cristal`}>
+      <div className={styles.media}>
+        <div className={styles.vinyl} aria-hidden="true" />
+        <div className={styles.cover}>
+          {song.cover ? (
+            <img className={styles.coverImg} src={song.cover} alt="" />
+          ) : (
+            song.initials
+          )}
+        </div>
       </div>
 
       <div className={styles.body}>
@@ -84,19 +127,19 @@ export function SongDetailPanel({ song }: SongDetailPanelProps) {
         </div>
 
         <dl className={styles.stats}>
-          <div>
+          <div className="cristal">
             <dt>Tempo</dt>
             <dd>{song.bpm === null ? "--" : `${song.bpm} BPM`}</dd>
           </div>
-          <div>
+          <div className="cristal">
             <dt>Duración</dt>
             <dd>{song.duration}</dd>
           </div>
-          <div>
+          <div className="cristal">
             <dt>Timing</dt>
             <dd>{pct(song.timing)}</dd>
           </div>
-          <div>
+          <div className="cristal">
             <dt>Notas</dt>
             <dd>{pct(song.notes)}</dd>
           </div>
@@ -110,7 +153,7 @@ export function SongDetailPanel({ song }: SongDetailPanelProps) {
 
           <button
             type="button"
-            className={`${styles.practice} ${styles.withIcon}`}
+            className={`${styles.practice} cristal ${styles.withIcon}`}
             onClick={practice}
             disabled={openingSession}
           >
@@ -145,6 +188,8 @@ export function SongDetailPanel({ song }: SongDetailPanelProps) {
           </>
         )}
       </div>
+
+      {filtersToggle}
     </aside>
   );
 }

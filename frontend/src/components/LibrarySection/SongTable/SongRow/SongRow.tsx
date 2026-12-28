@@ -1,4 +1,4 @@
-// description: Tarjeta de la pieza: portada grande con índice, título (que selecciona), subtítulo y compositor, dificultad, duración, tempo, mejor puntaje, estado y el botón de play/pausa que hace sonar la pieza en la lista.
+// description: Tarjeta en cristal de la pieza: portada compacta con índice, título (que selecciona), subtítulo y compositor, dificultad, duración, tempo, mejor puntaje, estado y el botón de play/pausa que hace sonar la pieza en la lista.
 // context: B-027.3; el botón alterna play/pausa (aria-pressed), avisa por aria-label del título y se deshabilita mientras se pide esa partitura. Las métricas de rendimiento siguen vacías hasta B-012/B-014.
 
 // resto de métricas siguen pendientes de B-012/B-014.
@@ -24,7 +24,7 @@ export function SongRow({ song, index, selected, preview, onSelect, onPlay }: So
   const loading = preview.loadingId === song.id;
 
   return (
-    <article className={`${styles.card} ${selected ? styles.selected : ""}`}>
+    <article className={`${styles.card} cristal ${selected ? styles.selected : ""}`}>
       <button
         type="button"
         className={styles.song}

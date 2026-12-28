@@ -1,5 +1,5 @@
-/* description: Estilos globales de la aplicación: paleta de tokens (incluidos los colores de mano de la cascada, con el violeta de la IA del acompañamiento — B-012.7), tipografía, botones y el estilo base de los inputs numéricos (flechitas del spinner en tono con la página). */
-/* context: Base visual de la web; los tokens de D-002.1 y B-012.7 viven aquí para que los componentes solo consuman var(...). */
+/* description: Estilos globales de la aplicación: paleta de tokens (incluido --bg3 para el fondo base con el mosaico, los colores de mano de la cascada y el violeta de la IA del acompañamiento — B-012.7), tipografía, botones, clases globales cristal y el estilo base de los inputs numéricos (flechitas del spinner en tono con la página). */
+/* context: Base visual de la web; los tokens de D-002.1 y B-012.7 viven aquí para que los componentes solo consuman var(...). El body usa --bg3 junto con /assets/images/motivo.png. */
 
 @import "tailwindcss";
 @config "../../tailwind.config.js";
@@ -11,6 +11,7 @@
     color-scheme: dark;
     --bg: #0c1829;
     --bg2: #172338;
+    --bg3: #0a1220;
     --panel: #0f1a2e;
     --panel-soft: #12203a;
     --line: #1a2a47;
@@ -79,7 +80,7 @@
 
 body {
     margin: 0;
-    background: var(--bg);
+    background: var(--bg3);
     background-image: url("/assets/images/motivo.png");
     color: var(--text);
     font-family: var(--font2);

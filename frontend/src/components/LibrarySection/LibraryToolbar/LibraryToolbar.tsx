@@ -1,5 +1,5 @@
-// description: Barra de la Library: búsqueda por canción o compositor, filtro por estado (Todas / En progreso / Dominadas) y desplegables de dificultad, duración, tempo y orden; los desplegables se resaltan cuando tienen un filtro activo.
-// context: B-027.3/B-027.4; solo cambia LibraryFilters/SortState, el filtrado y el orden viven en library.ts. El filtro por estado real solo se llenará con las evaluaciones (B-012/B-014).
+// description: Barra de la Library (panel en cristal): búsqueda por canción o compositor, filtro por estado (Todas / En progreso / Dominadas) y desplegables de dificultad, duración, tempo y orden; los desplegables se resaltan cuando tienen un filtro activo.
+// context: B-027.3/B-027.4; solo cambia LibraryFilters/SortState, el filtrado y el orden viven en library.ts. LibraryPage la monta solo cuando el panel colapsable está desplegado y aplica la clase global cristal al panel, la búsqueda, las píldoras y los selects. El filtro por estado real solo se llenará con las evaluaciones (B-012/B-014).
 
 import {
   DIFFICULTY_OPTIONS,
@@ -26,7 +26,7 @@ function Select<T extends string>({ label, value, options, onChange }: SelectPro
   return (
     <span className={styles.selectWrap}>
       <select
-        className={`${styles.select} ${active ? styles.selectActive : ""}`}
+        className={`${styles.select} cristal ${active ? styles.selectActive : ""}`}
         aria-label={label}
         value={value}
         onChange={(event) => onChange(event.target.value as T)}
@@ -46,8 +46,8 @@ function Select<T extends string>({ label, value, options, onChange }: SelectPro
 
 export function LibraryToolbar({ filters, sort, onFiltersChange, onSortChange }: LibraryToolbarProps) {
   return (
-    <div className={`${styles.toolbar} cristal-azul`}>
-      <label className={styles.search}>
+    <div className={`${styles.toolbar} cristal`}>
+      <label className={`${styles.search} cristal`}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />
           <path d="M20 20l-4-4" />
@@ -67,7 +67,7 @@ export function LibraryToolbar({ filters, sort, onFiltersChange, onSortChange }:
           <button
             key={opt.value}
             type="button"
-            className={`${styles.filter} ${filters.status === opt.value ? styles.active : ""}`}
+            className={`${styles.filter} cristal ${filters.status === opt.value ? styles.active : ""}`}
             aria-pressed={filters.status === opt.value}
             onClick={() => onFiltersChange({ status: opt.value })}
           >
