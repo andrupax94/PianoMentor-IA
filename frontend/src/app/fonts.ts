@@ -1,10 +1,14 @@
-// description: Punto único de carga de la fuente Manrope (next/font) para el layout global.
-// context: M-001.2; aísla la llamada a next/font/google para que M-001.4 la sustituya por fuentes locales (next/font/local con woff2) sin tocar el layout.
+// description: Punto único de carga de la fuente Manrope (next/font/local) para el layout global.
+// context: M-001.4; Manrope viaja como woff2 en el repo (src/app/fonts/) para que el build web y Android no dependa de Google Fonts ni de la red. La licencia OFL está en public/fonts/OFL-Manrope.txt.
 
-import { Manrope } from "next/font/google";
+import localFont from "next/font/local";
 
-export const manrope = Manrope({
-  subsets: ["latin"],
+export const manrope = localFont({
+  src: "./fonts/manrope-latin-var.woff2",
+  weight: "200 800",
+  style: "normal",
   display: "swap",
   variable: "--font-manrope",
+  fallback: ["Manrope", "Reem Kufi", "sans-serif"],
+  preload: true,
 });

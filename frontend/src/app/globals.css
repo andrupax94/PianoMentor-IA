@@ -4,11 +4,54 @@
 @import "tailwindcss";
 @config "../../tailwind.config.js";
 
+/* M-001.4: fuentes locales empaquetadas en public/fonts. Manrope llega por
+   next/font/local (--font-manrope); aquí van JetBrains Mono y los iconos
+   Material Symbols Outlined (subconjunto de los iconos usados) para que ni la
+   web ni el APK pidan nada a Google Fonts o a una CDN. */
+@font-face {
+    font-family: "JetBrains Mono";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: block;
+    src: url("/fonts/jetbrains-mono-latin-var.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Material Symbols Outlined";
+    font-style: normal;
+    font-weight: 100 700;
+    font-display: block;
+    src: url("/fonts/material-symbols-outlined.woff2") format("woff2");
+}
+
+.material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
+}
+
 
 /* Paleta del diseño (navy profundo + oro). Los tokens que comparten la página
    principal y la Library viven aquí; los componentes solo los consumen. */
 :root {
     color-scheme: dark;
+    /* M-001.5: safe areas del shell Android (edge-to-edge con notch/barras).
+       En web env() vale 0; en Android MainActivity inyecta los pixeles CSS
+       reales de WindowInsets en estas mismas variables inline sobre <html>. */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
     --bg: #0c1829;
     --bg2: #172338;
     --bg3: #0a1220;
@@ -29,7 +72,7 @@
     --gold-t: #f5bf4a27;
     --blue: #3f78b8;
     --font1: "Gabriola";
-    /* Manrope llega por next/font en layout.tsx (--font-manrope). */
+    /* Manrope llega por next/font/local en layout.tsx (--font-manrope). */
     --font2: var(--font-manrope), "Reem Kufi", sans-serif;
     --color1: #fbb22a;
     --color2: #4d0064b7;
@@ -78,12 +121,25 @@
     box-sizing: border-box;
 }
 
+html {
+    background: var(--bg);
+}
+
 body {
     margin: 0;
     background: var(--bg3);
     background-image: url("/assets/images/motivo.png");
     color: var(--text);
     font-family: var(--font2);
+}
+
+/* Contenedor seguro para páginas que no usan .shell (docs, legales, ajustes):
+   deja libre el notch y las barras del sistema sin cambiar el layout web. */
+.app-safe-area {
+    padding-top: var(--safe-top);
+    padding-right: var(--safe-right);
+    padding-bottom: var(--safe-bottom);
+    padding-left: var(--safe-left);
 }
 
 .shell {
@@ -96,6 +152,11 @@ body {
     flex-direction: column;
     min-height: 100vh;
     min-height: 100dvh;
+    /* M-001.5: respeta notch/barras del sistema (0 en web). */
+    padding-top: var(--safe-top);
+    padding-right: var(--safe-right);
+    padding-bottom: var(--safe-bottom);
+    padding-left: var(--safe-left);
 }
 
 .eyebrow {

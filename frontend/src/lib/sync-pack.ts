@@ -12,6 +12,7 @@
 //   una reconstrucción. La única parte con DOM es la descarga (blob + ancla). Dev-only.
 
 import type { PieceNotesResponse } from "./api-client";
+import { saveBlob } from "./file-download";
 import { buildOnsetMap, onsetIdsInWindow, onsetXAt, type OnsetMap } from "./score-clock";
 import { scoreXAt, type MeasureBox } from "./score-scroll";
 import { musicalPosition } from "./playback-schedule";
@@ -466,13 +467,6 @@ export async function buildSyncPack(input: SyncCaptureInput, dateMs = Date.now()
 export async function downloadSyncPack(input: SyncCaptureInput): Promise<void> {
   const bytes = await buildSyncPack(input);
   const blob = new Blob([bytes as unknown as BlobPart], { type: "application/zip" });
-  const url = URL.createObjectURL(blob);
-  try {
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = syncPackName(input.contexto.pieceTitle);
-    anchor.click();
-  } finally {
-    URL.revokeObjectURL(url);
-  }
+  // M-001.5: mismo guardado que el paquete del informe; web ancla, Android plugin FileSaver.
+  await saveBlob(blob, syncPackName(input.contexto.pieceTitle));
 }

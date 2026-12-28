@@ -15,7 +15,7 @@ export const metadata = {
 export default function AjustesLayout({ children }: { children: ReactNode }) {
   return (
     <SettingsGuard>
-      <div className="min-h-screen flex flex-col bg-surface text-on-surface antialiased">
+      <div className="app-safe-area min-h-screen flex flex-col bg-surface text-on-surface antialiased">
         <AppHeader active="settings" />
         <SettingsShell>{children}</SettingsShell>
         <AppFooter />

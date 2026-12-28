@@ -56,4 +56,16 @@ BSD-3-Clause es permisiva (uso comercial y modificación permitidos conservando 
 
 LGPL-3.0 permite usar la librería sin abrir el código de la aplicación (enlazado dinámico, npm/bundle); el aviso de licencia y la atribución viajan en este fichero. Si se sustituyera Verovio por otro renderizador (el contrato es MusicXML), esta fila se sustituye por la del nuevo.
 
+## Fuentes locales del frontend (M-001.4)
+
+Las fuentes viajan en el APK y en el bundle web (sin peticiones a Google Fonts ni CDN). Los textos de las licencias están en `frontend/public/fonts/` y viajan con la app.
+
+| Familia | Fichero | Autor / origen | Licencia | Derivación |
+|---|---|---|---|---|
+| Manrope (variable 200–800) | `frontend/src/app/fonts/manrope-latin-var.woff2` y `frontend/public/fonts/manrope-latin-var.woff2` | Mikhail Sharanda / [Google Fonts](https://fonts.google.com/specimen/Manrope) v23 | [SIL OFL 1.1](https://openfontlicense.org/) (`OFL-Manrope.txt`) | Subconjunto latin de Google Fonts, sin modificar |
+| JetBrains Mono (variable 400–700) | `frontend/public/fonts/jetbrains-mono-latin-var.woff2` | JetBrains / [Google Fonts](https://fonts.google.com/specimen/JetBrains+Mono) v24 | [SIL OFL 1.1](https://openfontlicense.org/) (`OFL-JetBrainsMono.txt`) | Subconjunto latin de Google Fonts, sin modificar |
+| Material Symbols Outlined (variable) | `frontend/public/fonts/material-symbols-outlined.woff2` | Google / [Material Design Icons](https://fonts.google.com/icons) v391 | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) (`LICENSE-MaterialSymbols.txt`) | Subconjunto con los 54 iconos usados por la app, generado con `frontend/scripts/subset-material-symbols.py` (conserva las ligaduras `rlig`; pasa de ~4,0 MB a ~51 KB) |
+
+SIL OFL 1.1 y Apache 2.0 permiten embeber y redistribuir las fuentes; la OFL exige conservar el aviso de copyright y la licencia (incluidos los ficheros `OFL-*.txt`) y no vender las fuentes por separado. La atribución completa está en `frontend/public/fonts/README.md`.
+
 

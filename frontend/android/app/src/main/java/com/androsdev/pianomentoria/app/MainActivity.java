@@ -1,34 +1,122 @@
 package com.androsdev.pianomentoria.app;
 
 import android.content.res.AssetManager;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
+import android.view.WindowManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 public class MainActivity extends BridgeActivity {
 
+    private int safeTopPx;
+    private int safeRightPx;
+    private int safeBottomPx;
+    private int safeLeftPx;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Plugins propios de identidad (M-001.3) antes de crear el Bridge.
+        // M-001.5: edge-to-edge con barras transparentes e iconos claros desde
+        // antes de crear el contenido (el tema de la app es oscuro).
+        EdgeToEdge.enable(
+            this,
+            SystemBarStyle.dark(Color.TRANSPARENT),
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        );
+        // Plugins propios de identidad (M-001.3) y shell (M-001.5) antes del Bridge.
         registerPlugin(SecureSessionPlugin.class);
         registerPlugin(GoogleAuthPlugin.class);
+        registerPlugin(KeepAwakePlugin.class);
+        registerPlugin(FileSaverPlugin.class);
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(
+            getWindow(),
+            getWindow().getDecorView()
+        );
+        bars.setAppearanceLightStatusBars(false);
+        bars.setAppearanceLightNavigationBars(false);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
         Bridge bridge = getBridge();
         if (bridge != null) {
-            bridge.setWebViewClient(new StaticRouteWebViewClient(bridge));
+            bridge.setWebViewClient(new StaticRouteWebViewClient(this, bridge));
+            WebView webView = bridge.getWebView();
+            if (webView != null) {
+                configureWebView(webView);
+                installSafeAreaBridge(webView);
+            }
         }
+    }
+
+    /** Ajustes de WebView (M-001.5): sin zoom accidental ni overscroll; Pointer Events y multi-touch intactos. */
+    private void configureWebView(WebView webView) {
+        webView.setBackgroundColor(Color.parseColor("#0c1829"));
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        WebSettings settings = webView.getSettings();
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
+    }
+
+    /**
+     * Publica las safe areas reales de Android como variables CSS (--safe-*)
+     * en píxeles CSS; viewport-fit=cover + env() no siempre está disponible en
+     * WebView. Se recalcula con cada cambio de insets y al terminar de cargar.
+     */
+    private void installSafeAreaBridge(WebView webView) {
+        View root = getWindow().getDecorView();
+        if (root == null) return;
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            Insets safe = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+            );
+            safeTopPx = safe.top;
+            safeRightPx = safe.right;
+            safeBottomPx = safe.bottom;
+            safeLeftPx = safe.left;
+            injectSafeArea(webView);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(root);
+    }
+
+    void injectSafeArea(WebView webView) {
+        if (webView == null) return;
+        float density = getResources().getDisplayMetrics().density;
+        if (density <= 0f) density = 1f;
+        String js = "(function(){var s=document.documentElement.style;"
+            + "s.setProperty('--safe-top','" + cssPx(safeTopPx, density) + "');"
+            + "s.setProperty('--safe-right','" + cssPx(safeRightPx, density) + "');"
+            + "s.setProperty('--safe-bottom','" + cssPx(safeBottomPx, density) + "');"
+            + "s.setProperty('--safe-left','" + cssPx(safeLeftPx, density) + "');"
+            + "})();";
+        webView.evaluateJavascript(js, null);
+    }
+
+    private static String cssPx(int pixels, float density) {
+        float css = pixels / density;
+        if (css <= 0f) return "0px";
+        return String.format(Locale.US, "%.2fpx", css);
     }
 
     /**
@@ -41,14 +129,23 @@ public class MainActivity extends BridgeActivity {
      */
     private static final class StaticRouteWebViewClient extends BridgeWebViewClient {
 
+        private final MainActivity activity;
         private final Bridge bridge;
         private final String appHost;
 
-        StaticRouteWebViewClient(Bridge bridge) {
+        StaticRouteWebViewClient(MainActivity activity, Bridge bridge) {
             super(bridge);
+            this.activity = activity;
             this.bridge = bridge;
             Uri local = Uri.parse(bridge.getLocalUrl());
             this.appHost = local.getHost();
+        }
+
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            super.onPageFinished(view, url);
+            // Las variables inline de <html> se pierden al recargar el documento.
+            activity.injectSafeArea(view);
         }
 
         @Override

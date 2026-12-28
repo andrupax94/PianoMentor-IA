@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function CookiesPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-surface text-on-surface antialiased">
+    <div className="app-safe-area min-h-screen flex flex-col bg-surface text-on-surface antialiased">
       <AppHeader />
       <Documentation initialSlug="cookies" />
       <AppFooter />

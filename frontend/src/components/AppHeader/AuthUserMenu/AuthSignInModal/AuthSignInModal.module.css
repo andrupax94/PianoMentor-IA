@@ -11,7 +11,11 @@
   align-items: flex-start;
   justify-content: center;
   box-sizing: border-box;
-  padding: 12px;
+  padding:
+    calc(12px + var(--safe-top, 0px))
+    calc(12px + var(--safe-right, 0px))
+    calc(12px + var(--safe-bottom, 0px))
+    calc(12px + var(--safe-left, 0px));
   overflow-y: auto;
   overscroll-behavior: contain;
   background: rgba(5, 9, 18, 0.65);
