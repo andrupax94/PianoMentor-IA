@@ -1,5 +1,5 @@
-/* description: Estilos de la tarjeta en cristal: portada de 170 px, título limitado a dos líneas con elipsis cuando es muy largo y sin altura reservada, selección en oro, chips de dificultad, barra de puntaje, estado en píldora y botón de reproducción en dorado mientras suena. */
-/* context: B-027.3; rediseño inspirado en la variante C de Stitch adaptado a los tokens de globals.css y a las clases globales cristal. */
+/* description: Estilos de la tarjeta en cristal: portada de 170 px con índice y play/pausa superpuesto abajo a la derecha, estado superpuesto arriba a la derecha solo si no es «Nueva», título limitado a dos líneas con elipsis y sin altura reservada, y badges de dificultad, duración y tempo con iconos. */
+/* context: B-027.3; rediseño inspirado en la variante C de Stitch adaptado a los tokens de globals.css y a las clases globales cristal. «Mejor puntaje» queda oculto a la espera de B-012/B-014. */
 
 .card {
   display: flex;
@@ -26,43 +26,35 @@
   border-color: var(--gold);
 }
 
-.song {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
+.media {
+  position: relative;
   width: 100%;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.song:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 4px;
-  border-radius: 12px;
+  max-width: 170px;
+  margin-inline: auto;
 }
 
 .cover {
   position: relative;
   width: 100%;
-  max-width: 170px;
-  margin-inline: auto;
   aspect-ratio: 1 / 1;
   display: grid;
   place-items: center;
+  padding: 0;
   border-radius: 10px;
   border: 1px solid var(--line-strong);
+  font: inherit;
   font-size: 28px;
   font-weight: 700;
+  color: inherit;
+  cursor: pointer;
   overflow: hidden;
   background: linear-gradient(135deg, var(--line-strong), var(--bg));
   box-shadow: 0 5px 14px color-mix(in srgb, var(--bg3) 45%, transparent);
+}
+
+.cover:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
 }
 
 .coverImg {
@@ -87,6 +79,115 @@
   line-height: 1.5;
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
+}
+
+.status {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  background: color-mix(in srgb, var(--bg3) 76%, transparent);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.status::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.stDone {
+  color: #6fd1a0;
+}
+
+.stProgress {
+  color: var(--gold-soft);
+}
+
+.play {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--gold-soft) 62%, var(--line-strong));
+  background: color-mix(in srgb, var(--bg3) 72%, transparent);
+  color: var(--gold-soft);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--bg3) 65%, transparent);
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.play:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--bg3) 84%, transparent);
+}
+
+.selected .play,
+.play.playing {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--bg);
+}
+
+.play:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.play:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.loadingIcon {
+  width: 20px;
+  height: 20px;
+  display: block;
+  pointer-events: none;
+}
+
+.song {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.song:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+  border-radius: 12px;
 }
 
 .name {
@@ -116,20 +217,22 @@
 .meta {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
   flex-wrap: wrap;
 }
 
 .chip {
-  display: inline-block;
-  padding: 4px 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
   border-radius: 999px;
   border: 1px solid;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .beginner {
@@ -150,144 +253,34 @@
   background: #2e1a12;
 }
 
-.nums {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.infoChip {
   color: var(--text-soft);
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  border-color: color-mix(in srgb, var(--line-strong) 88%, var(--line));
+  background: color-mix(in srgb, var(--line-strong) 26%, transparent);
 }
 
-.score {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: auto;
-}
-
-.scoreHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.scoreLabel {
-  font-size: 11.5px;
-  color: var(--text-mute);
-}
-
-.scoreValue {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-.bar {
-  height: 7px;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--line-strong) 72%, var(--bg3));
-  overflow: hidden;
-}
-
-.fill {
-  height: 100%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, var(--gold), var(--gold-soft));
-}
-
-.foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, currentColor 42%, transparent);
-  background: color-mix(in srgb, currentColor 9%, transparent);
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.5;
-  white-space: nowrap;
-}
-
-.status::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.stDone {
-  color: #6fd1a0;
-}
-
-.stProgress {
-  color: var(--gold-soft);
-}
-
-.stNew {
-  color: #8aa0c8;
-}
-
-.play {
+.chipIcon {
+  width: 12px;
+  height: 12px;
   flex: none;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid var(--line-strong);
-  background: transparent;
-  color: var(--gold-soft);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+  display: inline-block;
+  background: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
 }
 
-.play:hover:not(:disabled) {
-  border-color: var(--gold);
+.iconDuration {
+  -webkit-mask-image: url("/assets/icons/cronometer.svg");
+  mask-image: url("/assets/icons/cronometer.svg");
 }
 
-.selected .play {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: var(--bg);
-}
-
-.play:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-}
-
-.play:disabled {
-  opacity: 0.55;
-  cursor: progress;
-}
-
-.loadingIcon {
-  width: 20px;
-  height: 20px;
-  display: block;
-  pointer-events: none;
-}
-
-/* Mientras suena esta tarjeta, el botón invita a pausar. */
-.play.playing {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: var(--bg);
+.iconTempo {
+  -webkit-mask-image: url("/assets/icons/metronome.svg");
+  mask-image: url("/assets/icons/metronome.svg");
 }
 
 @media (prefers-reduced-motion: reduce) {

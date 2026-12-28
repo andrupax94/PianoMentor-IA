@@ -36,12 +36,15 @@ componentes reales de `LibrarySection`, sin copiar el HTML de Stitch ni su tema.
   dificultad, duración, tempo y orden en la segunda, con clases `.cristal`.
 - **Rejilla de tarjetas** (`SongTable` / `SongRow`): columnas compactas
   auto-ajustadas (la tarjeta queda un poco más ancha que la portada, como en
-  Stitch), portada cuadrada de 170 px (+25 %) centrada con índice, tarjeta en
-  `.cristal` con padding reducido, título limitado a dos líneas con elipsis
+  Stitch), portada cuadrada de 170 px (+25 %) centrada con índice y botón
+  circular de play/pausa superpuesto en la esquina inferior derecha, tarjeta
+  en `.cristal` con padding reducido, título limitado a dos líneas con elipsis
   cuando es muy largo (sin altura reservada) y `title` nativo con el texto
-  completo, subtítulo · compositor, dificultad, duración · BPM, «Mejor
-  puntaje» con barra, estado y botón circular de play/pausa. La tarjeta
-  seleccionada se marca en oro.
+  completo, subtítulo · compositor, badge de dificultad y badges de duración
+  y tempo con iconos a la izquierda. «Mejor puntaje» queda oculto por ahora (a
+  la espera de
+  B-012/B-014) y el estado «Nueva» no se pinta; «En progreso» y «Dominada» sí
+  aparecen superpuestos en la portada. La tarjeta seleccionada se marca en oro.
 - **Paginación** (`TablePagination`): recuento a la izquierda y botones
   numerados con la página activa en oro.
 
