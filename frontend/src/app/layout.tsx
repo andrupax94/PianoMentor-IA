@@ -1,5 +1,5 @@
 // description: Layout global de la aplicación web.
-// context: Envoltorio común de páginas: carga Tailwind (globals.css con @import tailwindcss + @config al tema de Stitch), los estilos globales, la fuente Manrope (fonts.ts, next/font) y los <link> de Google Fonts para Material Symbols y JetBrains Mono; monta AgentDock. Bootstrap retirado el 2026-11-12.
+// context: Envoltorio común de páginas: carga Tailwind (globals.css con @import tailwindcss + @config al tema de Stitch), los estilos globales y la fuente Manrope local (fonts.ts, next/font/local); Material Symbols y JetBrains Mono se cargan con @font-face desde /fonts en globals.css (M-001.4, sin Google Fonts); monta AgentDock. Bootstrap retirado el 2026-11-12.
 
 import type { Metadata } from "next";
 import { AgentDock } from "../components/AgentDock/AgentDock";
@@ -22,12 +22,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="es" className={manrope.variable}>
       <body>
-        {/* Iconos Material Symbols (los que usa el HTML de Stitch) + JetBrains Mono para código.
-            React 19 iza estos <link> al <head> (App Router no admite <head> manual). */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&family=JetBrains+Mono:wght@400;500;600;700&display=block"
-        />
         {children}
         {/* El chat del mentor en la página principal; flotante en el resto. */}
         <AgentDock />

@@ -29,3 +29,15 @@ Este documento recoge los recursos de terceros que viajan con el proyecto (muest
 | Derivación | Colores adaptados a la paleta naranja del proyecto; integrada como SVG autocontenido con su CSS de animación |
 
 La licencia CC BY 3.0 permite usar, remezclar y redistribuir el material, incluso con fines comerciales, **siempre que se cite al autor**. Esta atribución, el enlace a la licencia y la nota de derivación cumplen ese requisito; si los ficheros se mueven a un almacén externo (por ejemplo Cloudflare R2), la atribución debe viajar con ellos, por ejemplo en la propia carpeta y en la interfaz.
+
+## Fuentes locales del frontend (M-001.4)
+
+Las fuentes viajan en el APK y en el bundle web (sin peticiones a Google Fonts ni CDN). Los textos de las licencias están en `frontend/public/fonts/` y viajan con la app.
+
+| Familia | Fichero | Autor / origen | Licencia | Derivación |
+|---|---|---|---|---|
+| Manrope (variable 200–800) | `frontend/src/app/fonts/manrope-latin-var.woff2` y `frontend/public/fonts/manrope-latin-var.woff2` | Mikhail Sharanda / [Google Fonts](https://fonts.google.com/specimen/Manrope) v23 | [SIL OFL 1.1](https://openfontlicense.org/) (`OFL-Manrope.txt`) | Subconjunto latin de Google Fonts, sin modificar |
+| JetBrains Mono (variable 400–700) | `frontend/public/fonts/jetbrains-mono-latin-var.woff2` | JetBrains / [Google Fonts](https://fonts.google.com/specimen/JetBrains+Mono) v24 | [SIL OFL 1.1](https://openfontlicense.org/) (`OFL-JetBrainsMono.txt`) | Subconjunto latin de Google Fonts, sin modificar |
+| Material Symbols Outlined (variable) | `frontend/public/fonts/material-symbols-outlined.woff2` | Google / [Material Design Icons](https://fonts.google.com/icons) v391 | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) (`LICENSE-MaterialSymbols.txt`) | Subconjunto con los 54 iconos usados por la app, generado con `frontend/scripts/subset-material-symbols.py` (conserva las ligaduras `rlig`; pasa de ~4,0 MB a ~51 KB) |
+
+SIL OFL 1.1 y Apache 2.0 permiten embeber y redistribuir las fuentes; la OFL exige conservar el aviso de copyright y la licencia (incluidos los ficheros `OFL-*.txt`) y no vender las fuentes por separado. La atribución completa está en `frontend/public/fonts/README.md`.

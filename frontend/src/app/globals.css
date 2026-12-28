@@ -4,6 +4,42 @@
 @import "tailwindcss";
 @config "../../tailwind.config.js";
 
+/* M-001.4: fuentes locales empaquetadas en public/fonts. Manrope llega por
+   next/font/local (--font-manrope); aquí van JetBrains Mono y los iconos
+   Material Symbols Outlined (subconjunto de los iconos usados) para que ni la
+   web ni el APK pidan nada a Google Fonts o a una CDN. */
+@font-face {
+    font-family: "JetBrains Mono";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: block;
+    src: url("/fonts/jetbrains-mono-latin-var.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Material Symbols Outlined";
+    font-style: normal;
+    font-weight: 100 700;
+    font-display: block;
+    src: url("/fonts/material-symbols-outlined.woff2") format("woff2");
+}
+
+.material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
+}
+
 
 /* Paleta del diseño (navy profundo + oro). Los tokens que comparten la página
    principal y la Library viven aquí; los componentes solo los consumen. */
@@ -28,7 +64,7 @@
     --gold-t: #f5bf4a27;
     --blue: #3f78b8;
     --font1: "Gabriola";
-    /* Manrope llega por next/font en layout.tsx (--font-manrope). */
+    /* Manrope llega por next/font/local en layout.tsx (--font-manrope). */
     --font2: var(--font-manrope), "Reem Kufi", sans-serif;
     --color1: #fbb22a;
     --color2: #4d0064b7;
