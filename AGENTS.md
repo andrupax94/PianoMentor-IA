@@ -61,13 +61,15 @@ Cada chat edita en **su worktree y su rama** (creados el 2026-12-11 y persistent
 
 | Chat (vertical) | Rama | Directorio |
 |---|---|---|
-| Partitura / cascada / teclado | `work/partitura` | `…\worktree\<hash>\partitura` |
-| Chatbot / mentor | `work/chatbot` | `…\worktree\<hash>\chatbot` |
-| Catálogo / portadas | `work/catalogo` | `…\worktree\<hash>\catalogo` |
-| Settings / ajustes | `work/settings` | `…\worktree\<hash>\settings` |
+| Partitura / cascada / teclado | `work/partitura` | `E:\Proyectos\PianoMentor-worktrees\partitura` |
+| Chatbot / mentor | `work/chatbot` | `E:\Proyectos\PianoMentor-worktrees\chatbot` |
+| Catálogo / portadas | `work/catalogo` | `E:\Proyectos\PianoMentor-worktrees\catalogo` |
+| Settings / ajustes | `work/settings` | `E:\Proyectos\PianoMentor-worktrees\settings` |
+| Móvil / Android | `work/movil` | `E:\Proyectos\PianoMentor-worktrees\movil` |
 
-El `<hash>` intermedio cambia por sesión (es el prefijo del id de sesión de quien lo creó):
-**identifica tu worktree por el final del directorio (`…\<tu-vertical>`), nunca por el hash.**
+Los worktrees viven **junto al árbol principal, en el disco E**, no en el perfil de OpenCode en `C:` (2026-12-28): la raíz es `E:\Proyectos\PianoMentor-worktrees\<vertical>`, hermana de `E:\Proyectos\PianoMentor IA`. El plugin `.opencode/plugins/piano-mentor-worktrees/` crea las verticales nuevas ahí aunque OpenCode proponga una ruta bajo `C:`. La carpeta está fuera del repo, así que `.gitignore` no necesita cambios.
+
+**Identifica tu worktree por el final del directorio (`…\<tu-vertical>`), nunca por un hash.**
 
 Protocolo al empezar una sesión de TRABAJO (editar ficheros):
 
@@ -75,11 +77,13 @@ Protocolo al empezar una sesión de TRABAJO (editar ficheros):
    (`…\partitura`, `…\chatbot`, `…\catalogo`). Si existe, NO lo recrees: es tuyo y sus
    commits persisten ahí. Si no existe todavía (vertical nueva), créalo con
    `worktree_create({ name: "<tu-vertical>" })`. El creador de ramas (plugin
-   `.opencode/plugins/piano-mentor-worktrees/`) ya deja la rama `work/<tu-vertical>`,
+   `.opencode/plugins/piano-mentor-worktrees/`) lo crea en
+   `E:\Proyectos\PianoMentor-worktrees\<tu-vertical>`, deja la rama `work/<tu-vertical>`,
    copia `.env` y `frontend/.env.local` adaptados al par de puertos libre más bajo y
-   copia `.vscode` con `launch.json` apuntando a esos puertos. Aun así, **siembra la
-   cuenta admin en su BD** (ver «Cuenta admin en la BD de un worktree nuevo»), o
-   `AUTOLOGIN` devolverá 401 con la BD vacía.
+   genera un `.vscode/launch.json` mínimo con su combinación de depuración apuntando a
+   esos puertos (y actualiza el `launch.json` agregado del árbol principal). Aun así,
+   **siembra la cuenta admin en su BD** (ver «Cuenta admin en la BD de un worktree
+   nuevo»), o `AUTOLOGIN` devolverá 401 con la BD vacía.
 2. Entra en él y ponte en tu rama:
    `git -C "<tu worktree>" switch work/<tu-vertical>` (si la rama no existiera aún:
    `git switch -c work/<tu-vertical>`).
@@ -127,9 +131,25 @@ Reglas:
 5. Los `.env` se reescriben con el par asignado. Al crear el worktree con
    `worktree_create`, el plugin de worktrees (`.opencode/plugins/piano-mentor-worktrees/`)
    elige el par libre más bajo (tabla de abajo + worktrees existentes + puertos
-   escuchando), copia `.env` y `frontend/.env.local` adaptados y copia `.vscode` con
-   `launch.json` y sus configuraciones de depuración en esos puertos. Nunca reutilizar
-   los `.env` de la vertical anterior tal cual sin revisar.
+   escuchando), copia `.env` y `frontend/.env.local` adaptados y genera los
+   `launch.json` descritos abajo. Nunca reutilizar los `.env` de la vertical anterior
+   tal cual sin revisar.
+
+### VS Code: `launch.json` por worktree y agregado en `main` (2026-12-28)
+
+- **En cada worktree** su `.vscode/launch.json` solo tiene las configuraciones
+  «Backend: uvicorn (depurar)» y «Frontend: next dev» (ocultas con
+  `"presentation": { "hidden": true }`) y la combinación visible **«>>> Todo: back +
+  front»**, con SUS puertos. En la lista de Run and Debug solo se ve esa combinación.
+- **En el árbol principal** `.vscode/launch.json` agrega todas las verticales con
+  worktree activo y `launch.json` propio: una combinación visible por árbol,
+  `>>> Todo: <árbol> (<frontend>/<backend>)` (p. ej. `main (3000/8000)`,
+  `catalogo (3003/8103)`), con las parejas backend/frontend ocultas debajo. Desde
+  `main` se puede lanzar así cualquier rama con sus puertos; desde cada worktree solo
+  la suya.
+- El plugin regenera ambos al crear o borrar un worktree (`syncMainLaunchConfig`); si
+  se cambia un `launch.json` de un worktree a mano, hay que volver a ejecutar
+  `syncMainLaunchConfig` (o recrearlo) para refrescar el agregado de `main`.
 
 Asignación ACTIVA (mantener al día; quitar la fila cuando la vertical termine):
 

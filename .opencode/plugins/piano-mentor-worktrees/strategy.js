@@ -11,6 +11,16 @@ const MAIN_BACKEND_PORT = 8000
 const FRONTEND_PORT_BASE = 3000
 const BACKEND_PORT_BASE = 8100
 const MAX_PORT_INDEX = 99
+const WORKTREES_DIRNAME = "PianoMentor-worktrees"
+
+/** Los worktrees viven junto al árbol principal, no en el disco C del perfil de OpenCode. */
+export function worktreesRoot(sourceDirectory) {
+  return path.join(path.dirname(path.resolve(sourceDirectory)), WORKTREES_DIRNAME)
+}
+
+function vscodePath(value) {
+  return value.replace(/\\/g, "/")
+}
 
 async function git(args, { cwd, signal } = {}) {
   const { stdout } = await execFileAsync("git", args, {
@@ -156,15 +166,147 @@ export function adaptFrontendEnv(text, frontendPort, backendPort) {
   return next
 }
 
-export function adaptLaunchJson(text, frontendPort, backendPort) {
-  let next = replaceLocalPorts(text, frontendPort, backendPort)
-  next = next.replace(/(["']--port["']\s*,\s*["'])(\d+)(["'])/g, (_, before, _port, after) => `${before}${backendPort}${after}`)
-  next = next.replace(
-    /(\["run"\s*,\s*"dev")(?:\s*,\s*"--"\s*,\s*"-p"\s*,\s*"\d+")?(\s*\])/g,
-    (_, before, after) => `${before}, "--", "-p", "${frontendPort}"${after}`,
-  )
-  next = next.replace(/(["']url["']\s*:\s*["']http:\/\/localhost:)\d+(["'])/g, (_, before, after) => `${before}${frontendPort}${after}`)
-  return next
+function backendConfig({ name, workspaceRoot, backendPort, hidden }) {
+  const config = {
+    name,
+    type: "debugpy",
+    request: "launch",
+    python: "E:\\Python312\\python.exe",
+    module: "uvicorn",
+    args: ["piano_mentor.main:app", "--port", String(backendPort)],
+    cwd: workspaceRoot,
+    env: {
+      PYTHONPATH: `${workspaceRoot}/backend/src`,
+    },
+    envFile: `${workspaceRoot}/.env`,
+    console: "integratedTerminal",
+    justMyCode: true,
+  }
+  if (hidden) config.presentation = { hidden: true }
+  return config
+}
+
+function frontendConfig({ name, workspaceRoot, frontendPort, backendPort, hidden }) {
+  const config = {
+    name,
+    type: "node",
+    request: "launch",
+    runtimeExecutable: "npm",
+    runtimeArgs: ["run", "dev", "--", "-p", String(frontendPort)],
+    cwd: `${workspaceRoot}/frontend`,
+    env: {
+      NEXT_PUBLIC_API_URL: `http://localhost:${backendPort}`,
+    },
+    console: "integratedTerminal",
+  }
+  if (hidden) config.presentation = { hidden: true }
+  return config
+}
+
+/** launch.json de un worktree: solo sus dos configuraciones (ocultas) y su combinación visible. */
+export function buildWorktreeLaunchConfig(frontendPort, backendPort) {
+  const backendName = "Backend: uvicorn (depurar)"
+  const frontendName = "Frontend: next dev"
+  return {
+    version: "0.2.0",
+    configurations: [
+      backendConfig({ name: backendName, workspaceRoot: "${workspaceFolder}", backendPort, hidden: true }),
+      frontendConfig({ name: frontendName, workspaceRoot: "${workspaceFolder}", frontendPort, backendPort, hidden: true }),
+    ],
+    compounds: [
+      {
+        name: ">>> Todo: back + front",
+        configurations: [backendName, frontendName],
+        stopAll: true,
+      },
+    ],
+  }
+}
+
+export function writeWorktreeLaunchJson(worktreeDirectory, frontendPort, backendPort) {
+  const vscodeDirectory = path.join(worktreeDirectory, ".vscode")
+  fs.mkdirSync(vscodeDirectory, { recursive: true })
+  const launchFile = path.join(vscodeDirectory, "launch.json")
+  const content = `${JSON.stringify(buildWorktreeLaunchConfig(frontendPort, backendPort), null, 2)}\n`
+  fs.writeFileSync(launchFile, content, "utf8")
+}
+
+export function readLaunchPorts(text) {
+  const backend = text.match(/["']--port["']\s*,\s*["'](\d+)["']/)
+  const frontend = text.match(/["']-p["']\s*,\s*["'](\d+)["']/)
+  if (!backend || !frontend) return null
+  return { frontendPort: Number(frontend[1]), backendPort: Number(backend[1]) }
+}
+
+function readLaunchPortsFromDirectory(directory) {
+  const launchFile = path.join(directory, ".vscode", "launch.json")
+  if (!fs.existsSync(launchFile)) return null
+  return readLaunchPorts(fs.readFileSync(launchFile, "utf8"))
+}
+
+function buildAggregateTreeConfigs({ label, workspaceRoot, frontendPort, backendPort }) {
+  const backendName = `Backend: uvicorn (depurar) [${label}]`
+  const frontendName = `Frontend: next dev [${label}]`
+  return {
+    configurations: [
+      backendConfig({ name: backendName, workspaceRoot, backendPort, hidden: true }),
+      frontendConfig({ name: frontendName, workspaceRoot, frontendPort, backendPort, hidden: true }),
+    ],
+    compound: {
+      name: `>>> Todo: ${label} (${frontendPort}/${backendPort})`,
+      configurations: [backendName, frontendName],
+      stopAll: true,
+    },
+  }
+}
+
+/**
+ * launch.json del árbol principal: todas las ramas con sus puertos, pero en la
+ * lista de depuración solo se ven las combinaciones (las parejas van ocultas).
+ */
+export async function syncMainLaunchConfig(sourceDirectory, signal) {
+  const source = path.resolve(sourceDirectory)
+  const output = await git(["worktree", "list", "--porcelain"], { cwd: source, signal })
+  const directories = []
+  for (const line of output.split(/\r?\n/)) {
+    if (line.startsWith("worktree ")) directories.push(path.resolve(line.slice("worktree ".length).trim()))
+  }
+
+  const entries = [
+    {
+      label: "main",
+      workspaceRoot: "${workspaceFolder}",
+      frontendPort: MAIN_FRONTEND_PORT,
+      backendPort: MAIN_BACKEND_PORT,
+    },
+  ]
+  const others = directories
+    .filter((directory) => directory.toLowerCase() !== source.toLowerCase())
+    .sort((a, b) => path.basename(a).localeCompare(path.basename(b)))
+  for (const directory of others) {
+    const ports = readLaunchPortsFromDirectory(directory)
+    if (!ports) continue
+    entries.push({
+      label: path.basename(directory),
+      workspaceRoot: vscodePath(directory),
+      ...ports,
+    })
+  }
+
+  const configurations = []
+  const compounds = []
+  for (const entry of entries) {
+    const built = buildAggregateTreeConfigs(entry)
+    configurations.push(...built.configurations)
+    compounds.push(built.compound)
+  }
+
+  const vscodeDirectory = path.join(source, ".vscode")
+  fs.mkdirSync(vscodeDirectory, { recursive: true })
+  const launchFile = path.join(vscodeDirectory, "launch.json")
+  const content = `${JSON.stringify({ version: "0.2.0", configurations, compounds }, null, 2)}\n`
+  fs.writeFileSync(launchFile, content, "utf8")
+  return { file: launchFile, trees: entries.map((entry) => entry.label) }
 }
 
 function requireSetupSource(sourceDirectory) {
@@ -192,12 +334,8 @@ export function setupWorkspace(sourceDirectory, targetDirectory, ports) {
   if (fs.existsSync(sourceVscode)) {
     const targetVscode = path.join(targetDirectory, ".vscode")
     fs.cpSync(sourceVscode, targetVscode, { recursive: true })
-    const launchFile = path.join(targetVscode, "launch.json")
-    if (fs.existsSync(launchFile)) {
-      const launch = fs.readFileSync(launchFile, "utf8")
-      fs.writeFileSync(launchFile, adaptLaunchJson(launch, ports.frontendPort, ports.backendPort), "utf8")
-    }
   }
+  writeWorktreeLaunchJson(targetDirectory, ports.frontendPort, ports.backendPort)
 }
 
 async function branchExists(sourceDirectory, branch, signal) {
@@ -220,7 +358,8 @@ export function createPianoWorktreeStrategy() {
     async create(input, context) {
       const signal = context?.signal
       const source = path.resolve(input.sourceDirectory)
-      const target = path.resolve(input.directory)
+      const requestedTarget = path.resolve(input.directory)
+      const target = path.join(worktreesRoot(source), path.basename(requestedTarget))
       requireSetupSource(source)
 
       const ports = await choosePortPair(source, signal)
@@ -244,6 +383,7 @@ export function createPianoWorktreeStrategy() {
       try {
         await git(args, { cwd: source, signal })
         setupWorkspace(source, target, ports)
+        await syncMainLaunchConfig(source, signal)
       } catch (error) {
         try {
           await git(["worktree", "remove", "--force", target], { cwd: source })
@@ -265,13 +405,20 @@ export function createPianoWorktreeStrategy() {
       try {
         common = (await git(["rev-parse", "--git-common-dir"], { cwd: directory, signal: context?.signal })).trim()
       } catch {}
+      const commonDir = common ? path.resolve(directory, common) : ""
+      const source = commonDir ? path.dirname(commonDir) : ""
       const args = []
-      if (common) args.push("--git-dir", path.resolve(directory, common))
+      if (commonDir) args.push("--git-dir", commonDir)
       args.push("worktree", "remove")
       if (input.force) args.push("--force")
       args.push(directory)
       // cwd fuera del worktree: en Windows el cwd bloquea el directorio a borrar.
       await git(args, { cwd: path.dirname(directory), signal: context?.signal })
+      if (source) {
+        try {
+          await syncMainLaunchConfig(source, context?.signal)
+        } catch {}
+      }
     },
     async list(sourceDirectory, context) {
       const root = path.resolve(sourceDirectory)
