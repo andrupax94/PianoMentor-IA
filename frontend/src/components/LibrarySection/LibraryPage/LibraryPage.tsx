@@ -1,7 +1,7 @@
-// description: Página de la Library (cliente): pide el corpus con getPieceList('corpus'), filtra y ordena la tabla (LibraryFilters + SortState) con la lógica pura de library.ts, pagina y guarda la pieza seleccionada. Además es dueña del transporte de preview y del orden de la tabla (handleSort aplica toggleSort), así que reproduce la fila pulsada sin salir de la lista.
-// context: B-027.3/B-027.4; cambiar cualquier filtro o el orden vuelve a la primera página. La decisión del play por fila vive en src/lib/library-preview.ts y las partituras del preview se cachean en memoria mientras dura la visita.
+// description: Página de la Library (cliente): pide el corpus con getPieceList('corpus'), filtra y ordena las piezas (LibraryFilters + SortState) con la lógica pura de library.ts, pagina, guarda la pieza seleccionada y compone el hero de detalle, la barra y la rejilla de tarjetas. Además es dueña del transporte de preview, así que reproduce la pieza pulsada sin salir de la lista.
+// context: B-027.3/B-027.4/M-001.3; cambiar cualquier filtro o el orden vuelve a la primera página. La decisión del play por tarjeta vive en src/lib/library-preview.ts y las partituras del preview se cachean en memoria mientras dura la visita. Desde M-001.3 lee la sesión por la fachada común, avisa de tokens inválidos y recarga el corpus al cambiar la sesión sin recarga de página (Android).
 
-// El play de cada fila suena aquí mismo con el motor del piano (src/lib/usePlayback),
+// El play de cada tarjeta suena aquí mismo con el motor del piano (src/lib/usePlayback),
 // sin navegar a Learn: el transporte de esta página es propio y muere al desmontarla.
 
 "use client";
@@ -21,10 +21,8 @@ import {
   paginate,
   sortSongs,
   toSongs,
-  toggleSort,
   type LibraryFilters,
   type Song,
-  type SortField,
   type SortState,
 } from "../../../lib/library";
 import { previewStep } from "../../../lib/library-preview";
@@ -36,7 +34,7 @@ import { SongTable } from "../SongTable/SongTable";
 import { TablePagination } from "../TablePagination/TablePagination";
 import styles from "./LibraryPage.module.css";
 
-/** Piezas por página en la tabla. */
+/** Piezas por página en la rejilla. */
 const PAGE_SIZE = 10;
 
 type LoadState = "loading" | "ready" | "error";
@@ -60,7 +58,7 @@ export function LibraryPage() {
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
-  // Partituras ya pedidas en esta visita: repetir una fila no vuelve a llamar al backend.
+  // Partituras ya pedidas en esta visita: repetir una tarjeta no vuelve a llamar al backend.
   const scoresRef = useRef(new Map<string, PieceNotesResponse>());
 
   useEffect(() => {
@@ -120,17 +118,12 @@ export function LibraryPage() {
     [],
   );
 
-  /** Pulsar una cabecera ordenable: cambia de columna o alterna el sentido. */
-  const handleSort = useCallback((field: SortField) => {
-    setSort((current) => toggleSort(current, field));
-  }, []);
-
   // Cambiar cualquier filtro o el orden devuelve a la primera página.
   useEffect(() => {
     setPage(1);
   }, [filters, sort]);
 
-  /** Play/pausa de una fila: reproduce la pieza en la propia Library. */
+  /** Play/pausa de una tarjeta: reproduce la pieza en la propia Library. */
   const handlePreview = useCallback(
     async (song: Song) => {
       const step = previewStep(previewId, song.id, status);
@@ -182,12 +175,14 @@ export function LibraryPage() {
 
   return (
     <div className={styles.page}>
-      <section className={`${styles.card} cristal-azul`}>
-        <h1 className={styles.title}>Library</h1>
-        <p className={styles.subtitle}>
-          {songs.length} canciones · {mastered} dominadas · {inProgress} en progreso
-        </p>
+      <h1 className={styles.srOnly}>Library</h1>
+      <p className={styles.subtitle}>
+        {songs.length} canciones · {mastered} dominadas · {inProgress} en progreso
+      </p>
 
+      <SongDetailPanel song={selectedSong} />
+
+      <section className={styles.card} aria-label="Catálogo de canciones">
         <LibraryToolbar
           filters={filters}
           sort={sort}
@@ -215,8 +210,6 @@ export function LibraryPage() {
               onSelect={setSelectedId}
               preview={{ id: previewId, playing: status === "playing" || status === "preroll", loadingId }}
               onPlay={handlePreview}
-              sort={sort}
-              onSort={handleSort}
             />
 
             {previewError && (
@@ -235,8 +228,6 @@ export function LibraryPage() {
           </>
         )}
       </section>
-
-      <SongDetailPanel song={selectedSong} />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-// description: Props de la fila (song, index, selected, preview, onSelect, onPlay) y etiquetas de dificultad y estado.
+// description: Props de la tarjeta (song, index, selected, preview, onSelect, onPlay) y etiquetas de dificultad y estado.
 // context: B-027.3.
 
 import type {
@@ -15,7 +15,7 @@ export interface SongRowProps {
   onSelect: (id: string) => void;
   /** Estado del preview de la Library (qué suena y qué se está cargando). */
   preview: PreviewState;
-  /** Reproduce o pausa esta fila sin salir de la lista. */
+  /** Reproduce o pausa esta tarjeta sin salir de la lista. */
   onPlay: (song: Song) => void;
 }
 

@@ -1,5 +1,5 @@
-/* description: Estilos de la paginación. */
-/* context: B-027.3; simplicidad primero. */
+/* description: Estilos de la paginación (recuento y botones; página activa en oro). */
+/* context: B-027.3; rediseño inspirado en la variante C de Stitch adaptado a los tokens de globals.css. */
 
 .pager {
   display: flex;
@@ -7,22 +7,61 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 16px;
-  font-size: 14px;
+  padding: 4px 4px 0;
+  font-size: 13px;
   color: var(--text-mute);
 }
 
-.pages { display: flex; gap: 8px; }
+.pages {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
 
 .btn {
   min-width: 44px;
   height: 44px;
-  border-radius: 12px;
-  border: 1px solid var(--line-strong);
-  background: var(--bg);
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--text-soft);
   font: inherit;
+  font-size: 14px;
   cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
 }
-.btn:disabled { opacity: 0.4; cursor: default; }
-.active { border-color: var(--gold); color: var(--gold-soft); }
+
+.btn:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.active:hover:not(:disabled) {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}

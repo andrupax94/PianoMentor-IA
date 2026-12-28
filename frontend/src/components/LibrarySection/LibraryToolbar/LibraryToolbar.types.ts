@@ -55,7 +55,7 @@ export interface SortOption {
   sort: SortState | null;
 }
 
-/** Las flechas ↑/↓ son las mismas que pinta la cabecera de la tabla. */
+/** Las flechas ↑/↓ indican el sentido del orden en el desplegable. */
 export const SORT_OPTIONS: SortOption[] = [
   { value: "default", label: "Orden: catálogo", sort: null },
   { value: "title:asc", label: "Título ↑", sort: { field: "title", direction: "asc" } },

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PianoMentor AI — Biblioteca (exploración Stitch)</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 32px;
+        background: #0a0e1a;
+        color: #dfe2f3;
+        font-family: "Manrope", "Segoe UI", system-ui, sans-serif;
+      }
+      header { max-width: 1500px; margin: 0 auto 28px; }
+      h1 {
+        margin: 0 0 8px;
+        font-family: "EB Garamond", Georgia, serif;
+        font-weight: 500;
+        font-size: 34px;
+        color: #f5a623;
+      }
+      p { margin: 0; color: #95a3ba; font-size: 14px; line-height: 1.5; }
+      .grid {
+        max-width: 1500px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(560px, 1fr));
+        gap: 28px;
+      }
+      figure {
+        margin: 0;
+        background: #0f1626;
+        border: 1px solid rgba(131, 169, 210, 0.25);
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      figcaption {
+        padding: 16px 20px 18px;
+        border-bottom: 1px solid rgba(131, 169, 210, 0.14);
+      }
+      figcaption h2 {
+        margin: 0 0 4px;
+        font-family: "EB Garamond", Georgia, serif;
+        font-size: 20px;
+        font-weight: 500;
+        color: #f4f6fa;
+      }
+      figcaption span { font-size: 13px; color: #95a3ba; }
+      figure a { display: block; background: #070a12; }
+      img { display: block; width: 100%; height: auto; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Biblioteca — exploración Stitch</h1>
+      <p>
+        Proyecto Stitch <code>PianoMentor AI — Biblioteca musical</code>
+        (10263484280285190608). Referencia visual exploratoria: no es código de
+        producción ni sustituye a los tokens reales de <code>globals.css</code>.
+      </p>
+    </header>
+    <div class="grid">
+      <figure>
+        <figcaption>
+          <h2>Base — lista + panel de detalle</h2>
+          <span>Portadas medianas en la lista y portada grande en el panel derecho de la pieza seleccionada.</span>
+        </figcaption>
+        <a href="base.png"><img src="base.png" alt="Diseño base de la Library" /></a>
+      </figure>
+      <figure>
+        <figcaption>
+          <h2>Variante A — Spotify Shelf Grid</h2>
+          <span>Estantería de tarjetas 5×2 con portadas grandes; pieza seleccionada como cabecera destacada.</span>
+        </figcaption>
+        <a href="variantA.png"><img src="variantA.png" alt="Variante A: rejilla tipo Spotify" /></a>
+      </figure>
+      <figure>
+        <figcaption>
+          <h2>Variante B — Editorial Split</h2>
+          <span>Lista tipo tracklist con portadas grandes por fila + panel lateral fijo con portada gigante.</span>
+        </figcaption>
+        <a href="variantB.png"><img src="variantB.png" alt="Variante B: lista editorial y panel lateral" /></a>
+      </figure>
+      <figure>
+        <figcaption>
+          <h2>Variante C — Vinyl Showcase</h2>
+          <span>Banner hero de la pieza seleccionada con portada grande y rejilla de portadas debajo.</span>
+        </figcaption>
+        <a href="variantC.png"><img src="variantC.png" alt="Variante C: hero y rejilla de portadas" /></a>
+      </figure>
+    </div>
+  </body>
+</html>

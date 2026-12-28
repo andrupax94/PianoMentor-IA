@@ -1,14 +1,19 @@
-/* description: Estilos del panel de detalle. */
-/* context: B-027.3; simplicidad primero. */
+/* description: Estilos del hero de detalle de la pieza seleccionada (portada grande, datos y acciones). */
+/* context: B-027.3; rediseño inspirado en la variante C de Stitch adaptado a los tokens de globals.css. */
 
 .panel {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-self: start;
-  padding: 24px;
-  border: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  min-width: 0;
+  padding: 28px 32px;
+  border: 1px solid color-mix(in srgb, var(--gold) 42%, var(--line-strong));
   border-radius: 20px;
+  background:
+    radial-gradient(900px 320px at 10% 0%, color-mix(in srgb, var(--gold) 11%, transparent), transparent 68%),
+    linear-gradient(135deg, color-mix(in srgb, var(--panel) 92%, transparent), color-mix(in srgb, var(--bg2) 86%, transparent));
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--bg) 62%, transparent);
 }
 
 .cover {
@@ -17,37 +22,99 @@
   display: grid;
   place-items: center;
   border-radius: 16px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line));
   font-size: 48px;
   font-weight: 700;
   overflow: hidden;
   background: linear-gradient(135deg, var(--line-strong), var(--bg));
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--bg) 55%, transparent);
 }
 
-.coverImg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.coverImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
-.title { margin: 0; font-size: 20px; font-weight: 600; }
-.sub { margin: 2px 0 0; font-size: 13px; color: var(--text-mute); }
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font1, Gabriola, serif);
+  font-size: clamp(2.25rem, 4vw, 3.2rem);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.sub {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
 
 .stats {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin: 0;
 }
+
 .stats div {
-  padding: 12px 14px;
-  border-radius: 14px;
+  min-width: 0;
+  padding: 11px 14px 12px;
+  border-radius: 10px;
   border: 1px solid var(--line);
-  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
 }
+
 .stats dt {
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-mute);
 }
-.stats dd { margin: 0; font-size: 18px; font-weight: 600; }
+
+.stats dd {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
 
 .primary,
 .practice,
@@ -56,46 +123,69 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
+  font: inherit;
+  cursor: pointer;
 }
 
 .primary {
-  height: 52px;
+  height: 46px;
+  padding: 0 22px;
   border: 0;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #d28a10, #f8d56a);
-  color: #1a1405;
-  font: inherit;
-  font-size: 16px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-soft));
+  color: var(--bg);
+  font-size: 15px;
   font-weight: 700;
-  cursor: pointer;
+  transition: filter 150ms ease;
+}
+
+.primary:hover {
+  filter: brightness(1.06);
 }
 
 .practice {
-  height: 52px;
-  border: 0;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #1e6fd9, #5fd1ff);
-  color: #06121f;
-  font: inherit;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
+  height: 46px;
+  padding: 0 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--panel-soft) 78%, transparent);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+
+.practice:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--gold-soft);
+}
+
+.practice:disabled {
+  opacity: 0.6;
+  cursor: progress;
 }
 
 .secondary {
-  height: 48px;
+  align-self: flex-start;
+  height: 44px;
+  padding: 0 18px;
   border: 1px solid var(--blue);
-  border-radius: 999px;
+  border-radius: 10px;
   background: transparent;
-  color: #cfe0f8;
-  font: inherit;
-  font-size: 15px;
-  cursor: pointer;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.primary:focus-visible,
+.practice:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 .buttonIcon {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   display: block;
   flex: none;
 }
@@ -106,4 +196,56 @@
   pointer-events: none;
 }
 
-.empty { color: var(--text-mute); }
+.error {
+  margin: 0;
+  color: var(--error);
+  font-size: 14px;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-mute);
+}
+
+@media (max-width: 1100px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .panel {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 22px;
+  }
+
+  .cover {
+    width: min(240px, 70vw);
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .panel {
+    padding: 18px;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .primary,
+  .practice {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary,
+  .practice {
+    transition: none;
+  }
+}

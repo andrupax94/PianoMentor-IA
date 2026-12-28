@@ -1,4 +1,4 @@
-// description: Panel de detalle de la pieza seleccionada, con acceso al piano, la práctica y carga de MIDI (B-027.3). B-023: con la subida deshabilitada para la prueba pública (flag de build), el botón y el uploader no se montan — la funcionalidad no se toca.
+// description: Hero de detalle de la pieza seleccionada (portada grande, título, compositor, estadísticas y acciones), con acceso al piano, la práctica y carga de MIDI (B-027.3). B-023: con la subida deshabilitada para la prueba pública (flag de build), el botón y el uploader no se montan — la funcionalidad no se toca.
 // context: "Continuar en Learn" navega a ?piece=<id>&play=1 y la portada restaura la pieza por la ruta (B-037.5); "Practicar" abre una sesión real (B-012.1), publica la pieza en el almacén para que el piano la cargue al entrar (B-032.1) y lleva a su vista.
 
 "use client";
@@ -26,7 +26,7 @@ export function SongDetailPanel({ song }: SongDetailPanelProps) {
 
   if (!song) {
     return (
-      <aside className={`${styles.panel} cristal-azul`}>
+      <aside className={styles.panel}>
         <p className={styles.empty}>Selecciona una canción.</p>
       </aside>
     );
@@ -64,7 +64,7 @@ export function SongDetailPanel({ song }: SongDetailPanelProps) {
   }
 
   return (
-    <aside className={`${styles.panel} cristal-azul`}>
+    <aside className={styles.panel}>
       <div className={styles.cover}>
         {song.cover ? (
           <img className={styles.coverImg} src={song.cover} alt="" />
@@ -73,73 +73,78 @@ export function SongDetailPanel({ song }: SongDetailPanelProps) {
         )}
       </div>
 
-      <div>
-        <h2 className={styles.title}>{song.title}</h2>
-        <p className={styles.sub}>
-          {song.composer}
-          {song.subtitle ? ` · ${song.subtitle}` : ""}
-        </p>
-      </div>
-
-      <dl className={styles.stats}>
-        <div>
-          <dt>Tempo</dt>
-          <dd>{song.bpm === null ? "--" : `${song.bpm} BPM`}</dd>
+      <div className={styles.body}>
+        <div className={styles.heading}>
+          <p className={styles.eyebrow}>Pieza seleccionada</p>
+          <h2 className={styles.title}>{song.title}</h2>
+          <p className={styles.sub}>
+            {song.composer}
+            {song.subtitle ? ` · ${song.subtitle}` : ""}
+          </p>
         </div>
-        <div>
-          <dt>Duración</dt>
-          <dd>{song.duration}</dd>
-        </div>
-        <div>
-          <dt>Timing</dt>
-          <dd>{pct(song.timing)}</dd>
-        </div>
-        <div>
-          <dt>Notas</dt>
-          <dd>{pct(song.notes)}</dd>
-        </div>
-      </dl>
 
-      <button type="button" className={`${styles.primary} ${styles.withIcon}`} onClick={continueInLearn}>
-        <img src="/assets/icons/play.svg" alt="" aria-hidden="true" className={styles.buttonIcon} />
-        Reproducir en Piano
-      </button>
+        <dl className={styles.stats}>
+          <div>
+            <dt>Tempo</dt>
+            <dd>{song.bpm === null ? "--" : `${song.bpm} BPM`}</dd>
+          </div>
+          <div>
+            <dt>Duración</dt>
+            <dd>{song.duration}</dd>
+          </div>
+          <div>
+            <dt>Timing</dt>
+            <dd>{pct(song.timing)}</dd>
+          </div>
+          <div>
+            <dt>Notas</dt>
+            <dd>{pct(song.notes)}</dd>
+          </div>
+        </dl>
 
-      <button
-        type="button"
-        className={`${styles.practice} ${styles.withIcon}`}
-        onClick={practice}
-        disabled={openingSession}
-      >
-        <img src="/assets/icons/piano.svg" alt="" aria-hidden="true" className={styles.buttonIcon} />
-        {openingSession ? "Abriendo sesión…" : "Comenzar sesión de práctica"}
-      </button>
-
-      {error && (
-        <p role="alert" style={{ color: "#ff8b8b" }}>
-          {error}
-        </p>
-      )}
-
-      {/* B-023: en el despliegue público la subida de MIDI está fuera de la
-          prueba — la entrada se oculta (la funcionalidad no se toca y en dev
-          sigue montándose como estaba). */}
-      {MIDI_UPLOAD_ENABLED && (
-        <>
-          <button
-            type="button"
-            className={`${styles.secondary} ${styles.withIcon} ${styles.unavailable}`}
-            aria-expanded={showUploader}
-            disabled
-            onClick={() => setShowUploader((open) => !open)}
-          >
-            <img src="/assets/icons/midi.svg" alt="" aria-hidden="true" className={styles.buttonIcon} />
-            Subir archivo MIDI
+        <div className={styles.actions}>
+          <button type="button" className={`${styles.primary} ${styles.withIcon}`} onClick={continueInLearn}>
+            <img src="/assets/icons/play.svg" alt="" aria-hidden="true" className={styles.buttonIcon} />
+            Reproducir en Piano
           </button>
 
-          {showUploader && <MidiUploader />}
-        </>
-      )}
+          <button
+            type="button"
+            className={`${styles.practice} ${styles.withIcon}`}
+            onClick={practice}
+            disabled={openingSession}
+          >
+            <img src="/assets/icons/piano.svg" alt="" aria-hidden="true" className={styles.buttonIcon} />
+            {openingSession ? "Abriendo sesión…" : "Comenzar sesión de práctica"}
+          </button>
+        </div>
+
+        {error && (
+          <p role="alert" className={styles.error}>
+            {error}
+          </p>
+        )}
+
+        {/* B-023: en el despliegue público la subida de MIDI está fuera de la
+            prueba — la entrada se oculta (la funcionalidad no se toca y en dev
+            sigue montándose como estaba). */}
+        {MIDI_UPLOAD_ENABLED && (
+          <>
+            <button
+              type="button"
+              className={`${styles.secondary} ${styles.withIcon} ${styles.unavailable}`}
+              aria-expanded={showUploader}
+              disabled
+              onClick={() => setShowUploader((open) => !open)}
+            >
+              <img src="/assets/icons/midi.svg" alt="" aria-hidden="true" className={styles.buttonIcon} />
+              Subir archivo MIDI
+            </button>
+
+            {showUploader && <MidiUploader />}
+          </>
+        )}
+      </div>
     </aside>
   );
 }

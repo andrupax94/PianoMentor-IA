@@ -52,6 +52,18 @@ Esta vez el prompt fija la identidad real (navy + oro, oscuro) y se acerca
 bastante; las diferencias concretas (EB Garamond por Gabriola, iconos Material
 Symbols, tokens exactos) están en `ajustes/README.md`.
 
+## Biblioteca (`/library`) — exploración de variantes
+
+- **Proyecto:** `10263484280285190608` — *PianoMentor AI — Biblioteca musical*
+- **Galería y capturas:** `docs/design/stitch/biblioteca/` (`index.html`,
+  `base.png`, `variantA.png`, `variantB.png`, `variantC.png`)
+- **Elegida:** Variante C (Vinyl Showcase), adaptada a los componentes reales de
+  `LibrarySection` y a los tokens de `globals.css`. Detalles y límites en
+  `biblioteca/README.md`.
+
+Las capturas de esta exploración son referencia de composición; no se copió el
+HTML de Stitch ni se adoptaron sus fuentes.
+
 ## Advertencia de identidad (importante)
 
 El sistema de diseño que Stitch asignó automáticamente a este proyecto

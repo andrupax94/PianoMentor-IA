@@ -46,7 +46,7 @@ function Select<T extends string>({ label, value, options, onChange }: SelectPro
 
 export function LibraryToolbar({ filters, sort, onFiltersChange, onSortChange }: LibraryToolbarProps) {
   return (
-    <div className={styles.toolbar}>
+    <div className={`${styles.toolbar} cristal-azul`}>
       <label className={styles.search}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />
@@ -62,44 +62,48 @@ export function LibraryToolbar({ filters, sort, onFiltersChange, onSortChange }:
         />
       </label>
 
-      {STATUS_OPTIONS.map((opt) => (
-        <button
-          key={opt.value}
-          type="button"
-          className={`${styles.filter} ${filters.status === opt.value ? styles.active : ""}`}
-          aria-pressed={filters.status === opt.value}
-          onClick={() => onFiltersChange({ status: opt.value })}
-        >
-          {opt.label}
-        </button>
-      ))}
+      <div className={styles.statusGroup}>
+        {STATUS_OPTIONS.map((opt) => (
+          <button
+            key={opt.value}
+            type="button"
+            className={`${styles.filter} ${filters.status === opt.value ? styles.active : ""}`}
+            aria-pressed={filters.status === opt.value}
+            onClick={() => onFiltersChange({ status: opt.value })}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
 
-      <Select
-        label="Filtrar por dificultad"
-        value={filters.difficulty}
-        options={DIFFICULTY_OPTIONS}
-        onChange={(value) => onFiltersChange({ difficulty: value })}
-      />
-      <Select
-        label="Filtrar por duración"
-        value={filters.duration}
-        options={DURATION_OPTIONS}
-        onChange={(value) => onFiltersChange({ duration: value })}
-      />
-      <Select
-        label="Filtrar por tempo"
-        value={filters.tempo}
-        options={TEMPO_OPTIONS}
-        onChange={(value) => onFiltersChange({ tempo: value })}
-      />
-      <Select
-        label="Ordenar por"
-        value={sortOptionValue(sort)}
-        options={SORT_OPTIONS.map((option) => ({ value: option.value, label: option.label }))}
-        onChange={(value) =>
-          onSortChange(SORT_OPTIONS.find((option) => option.value === value)?.sort ?? null)
-        }
-      />
+      <div className={styles.selects}>
+        <Select
+          label="Filtrar por dificultad"
+          value={filters.difficulty}
+          options={DIFFICULTY_OPTIONS}
+          onChange={(value) => onFiltersChange({ difficulty: value })}
+        />
+        <Select
+          label="Filtrar por duración"
+          value={filters.duration}
+          options={DURATION_OPTIONS}
+          onChange={(value) => onFiltersChange({ duration: value })}
+        />
+        <Select
+          label="Filtrar por tempo"
+          value={filters.tempo}
+          options={TEMPO_OPTIONS}
+          onChange={(value) => onFiltersChange({ tempo: value })}
+        />
+        <Select
+          label="Ordenar por"
+          value={sortOptionValue(sort)}
+          options={SORT_OPTIONS.map((option) => ({ value: option.value, label: option.label }))}
+          onChange={(value) =>
+            onSortChange(SORT_OPTIONS.find((option) => option.value === value)?.sort ?? null)
+          }
+        />
+      </div>
     </div>
   );
 }

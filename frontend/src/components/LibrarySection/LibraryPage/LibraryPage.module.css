@@ -1,43 +1,56 @@
-/* description: Estilos de la página de la Library (rejilla de contenido y panel de detalle). */
-/* context: B-027.3; simplicidad primero. */
+/* description: Estilos de la página de la Library (columna, resumen, contenedor del catálogo y avisos). */
+/* context: B-027.3; rediseño inspirado en la variante C de Stitch adaptado a los tokens de globals.css. */
 
 .page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 24px;
-  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 32px 40px;
   color: var(--text);
   min-height: 100%;
+  min-width: 0;
   box-sizing: border-box;
 }
 
-.card {
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 28px 24px 8px;
-  min-width: 0;
-}
-
-.title {
-  margin: 0;
-  font-size: 32px;
-  font-weight: 600;
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .subtitle {
-  margin: 4px 0 0;
-  color: var(--text-mute);
-  font-size: 15px;
+  margin: 0 2px;
+  color: var(--text-soft);
+  font-size: 14px;
+  letter-spacing: 0.01em;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
 }
 
 .notice {
-  margin: 24px 0;
+  margin: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
   color: var(--text-mute);
   font-size: 15px;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 700px) {
   .page {
-    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 18px 16px 32px;
   }
 }

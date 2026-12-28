@@ -1,56 +1,47 @@
-/* description: Estilos de la tabla (scroll horizontal, cabeceras pulsables con su flecha y estado vacío). */
-/* context: B-027.3/B-027.4; simplicidad primero. */
+/* description: Estilos de la rejilla de tarjetas (cinco columnas en escritorio, adaptativa y estado vacío). */
+/* context: B-027.3/B-027.4; rediseño inspirado en la variante C de Stitch adaptado a los tokens de globals.css. */
 
 .wrapper {
-  overflow-x: auto;
+  min-width: 0;
 }
 
-.table {
-  width: 100%;
-  min-width: 900px;
-  border-collapse: collapse;
-}
-
-.th {
-  text-align: left;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--line);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-mute);
-}
-
-/* Cabecera ordenable: mismo texto que .th, pero pulsable y con flecha al activarse. */
-.thButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  cursor: pointer;
-}
-
-.thButton:hover {
-  color: var(--text-soft);
-}
-
-.thActive {
-  color: var(--gold-soft);
-}
-
-.arrow {
-  flex: none;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
 }
 
 .empty {
+  margin: 0;
   padding: 32px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 16px;
   text-align: center;
   color: var(--text-mute);
+}
+
+@media (max-width: 1250px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
 }
