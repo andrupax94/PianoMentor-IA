@@ -19,7 +19,7 @@ from fastapi.testclient import TestClient
 
 from piano_mentor import auth
 from piano_mentor.config import settings
-from piano_mentor.database import connect, init_db, upsert_manual_user
+from piano_mentor.database import connect, init_db, new_user_google, upsert_manual_user
 from piano_mentor.main import app
 from piano_mentor.passwords import hash_password
 
@@ -390,4 +390,128 @@ def _autologin_settings(admin_email: str, *, enabled: bool) -> None:
     settings.autologin = enabled
     settings.admin_email = admin_email
     settings.environment = "development"
+
+
+# ------------------------- perfil y contraseña (U-009.4) --------------------
+
+
+def test_patch_me_profile_guarda_nombre_y_color() -> None:
+    _delete_email("perfil@ejemplo.com")
+    _manual_user("perfil@ejemplo.com", "152930", name="Antes")
+    token = client.post(
+        "/api/v1/auth/login",
+        json={"email": "perfil@ejemplo.com", "password": "152930"},
+    ).json()["access_token"]
+
+    response = client.patch(
+        "/api/v1/me/profile",
+        headers=_auth(token),
+        json={"name": "  Después  ", "bubble_color": "#A4D1FD"},
+    )
+
+    assert response.status_code == 200
+    user = response.json()["user"]
+    assert user["name"] == "Después"
+    assert user["bubble_color"] == "#a4d1fd"
+    row = client.post(
+        "/api/v1/auth/session", headers=_auth(token)
+    ).json()["user"]
+    assert row["name"] == "Después"
+    assert row["bubble_color"] == "#a4d1fd"
+
+
+def test_patch_me_profile_rechaza_color_invalido() -> None:
+    _delete_email("perfil@ejemplo.com")
+    _manual_user("perfil@ejemplo.com", "152930")
+    token = client.post(
+        "/api/v1/auth/login",
+        json={"email": "perfil@ejemplo.com", "password": "152930"},
+    ).json()["access_token"]
+
+    response = client.patch(
+        "/api/v1/me/profile",
+        headers=_auth(token),
+        json={"bubble_color": "azul"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_me_password_crea_contrasena_en_cuenta_de_google() -> None:
+    _delete_email("googlepass@ejemplo.com")
+    conn = connect(settings.database_url)
+    try:
+        init_db(conn)
+        new_user_google(conn, "google-pass-sub", "googlepass@ejemplo.com", "Google", None)
+    finally:
+        conn.close()
+    token = auth.create_pm_token("google-pass-sub")
+
+    session = client.post("/api/v1/auth/session", headers=_auth(token))
+    assert session.json()["user"]["has_password"] is False
+    assert session.json()["user"]["google_linked"] is True
+
+    created = client.post(
+        "/api/v1/me/password",
+        headers=_auth(token),
+        json={"new_password": "segura123"},
+    )
+    assert created.status_code == 200
+    assert created.json()["user"]["has_password"] is True
+
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "googlepass@ejemplo.com", "password": "segura123"},
+    )
+    assert login.status_code == 200
+
+
+def test_me_password_cambia_exigiendo_la_actual() -> None:
+    _delete_email("cambio@ejemplo.com")
+    _manual_user("cambio@ejemplo.com", "152930")
+    token = client.post(
+        "/api/v1/auth/login",
+        json={"email": "cambio@ejemplo.com", "password": "152930"},
+    ).json()["access_token"]
+
+    weak = client.post(
+        "/api/v1/me/password",
+        headers=_auth(token),
+        json={"current_password": "152930", "new_password": "corta"},
+    )
+    assert weak.status_code == 422
+    assert weak.json()["detail"]["code"] == "auth_weak_password"
+
+    wrong = client.post(
+        "/api/v1/me/password",
+        headers=_auth(token),
+        json={"current_password": "incorrecta", "new_password": "nueva1234"},
+    )
+    assert wrong.status_code == 400
+    assert wrong.json()["detail"]["code"] == "auth_invalid_current_password"
+
+    changed = client.post(
+        "/api/v1/me/password",
+        headers=_auth(token),
+        json={"current_password": "152930", "new_password": "nueva1234"},
+    )
+    assert changed.status_code == 200
+    assert changed.json()["user"]["has_password"] is True
+
+    old_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "cambio@ejemplo.com", "password": "152930"},
+    )
+    assert old_login.status_code == 401
+    new_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "cambio@ejemplo.com", "password": "nueva1234"},
+    )
+    assert new_login.status_code == 200
+
+
+def test_me_password_rechaza_sin_sesion() -> None:
+    response = client.post("/api/v1/me/password", json={"new_password": "segura123"})
+    assert response.status_code == 401
+    assert response.json()["detail"]["code"] == "auth_missing_header"
 

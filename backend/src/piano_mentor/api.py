@@ -100,6 +100,8 @@ from .schemas import (
     AuthResetPasswordResponse,
     AuthSessionResponse,
     AuthUser,
+    PasswordUpdateRequest,
+    PasswordUpdateResponse,
     ProfileUpdateRequest,
     ProfileUpdateResponse,
     ChatMessageRequest,
@@ -675,12 +677,15 @@ def _id_token_from_header(authorization: str | None) -> str:
 
 def _auth_user_from_row(row) -> AuthUser:
     """Construye el AuthUser de la respuesta desde la fila de `users` (U-005)."""
+    sub = str(row["google_sub"])
     return AuthUser(
-        id=str(row["google_sub"]),
+        id=sub,
         email=row["email"],
         name=row["name"],
         picture=row["picture"],
         bubble_color=row["bubble_color"],
+        has_password=bool(row["password_hash"]),
+        google_linked=not sub.startswith("manual:"),
     )
 
 
@@ -769,6 +774,53 @@ def update_profile(
     if row is None:
         raise HTTPException(status_code=404, detail={"code": "user_not_found", "message": "No existe la cuenta."})
     return ProfileUpdateResponse(user=_auth_user_from_row(row))
+
+
+@router.post("/me/password", response_model=PasswordUpdateResponse)
+def update_password(
+    payload: PasswordUpdateRequest,
+    authorization: str | None = Header(default=None),
+) -> PasswordUpdateResponse:
+    """Crea la contraseña de una cuenta de Google o cambia la existente (U-009.4).
+
+    Si la cuenta ya tiene contraseña, exige y verifica `current_password`;
+    si entró solo con Google, crea una sin pedir la anterior.
+    """
+    current = _current_user(authorization)
+    new_password = payload.new_password or ""
+
+    if len(new_password) < MIN_PASSWORD_LEN:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "auth_weak_password",
+                "message": f"Usa al menos {MIN_PASSWORD_LEN} caracteres en la contraseña.",
+            },
+        )
+
+    from .database import find_user_by_google_sub, update_user_password
+
+    with open_db() as conn:
+        row = find_user_by_google_sub(conn, current.id)
+        if row is None:
+            raise HTTPException(status_code=404, detail={"code": "user_not_found", "message": "No existe la cuenta."})
+
+        if row["password_hash"] and not verify_user_password(
+            payload.current_password or "", row["password_hash"]
+        ):
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "code": "auth_invalid_current_password",
+                    "message": "La contraseña actual no es correcta.",
+                },
+            )
+
+        updated = update_user_password(conn, current.id, hash_password(new_password))
+
+    if updated is None:
+        raise HTTPException(status_code=404, detail={"code": "user_not_found", "message": "No existe la cuenta."})
+    return PasswordUpdateResponse(user=_auth_user_from_row(updated))
 
 
 INVALID_CREDENTIALS = {

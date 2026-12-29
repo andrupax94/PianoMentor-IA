@@ -5,13 +5,11 @@ import { getAccessToken, notifyAuthInvalid, resetAuthTokenCache } from "./auth-t
 import { isInvalidAuthError } from "./auth-provider.types";
 
 export interface ProfileUpdateResponse {
-  user: {
-    id: string;
-    email: string | null;
-    name: string | null;
-    picture: string | null;
-    bubble_color: string | null;
-  };
+  user: AuthUser;
+}
+
+export interface PasswordUpdateResponse {
+  user: AuthUser;
 }
 
 export interface PieceMetadata {
@@ -367,6 +365,10 @@ export interface AuthUser {
   picture: string | null;
   /** Color del avatar asignado al crear la cuenta (formato #rrggbb). */
   bubble_color: string | null;
+  /** true si la cuenta ya tiene contraseña propia (U-009.4). */
+  has_password?: boolean;
+  /** true si la cuenta está vinculada con Google (U-009.4). */
+  google_linked?: boolean;
 }
 
 /** Respuesta de POST /api/v1/auth/login, alineada con AuthLoginResponse de Pydantic. */
@@ -409,6 +411,22 @@ export async function updateProfile(changes: {
 /** Compatibilidad para el flujo anterior que solo actualizaba nombre. */
 export async function updateProfileName(name: string): Promise<ProfileUpdateResponse> {
   return updateProfile({ name });
+}
+
+/** Crea (cuenta Google) o cambia (verificando la actual) la contraseña (U-009.4). */
+export async function changePassword(changes: {
+  current_password?: string;
+  new_password: string;
+}): Promise<PasswordUpdateResponse> {
+  const headers = await sessionHeaders();
+  if (!headers?.Authorization) {
+    throw new ApiError("auth_missing_header", "No hay una sesión activa.", 401);
+  }
+  return request<PasswordUpdateResponse>("/api/v1/me/password", {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify(changes),
+  });
 }
 
 /**

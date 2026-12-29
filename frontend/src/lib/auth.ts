@@ -31,6 +31,9 @@ declare module "next-auth" {
     color?: string | null;
     /** Alias del color que viaja del authorize al callback jwt. */
     bubbleColor?: string | null;
+    /** Estado de seguridad de la cuenta (U-009.4). */
+    hasPassword?: boolean;
+    googleLinked?: boolean;
   }
 
   interface JWT {
@@ -42,6 +45,9 @@ declare module "next-auth" {
     profileName?: string | null;
     /** Color de la burbuja del usuario (no cambia tras el alta). */
     color?: string | null;
+    /** Estado de seguridad de la cuenta (U-009.4). */
+    hasPassword?: boolean;
+    googleLinked?: boolean;
   }
 }
 
@@ -76,6 +82,8 @@ const providers: Provider[] = [
           image: data.user.picture,
           pmToken: data.access_token,
           bubbleColor: data.user.bubble_color,
+          hasPassword: data.user.has_password ?? false,
+          googleLinked: data.user.google_linked ?? false,
         };
       } catch {
         // Credenciales erróneas, correo desconocido o cuenta de Google
@@ -104,6 +112,8 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           token.sub = registered.id;
           token.profileName = registered.name ?? null;
           token.color = registered.bubble_color ?? null;
+          token.hasPassword = registered.has_password === true;
+          token.googleLinked = registered.google_linked === true;
         }
       }
       // Vía contraseña: authorize ya validó y el backend devolvió el token.
@@ -111,6 +121,8 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         token.pmToken = typeof user.pmToken === "string" ? user.pmToken : undefined;
         token.profileName = typeof user.name === "string" ? user.name : null;
         token.color = user.bubbleColor ?? null;
+        token.hasPassword = user.hasPassword === true;
+        token.googleLinked = user.googleLinked === true;
         if (user.id) token.sub = user.id;
       }
       return token;
@@ -128,14 +140,20 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         if (profile) {
           token.profileName = profile.name ?? null;
           token.color = profile.bubble_color ?? null;
+          token.hasPassword = profile.has_password === true;
+          token.googleLinked = profile.google_linked === true;
           session.user.name = profile.name ?? session.user.name;
           session.user.color = profile.bubble_color ?? null;
+          session.user.hasPassword = profile.has_password === true;
+          session.user.googleLinked = profile.google_linked === true;
           return session;
         }
       }
 
       session.user.name = typeof token.profileName === "string" ? token.profileName : session.user.name;
       session.user.color = typeof token.color === "string" ? token.color : null;
+      session.user.hasPassword = typeof token.hasPassword === "boolean" ? token.hasPassword : false;
+      session.user.googleLinked = typeof token.googleLinked === "boolean" ? token.googleLinked : false;
       return session;
     },
   },

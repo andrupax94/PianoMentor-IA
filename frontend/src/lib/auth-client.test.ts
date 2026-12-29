@@ -18,6 +18,8 @@ const USER = {
   email: "andres@ejemplo.com",
   picture: null,
   color: "#42be2c",
+  hasPassword: true,
+  googleLinked: false,
 };
 
 function makeProvider(overrides: Partial<AuthProvider> = {}): AuthProvider {

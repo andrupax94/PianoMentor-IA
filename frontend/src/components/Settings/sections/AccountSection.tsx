@@ -1,13 +1,13 @@
-// description: Sección Cuenta: perfil real de la sesión, correo de solo lectura, paleta de color del avatar con vista previa y botón reutilizable «Aplicar cambios» que solo aparece si el color difiere del guardado.
-// context: U-009.4; primer control funcional de /ajustes. El nombre, la contraseña y el cierre de sesión siguen inertes hasta conectar su API; el borrado espera a U-009.10. El guardado de esta prueba es local al componente.
+// description: Sección Cuenta: perfil real de la sesión, nombre y color persistentes, contraseña (crear o cambiar), acceso con Google, cierre de sesión y borrado desactivado.
+// context: U-009.4; nombre/color vía PATCH /me/profile y contraseña vía POST /me/password; el borrado espera a U-009.10.
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
-import { fetchAuthSession, resetSignedIn } from "../../../lib/auth-session";
+import { fetchAuthSession, resetSignedIn, signOut } from "../../../lib/auth-session";
 import type { AuthUserInfo } from "../../../lib/auth-user";
-import { updateProfile } from "../../../lib/api-client";
+import { changePassword, updateProfile } from "../../../lib/api-client";
 import { hasSettingsChanges, type SettingsChangeMap } from "../settings-changes";
 import { SettingsApplyBar } from "../SettingsApplyBar/SettingsApplyBar";
 import { SettingsButton, SettingsInput } from "../SettingsControls/SettingsControls";
@@ -36,6 +36,14 @@ export function AccountSection() {
   const [pending, setPending] = useState<SettingsChangeMap>({});
   const [applying, setApplying] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
 
   // La sesión ya viene de la cabecera; la caché por visita evita otra petición.
   useEffect(() => {
@@ -58,7 +66,54 @@ export function AccountSection() {
   const nameDirty = nameDraft.trim() !== savedName.trim();
   const dirty = nameDirty || hasSettingsChanges(pending, saved);
   const initial = (user?.name?.trim()[0] ?? user?.email?.trim()[0] ?? "A").toUpperCase();
-  const provider = user === null ? null : user.id.startsWith("manual:") ? "Contraseña" : "Google";
+  const hasPassword = user?.hasPassword ?? false;
+  const googleLinked = user?.googleLinked ?? (user ? !user.id.startsWith("manual:") : false);
+  const provider = user === null ? null : googleLinked ? "Google" : "Contraseña";
+
+  const resetPasswordForm = () => {
+    setPasswordOpen(false);
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    setPasswordError(null);
+  };
+
+  const handlePasswordSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (passwordBusy) return;
+
+    setPasswordError(null);
+    setPasswordSuccess(null);
+    if (newPassword.length < 8) {
+      setPasswordError("Usa al menos 8 caracteres en la contraseña.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError("Las contraseñas no coinciden.");
+      return;
+    }
+    if (hasPassword && !currentPassword) {
+      setPasswordError("Escribe tu contraseña actual.");
+      return;
+    }
+
+    setPasswordBusy(true);
+    try {
+      const response = await changePassword({
+        ...(hasPassword ? { current_password: currentPassword } : {}),
+        new_password: newPassword,
+      });
+      const updatedPassword = response.user.has_password ?? true;
+      setUser((current) => current ? { ...current, hasPassword: updatedPassword } : current);
+      resetPasswordForm();
+      setPasswordSuccess(hasPassword ? "Contraseña actualizada." : "Contraseña creada.");
+      resetSignedIn();
+    } catch (error) {
+      setPasswordError(error instanceof Error ? error.message : "No se pudo guardar la contraseña.");
+    } finally {
+      setPasswordBusy(false);
+    }
+  };
 
   const handleApply = async () => {
     if (!dirty || applying) return;
@@ -89,6 +144,7 @@ export function AccountSection() {
         color: savedUserColor,
       } : current);
       setPending({});
+      setSaveSuccess("Cambios guardados.");
       resetSignedIn();
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : "No se pudo guardar el perfil.");
@@ -145,6 +201,7 @@ export function AccountSection() {
               onChange={(value) => {
                 setNameDraft(value);
                 setSaveError(null);
+                setSaveSuccess(null);
               }}
             />
           )}
@@ -173,9 +230,10 @@ export function AccountSection() {
                         : "border-transparent hover:scale-105"
                     }`}
                     style={{ background: color.value }}
-                    onClick={() =>
-                      setPending((current) => ({ ...current, color: color.value }))
-                    }
+                    onClick={() => {
+                      setSaveSuccess(null);
+                      setPending((current) => ({ ...current, color: color.value }));
+                    }}
                   />
                 );
               })}
@@ -187,13 +245,116 @@ export function AccountSection() {
       <SettingsCard title="Seguridad" icon="lock">
         <SettingsRow
           label="Contraseña"
-          hint="La cuenta entra con Google y contraseña."
-          control={<SettingsButton>Cambiar contraseña</SettingsButton>}
+          hint={
+            hasPassword
+              ? "Cambia la contraseña de tu cuenta."
+              : "Crea una contraseña para entrar sin Google."
+          }
+          control={
+            <SettingsButton
+              onClick={() => {
+                resetPasswordForm();
+                setPasswordSuccess(null);
+                setPasswordOpen(true);
+              }}
+            >
+              {hasPassword ? "Cambiar contraseña" : "Crear contraseña"}
+            </SettingsButton>
+          }
+        />
+        {passwordOpen && (
+          <form
+            onSubmit={handlePasswordSubmit}
+            className="mt-2 space-y-3 rounded-lg border border-outline-variant/30 bg-surface-container-lowest/60 p-4"
+          >
+            {hasPassword && (
+              <label className="block space-y-1">
+                <span className="text-xs font-semibold text-on-surface-variant">
+                  Contraseña actual
+                </span>
+                <SettingsInput
+                  type="password"
+                  value={currentPassword}
+                  onChange={(value) => {
+                    setCurrentPassword(value);
+                    setPasswordError(null);
+                  }}
+                />
+              </label>
+            )}
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold text-on-surface-variant">
+                Nueva contraseña
+              </span>
+              <SettingsInput
+                type="password"
+                value={newPassword}
+                onChange={(value) => {
+                  setNewPassword(value);
+                  setPasswordError(null);
+                }}
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold text-on-surface-variant">
+                Repite la nueva contraseña
+              </span>
+              <SettingsInput
+                type="password"
+                value={confirmPassword}
+                onChange={(value) => {
+                  setConfirmPassword(value);
+                  setPasswordError(null);
+                }}
+              />
+            </label>
+            {passwordError && (
+              <p className="text-xs font-semibold text-error" role="alert">
+                {passwordError}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <SettingsButton type="submit" variant="primary" disabled={passwordBusy}>
+                {passwordBusy ? "Guardando…" : "Guardar contraseña"}
+              </SettingsButton>
+              <SettingsButton onClick={resetPasswordForm} disabled={passwordBusy}>
+                Cancelar
+              </SettingsButton>
+            </div>
+          </form>
+        )}
+        {passwordSuccess && (
+          <p className="mt-2 text-xs font-semibold text-primary" role="status">
+            {passwordSuccess}
+          </p>
+        )}
+        <SettingsRow
+          label="Acceso con Google"
+          hint={
+            googleLinked
+              ? "Tu cuenta está vinculada con Google."
+              : "Tu cuenta no está vinculada con Google."
+          }
+          control={
+            <span
+              className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                googleLinked
+                  ? "border-primary/30 bg-primary/10 text-primary"
+                  : "border-outline-variant/40 bg-surface-container-lowest text-on-surface-variant"
+              }`}
+            >
+              {googleLinked ? "Vinculado" : "No vinculado"}
+            </span>
+          }
         />
         <SettingsRow
           label="Sesión"
           hint="Cierra la sesión en este navegador."
-          control={<SettingsButton>Cerrar sesión</SettingsButton>}
+          control={
+            <SettingsButton onClick={() => { void signOut(); }}>
+              Cerrar sesión
+            </SettingsButton>
+          }
         />
       </SettingsCard>
 
@@ -213,6 +374,11 @@ export function AccountSection() {
       {saveError && (
         <p className="fixed bottom-20 right-4 z-[70] rounded-lg border border-error/40 bg-surface-container-high px-3 py-2 text-sm text-error" role="alert">
           {saveError}
+        </p>
+      )}
+      {saveSuccess && (
+        <p className="fixed bottom-20 right-4 z-[70] rounded-lg border border-primary/40 bg-surface-container-high px-3 py-2 text-sm font-semibold text-primary" role="status">
+          {saveSuccess}
         </p>
       )}
       <SettingsApplyBar visible={dirty} onApply={handleApply} applying={applying} />

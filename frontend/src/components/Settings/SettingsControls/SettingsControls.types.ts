@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 export interface SettingsInputProps {
   value: string;
-  type?: "text" | "email" | "number";
+  type?: "text" | "email" | "number" | "password";
   placeholder?: string;
   /** Ancho del campo en escritorio; en móvil siempre ocupa el 100 %. */
   width?: "sm" | "md";
@@ -32,6 +32,10 @@ export interface SettingsChipsProps {
 export interface SettingsButtonProps {
   children: ReactNode;
   variant?: "primary" | "secondary" | "danger";
+  /** Si se omite, el botón queda inerte como en el esqueleto. */
+  disabled?: boolean;
+  type?: "button" | "submit";
+  onClick?: () => void;
 }
 
 export interface SettingsSliderProps {

@@ -101,6 +101,8 @@ describe("fetchSignedIn", () => {
         email: "andres@ejemplo.com",
         picture: "https://ejemplo/foto.png",
         color: "#42be2c",
+        hasPassword: false,
+        googleLinked: false,
       },
       accessToken: "token",
     });

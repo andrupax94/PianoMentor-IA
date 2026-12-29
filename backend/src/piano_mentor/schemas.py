@@ -604,6 +604,9 @@ class AuthUser(BaseModel):
     name: str | None = None
     picture: str | None = None
     bubble_color: str | None = None
+    # U-009.4: estado de seguridad para la tarjeta «Cuenta» de /ajustes.
+    has_password: bool = False
+    google_linked: bool = False
 
 
 class ProfileUpdateRequest(BaseModel):
@@ -637,6 +640,19 @@ class ProfileUpdateRequest(BaseModel):
 
 class ProfileUpdateResponse(BaseModel):
     """Usuario actualizado tras guardar el perfil."""
+
+    user: AuthUser
+
+
+class PasswordUpdateRequest(BaseModel):
+    """Crear o cambiar la contraseña de la cuenta autenticada (U-009.4)."""
+
+    current_password: str | None = None
+    new_password: str = ""
+
+
+class PasswordUpdateResponse(BaseModel):
+    """Usuario actualizado tras crear o cambiar la contraseña."""
 
     user: AuthUser
 

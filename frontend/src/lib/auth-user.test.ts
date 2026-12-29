@@ -14,6 +14,8 @@ const SESSION_WITH_TOKEN: AuthSessionRaw = {
     email: "practica@gmail.com",
     image: "https://lh3.google/avatar.png",
     color: "#2cbe5a",
+    hasPassword: true,
+    googleLinked: true,
   },
   accessToken: "id_token_de_google",
 };
@@ -28,6 +30,8 @@ describe("toAuthUserInfo", () => {
       email: "practica@gmail.com",
       picture: "https://lh3.google/avatar.png",
       color: "#2cbe5a",
+      hasPassword: true,
+      googleLinked: true,
     });
     expect(accessToken).toBe("id_token_de_google");
   });
@@ -40,6 +44,8 @@ describe("toAuthUserInfo", () => {
 
     expect(user?.color).toBeNull();
     expect(user?.id).toBe("alguien@gmail.com");
+    expect(user?.hasPassword).toBe(false);
+    expect(user?.googleLinked).toBe(false);
   });
 
   it("devuelve identidad nula sin token (login no completado)", () => {

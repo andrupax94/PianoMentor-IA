@@ -230,6 +230,21 @@ def update_user_profile(
     return _user_row(conn, google_sub)
 
 
+def update_user_password(
+    conn: sqlite3.Connection,
+    google_sub: str,
+    password_hash: str,
+) -> sqlite3.Row | None:
+    """Guarda el hash de la contraseña y marca la fecha de cambio (U-009.4)."""
+    conn.execute(
+        "UPDATE users SET password_hash = ?, password_changed_at = datetime('now'), "
+        "updated_at = datetime('now') WHERE google_sub = ?",
+        (password_hash, google_sub),
+    )
+    conn.commit()
+    return _user_row(conn, google_sub)
+
+
 def new_user_google(
     conn: sqlite3.Connection, google_sub: str, email: str | None, name: str | None, picture: str | None
 ) -> sqlite3.Row:

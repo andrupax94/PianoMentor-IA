@@ -13,6 +13,10 @@ export interface AuthUserInfo {
   picture: string | null;
   /** Color de la burbuja del usuario; null mientras el backend no lo asigne. */
   color: string | null;
+  /** true si la cuenta ya tiene contraseña propia (U-009.4). */
+  hasPassword: boolean;
+  /** true si la cuenta está vinculada con Google (U-009.4). */
+  googleLinked: boolean;
 }
 
 /** Lo que devuelve GET /api/auth/session con la sesión jwt de Auth.js. */
@@ -25,6 +29,9 @@ export interface AuthSessionRaw {
     image?: string | null;
     /** Color de la burbuja, expuesto por el callback `session` de Auth.js. */
     color?: string | null;
+    /** Estado de seguridad de la cuenta (U-009.4). */
+    hasPassword?: boolean;
+    googleLinked?: boolean;
   } | null;
   /** Token de identidad (id_token de Google o JWT del login) para el Bearer. */
   accessToken?: string | null;
@@ -48,6 +55,8 @@ export function toAuthUserInfo(session: AuthSessionRaw | null): {
       email: session.user.email ?? null,
       picture: session.user.image ?? null,
       color: session.user.color ?? null,
+      hasPassword: session.user.hasPassword ?? false,
+      googleLinked: session.user.googleLinked ?? false,
     },
     accessToken: session.accessToken,
   };

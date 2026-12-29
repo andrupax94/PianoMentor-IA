@@ -97,11 +97,21 @@ const BUTTON_STYLES: Record<NonNullable<SettingsButtonProps["variant"]>, string>
   danger: "border-error/50 bg-error/10 text-error",
 };
 
-export function SettingsButton({ children, variant = "secondary" }: SettingsButtonProps) {
+export function SettingsButton({
+  children,
+  variant = "secondary",
+  disabled,
+  type = "button",
+  onClick,
+}: SettingsButtonProps) {
+  // Los botones del esqueleto sin acción siguen deshabilitados; los que se
+  // conectan a una acción real pasan onClick y se habilitan salvo disabled.
+  const isDisabled = disabled ?? (!onClick && type !== "submit");
   return (
     <button
-      type="button"
-      disabled
+      type={type}
+      disabled={isDisabled}
+      onClick={onClick}
       className={`rounded-lg border px-3 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-70 ${BUTTON_STYLES[variant]}`}
     >
       {children}

@@ -31,6 +31,8 @@ export interface StoredSession {
     email: string | null;
     picture: string | null;
     color: string | null;
+    hasPassword?: boolean;
+    googleLinked?: boolean;
   };
   accessToken: string;
   /** Milisegundos epoch del claim `exp` del JWT, o null si no se pudo leer. */
@@ -88,6 +90,8 @@ function toSessionInfo(user: AuthUser, accessToken: string): AuthSessionInfo {
       email: user.email,
       image: user.picture,
       color: user.bubble_color,
+      hasPassword: user.has_password ?? false,
+      googleLinked: user.google_linked ?? false,
     },
     accessToken,
   });
@@ -100,6 +104,8 @@ function toStoredUser(user: AuthUser): StoredSession["user"] {
     email: user.email,
     picture: user.picture,
     color: user.bubble_color,
+    hasPassword: user.has_password ?? false,
+    googleLinked: user.google_linked ?? false,
   };
 }
 
@@ -235,7 +241,11 @@ export function createAndroidAuthProvider(deps: AndroidAuthDeps): AuthProvider {
       }
 
       const info: AuthSessionInfo = {
-        user: { ...parsed.user },
+        user: {
+          ...parsed.user,
+          hasPassword: parsed.user.hasPassword === true,
+          googleLinked: parsed.user.googleLinked === true,
+        },
         accessToken: parsed.accessToken,
       };
       lastEmitted = info;

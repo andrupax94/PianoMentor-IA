@@ -41,7 +41,15 @@ describe("proveedor web (NextAuth)", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(webAuthProvider.readSession()).resolves.toEqual({
-      user: { id: "u1", name: "Andrés", email: "a@b.c", picture: "foto", color: "#111111" },
+      user: {
+        id: "u1",
+        name: "Andrés",
+        email: "a@b.c",
+        picture: "foto",
+        color: "#111111",
+        hasPassword: false,
+        googleLinked: false,
+      },
       accessToken: "id-token",
     });
     expect(fetchMock).toHaveBeenCalledWith("/api/auth/session", {

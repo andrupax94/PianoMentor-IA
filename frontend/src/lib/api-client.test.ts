@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   ApiError,
+  changePassword,
   createSession,
   evaluateSession,
   getLlmChaos,
@@ -16,6 +17,7 @@ import {
   runAgentStep,
   sendAgentMessage,
   setLlmChaos,
+  updateProfile,
   updateSessionPracticeMode,
   uploadPiece,
   type AgentChatResponse,
@@ -642,6 +644,84 @@ describe("sendAgentMessage", () => {
 
     await expect(sendAgentMessage({ message: "hola" })).rejects.toMatchObject({
       code: "network_error",
+    });
+  });
+});
+
+describe("perfil y contraseña (U-009.4)", () => {
+  const USER = {
+    id: "manual:andres@ejemplo.com",
+    email: "andres@ejemplo.com",
+    name: "Andrés",
+    picture: null,
+    bubble_color: "#f5a623",
+    has_password: true,
+    google_linked: false,
+  };
+
+  function fetchWithSession(body: unknown) {
+    return vi.fn().mockImplementation((url: string | URL | Request) => {
+      const isSession = String(url).includes("/api/auth/session");
+      return Promise.resolve(
+        new Response(
+          JSON.stringify(
+            isSession ? { user: { id: "u1" }, accessToken: "token-de-sesion" } : body,
+          ),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+    });
+  }
+
+  it("updateProfile manda PATCH /api/v1/me/profile con Bearer", async () => {
+    const fetchMock = fetchWithSession({ user: USER });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await updateProfile({ name: "Andrés", bubble_color: "#f5a623" });
+
+    expect(response.user).toEqual(USER);
+    const call = fetchMock.mock.calls.find(([url]) =>
+      String(url).includes("/api/v1/me/profile"),
+    ) as [string, RequestInit];
+    expect(call[1].method).toBe("PATCH");
+    expect((call[1].headers as Record<string, string>).Authorization).toBe(
+      "Bearer token-de-sesion",
+    );
+    expect(JSON.parse(call[1].body as string)).toEqual({
+      name: "Andrés",
+      bubble_color: "#f5a623",
+    });
+  });
+
+  it("changePassword manda POST /api/v1/me/password con la actual y la nueva", async () => {
+    const fetchMock = fetchWithSession({ user: USER });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await changePassword({
+      current_password: "anterior",
+      new_password: "nueva1234",
+    });
+
+    expect(response.user.has_password).toBe(true);
+    const call = fetchMock.mock.calls.find(([url]) =>
+      String(url).includes("/api/v1/me/password"),
+    ) as [string, RequestInit];
+    expect(call[1].method).toBe("POST");
+    expect((call[1].headers as Record<string, string>).Authorization).toBe(
+      "Bearer token-de-sesion",
+    );
+    expect(JSON.parse(call[1].body as string)).toEqual({
+      current_password: "anterior",
+      new_password: "nueva1234",
+    });
+  });
+
+  it("sin sesión updateProfile falla con auth_missing_header", async () => {
+    vi.stubGlobal("fetch", fetchWithoutSession({}));
+
+    await expect(updateProfile({ name: "Andrés" })).rejects.toMatchObject({
+      code: "auth_missing_header",
+      status: 401,
     });
   });
 });

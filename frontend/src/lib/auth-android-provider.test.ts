@@ -18,6 +18,8 @@ const USER: AuthUser = {
   name: "Andrés",
   picture: null,
   bubble_color: "#f5a623",
+  has_password: true,
+  google_linked: false,
 };
 
 /** JWT de mentira con claim exp (segundos); no se valida la firma. */
@@ -106,6 +108,8 @@ describe("proveedor Android", () => {
       email: USER.email,
       picture: null,
       color: USER.bubble_color,
+      hasPassword: true,
+      googleLinked: false,
     });
 
     const session = await provider.readSession();
@@ -116,6 +120,8 @@ describe("proveedor Android", () => {
         email: USER.email,
         picture: null,
         color: USER.bubble_color,
+        hasPassword: true,
+        googleLinked: false,
       },
       accessToken: fakeJwt(1_000_000),
     });
