@@ -9,6 +9,7 @@ import {
   createSession,
   evaluateSession,
   getLlmChaos,
+  getMusicProfile,
   getPieceNotes,
   getSessionState,
   previewPiece,
@@ -17,6 +18,7 @@ import {
   runAgentStep,
   sendAgentMessage,
   setLlmChaos,
+  updateMusicProfile,
   updateProfile,
   updateSessionPracticeMode,
   uploadPiece,
@@ -720,6 +722,78 @@ describe("perfil y contraseña (U-009.4)", () => {
     vi.stubGlobal("fetch", fetchWithoutSession({}));
 
     await expect(updateProfile({ name: "Andrés" })).rejects.toMatchObject({
+      code: "auth_missing_header",
+      status: 401,
+    });
+  });
+});
+
+describe("perfil musical (U-009.4)", () => {
+  const PROFILE = {
+    level: "intermediate",
+    genres: ["Jazz", "Rock"],
+    default_hand: "left" as const,
+    weekly_goal_minutes: 180,
+  };
+
+  function fetchWithSession(body: unknown) {
+    return vi.fn().mockImplementation((url: string | URL | Request) => {
+      const isSession = String(url).includes("/api/auth/session");
+      return Promise.resolve(
+        new Response(
+          JSON.stringify(
+            isSession ? { user: { id: "u1" }, accessToken: "token-de-sesion" } : body,
+          ),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+    });
+  }
+
+  it("getMusicProfile lee GET /api/v1/me/music-profile con Bearer", async () => {
+    const fetchMock = fetchWithSession(PROFILE);
+    vi.stubGlobal("fetch", fetchMock);
+
+    const profile = await getMusicProfile();
+
+    expect(profile).toEqual(PROFILE);
+    const call = fetchMock.mock.calls.find(([url]) =>
+      String(url).includes("/api/v1/me/music-profile"),
+    ) as [string, RequestInit];
+    expect((call[1].headers as Record<string, string>).Authorization).toBe(
+      "Bearer token-de-sesion",
+    );
+  });
+
+  it("updateMusicProfile manda PATCH con los campos cambiados", async () => {
+    const fetchMock = fetchWithSession(PROFILE);
+    vi.stubGlobal("fetch", fetchMock);
+
+    const profile = await updateMusicProfile({
+      genres: ["Jazz", "Rock"],
+      default_hand: "left",
+      weekly_goal_minutes: 180,
+    });
+
+    expect(profile).toEqual(PROFILE);
+    const call = fetchMock.mock.calls.find(([url]) =>
+      String(url).includes("/api/v1/me/music-profile"),
+    ) as [string, RequestInit];
+    expect(call[1].method).toBe("PATCH");
+    expect((call[1].headers as Record<string, string>).Authorization).toBe(
+      "Bearer token-de-sesion",
+    );
+    expect(JSON.parse(call[1].body as string)).toEqual({
+      genres: ["Jazz", "Rock"],
+      default_hand: "left",
+      weekly_goal_minutes: 180,
+    });
+  });
+
+  it("sin sesión updateMusicProfile falla con auth_missing_header", async () => {
+    vi.stubGlobal("fetch", fetchWithoutSession({}));
+
+    await expect(updateMusicProfile({ default_hand: "both" })).rejects.toMatchObject({
       code: "auth_missing_header",
       status: 401,
     });

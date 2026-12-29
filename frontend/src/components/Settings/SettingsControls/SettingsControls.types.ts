@@ -17,6 +17,8 @@ export interface SettingsInputProps {
 export interface SettingsSelectProps {
   value: string;
   options: readonly string[];
+  /** Si se omite, el select queda inerte como en el esqueleto. */
+  onChange?: (value: string) => void;
 }
 
 export interface SettingsSwitchProps {
@@ -27,6 +29,8 @@ export interface SettingsSwitchProps {
 export interface SettingsChipsProps {
   options: readonly string[];
   selected: readonly string[];
+  /** Si se omite, los chips quedan inertes como en el esqueleto. */
+  onToggle?: (option: string) => void;
 }
 
 export interface SettingsButtonProps {

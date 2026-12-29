@@ -12,6 +12,17 @@ export interface PasswordUpdateResponse {
   user: AuthUser;
 }
 
+/** Mano por defecto con la que se abre una pieza nueva (U-009.4). */
+export type MusicDefaultHand = "left" | "right" | "both";
+
+/** Perfil musical persistido de la cuenta (U-009.4). */
+export interface MusicProfile {
+  level: string | null;
+  genres: string[];
+  default_hand: MusicDefaultHand;
+  weekly_goal_minutes: number;
+}
+
 export interface PieceMetadata {
   tracks: number | null;
   duration_seconds: number | null;
@@ -222,6 +233,7 @@ const ERROR_CODES = [  "invalid_extension",
   "auth_invalid_genre",
   "auth_email_exists",
   "auth_email_unverified",
+  "music_profile_update_empty",
   "invalid_chat_payload",
   "unknown_tool",
   "tool_failed",
@@ -411,6 +423,32 @@ export async function updateProfile(changes: {
 /** Compatibilidad para el flujo anterior que solo actualizaba nombre. */
 export async function updateProfileName(name: string): Promise<ProfileUpdateResponse> {
   return updateProfile({ name });
+}
+
+/** Lee el perfil musical de la cuenta (U-009.4). */
+export async function getMusicProfile(): Promise<MusicProfile> {
+  const headers = await sessionHeaders();
+  if (!headers?.Authorization) {
+    throw new ApiError("auth_missing_header", "No hay una sesión activa.", 401);
+  }
+  return request<MusicProfile>("/api/v1/me/music-profile", { headers });
+}
+
+/** Guarda los cambios del perfil musical; los campos omitidos no se tocan (U-009.4). */
+export async function updateMusicProfile(changes: {
+  genres?: string[];
+  default_hand?: MusicDefaultHand;
+  weekly_goal_minutes?: number;
+}): Promise<MusicProfile> {
+  const headers = await sessionHeaders();
+  if (!headers?.Authorization) {
+    throw new ApiError("auth_missing_header", "No hay una sesión activa.", 401);
+  }
+  return request<MusicProfile>("/api/v1/me/music-profile", {
+    method: "PATCH",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify(changes),
+  });
 }
 
 /** Crea (cuenta Google) o cambia (verificando la actual) la contraseña (U-009.4). */

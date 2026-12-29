@@ -515,3 +515,133 @@ def test_me_password_rechaza_sin_sesion() -> None:
     assert response.status_code == 401
     assert response.json()["detail"]["code"] == "auth_missing_header"
 
+
+# ------------------------- perfil musical (U-009.4) -------------------------
+
+
+def _login_manual(email: str, name: str = "Perfil") -> str:
+    _delete_email(email)
+    _manual_user(email, "152930", name=name)
+    response = client.post(
+        "/api/v1/auth/login",
+        json={"email": email, "password": "152930"},
+    )
+    assert response.status_code == 200
+    return response.json()["access_token"]
+
+
+def test_get_music_profile_devuelve_defaults() -> None:
+    token = _login_manual("musica-default@ejemplo.com")
+
+    response = client.get("/api/v1/me/music-profile", headers=_auth(token))
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "level": None,
+        "genres": [],
+        "default_hand": "both",
+        "weekly_goal_minutes": 90,
+    }
+
+
+def test_get_music_profile_lee_nivel_y_generos_del_registro() -> None:
+    token = _login_manual("musica-registro@ejemplo.com")
+    conn = connect(settings.database_url)
+    try:
+        init_db(conn)
+        conn.execute(
+            "UPDATE users SET level = ?, genres = ? WHERE lower(email) = lower(?)",
+            ("intermediate", '["Jazz", "Rock", "Jazz"]', "musica-registro@ejemplo.com"),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    response = client.get("/api/v1/me/music-profile", headers=_auth(token))
+
+    assert response.status_code == 200
+    assert response.json()["level"] == "intermediate"
+    assert response.json()["genres"] == ["Jazz", "Rock"]
+
+
+def test_patch_music_profile_persiste_generos_mano_y_objetivo() -> None:
+    token = _login_manual("musica-guarda@ejemplo.com")
+
+    response = client.patch(
+        "/api/v1/me/music-profile",
+        headers=_auth(token),
+        json={
+            "genres": ["Clásica", "Jazz", "Clásica"],
+            "default_hand": "left",
+            "weekly_goal_minutes": 180,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["genres"] == ["Clásica", "Jazz"]
+    assert response.json()["default_hand"] == "left"
+    assert response.json()["weekly_goal_minutes"] == 180
+
+    reread = client.get("/api/v1/me/music-profile", headers=_auth(token))
+    assert reread.status_code == 200
+    assert reread.json()["genres"] == ["Clásica", "Jazz"]
+    assert reread.json()["default_hand"] == "left"
+    assert reread.json()["weekly_goal_minutes"] == 180
+
+
+def test_patch_music_profile_permite_vaciar_generos() -> None:
+    token = _login_manual("musica-vacio@ejemplo.com")
+    client.patch(
+        "/api/v1/me/music-profile",
+        headers=_auth(token),
+        json={"genres": ["Pop"]},
+    )
+
+    response = client.patch(
+        "/api/v1/me/music-profile",
+        headers=_auth(token),
+        json={"genres": []},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["genres"] == []
+
+
+def test_patch_music_profile_valida_genero_y_rango() -> None:
+    token = _login_manual("musica-valida@ejemplo.com")
+
+    bad_genre = client.patch(
+        "/api/v1/me/music-profile",
+        headers=_auth(token),
+        json={"genres": ["Reguetón"]},
+    )
+    assert bad_genre.status_code == 422
+
+    bad_goal = client.patch(
+        "/api/v1/me/music-profile",
+        headers=_auth(token),
+        json={"weekly_goal_minutes": 5},
+    )
+    assert bad_goal.status_code == 422
+
+    bad_hand = client.patch(
+        "/api/v1/me/music-profile",
+        headers=_auth(token),
+        json={"default_hand": "boca"},
+    )
+    assert bad_hand.status_code == 422
+
+
+def test_patch_music_profile_rechaza_cuerpo_vacio() -> None:
+    token = _login_manual("musica-vacio-patch@ejemplo.com")
+
+    response = client.patch("/api/v1/me/music-profile", headers=_auth(token), json={})
+
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "music_profile_update_empty"
+
+
+def test_music_profile_rechaza_sin_sesion() -> None:
+    response = client.get("/api/v1/me/music-profile")
+    assert response.status_code == 401
+    assert response.json()["detail"]["code"] == "auth_missing_header"

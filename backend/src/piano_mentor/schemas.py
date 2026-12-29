@@ -644,6 +644,36 @@ class ProfileUpdateResponse(BaseModel):
     user: AuthUser
 
 
+class MusicProfileResponse(BaseModel):
+    """Perfil musical visible en /ajustes/perfil (U-009.4)."""
+
+    level: str | None = None
+    genres: list[str] = Field(default_factory=list)
+    default_hand: Literal["left", "right", "both"] = "both"
+    weekly_goal_minutes: int = 90
+
+
+class MusicProfileUpdateRequest(BaseModel):
+    """Cambios del perfil musical; los campos omitidos conservan su valor."""
+
+    genres: list[str] | None = None
+    default_hand: Literal["left", "right", "both"] | None = None
+    weekly_goal_minutes: int | None = Field(default=None, ge=15, le=10080)
+
+    @field_validator("genres")
+    @classmethod
+    def validate_genres(cls, value: list[str] | None) -> list[str] | None:
+        if value is None:
+            return None
+        cleaned: list[str] = []
+        for genre in value:
+            if genre not in GENRES_UI:
+                raise ValueError(f"Género no reconocido: {genre}")
+            if genre not in cleaned:
+                cleaned.append(genre)
+        return cleaned
+
+
 class PasswordUpdateRequest(BaseModel):
     """Crear o cambiar la contraseña de la cuenta autenticada (U-009.4)."""
 

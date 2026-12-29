@@ -35,9 +35,24 @@ export function SettingsInput({
   );
 }
 
-export function SettingsSelect({ value, options }: SettingsSelectProps) {
+export function SettingsSelect({ value, options, onChange }: SettingsSelectProps) {
+  if (!onChange) {
+    return (
+      <select defaultValue={value} disabled className={`${INPUT_BASE} w-full sm:w-56`}>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    );
+  }
   return (
-    <select defaultValue={value} disabled className={`${INPUT_BASE} w-full sm:w-56`}>
+    <select
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      className={`${INPUT_BASE} w-full sm:w-56`}
+    >
       {options.map((option) => (
         <option key={option} value={option}>
           {option}
@@ -69,22 +84,26 @@ export function SettingsSwitch({ checked }: SettingsSwitchProps) {
   );
 }
 
-export function SettingsChips({ options, selected }: SettingsChipsProps) {
+export function SettingsChips({ options, selected, onToggle }: SettingsChipsProps) {
   return (
     <div className="flex flex-wrap gap-2">
       {options.map((option) => {
         const active = selected.includes(option);
         return (
-          <span
+          <button
             key={option}
-            className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+            type="button"
+            aria-pressed={active}
+            disabled={!onToggle}
+            onClick={() => onToggle?.(option)}
+            className={`rounded-full border px-3 py-1 text-xs font-semibold disabled:cursor-default ${
               active
                 ? "border-primary/40 bg-primary/15 text-primary"
                 : "border-outline-variant/40 bg-surface-container-lowest text-on-surface-variant"
             }`}
           >
             {option}
-          </span>
+          </button>
         );
       })}
     </div>

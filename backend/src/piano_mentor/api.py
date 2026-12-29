@@ -60,6 +60,7 @@ from .database import (
     save_piece,
     set_piece_symbols,
     update_pending_registration,
+    update_user_music_profile,
     upsert_user,
 )
 from .evaluation import DEFAULT_TOLERANCE_MS, EvaluationService, resolve_measure_window
@@ -100,6 +101,8 @@ from .schemas import (
     AuthResetPasswordResponse,
     AuthSessionResponse,
     AuthUser,
+    MusicProfileResponse,
+    MusicProfileUpdateRequest,
     PasswordUpdateRequest,
     PasswordUpdateResponse,
     ProfileUpdateRequest,
@@ -774,6 +777,90 @@ def update_profile(
     if row is None:
         raise HTTPException(status_code=404, detail={"code": "user_not_found", "message": "No existe la cuenta."})
     return ProfileUpdateResponse(user=_auth_user_from_row(row))
+
+
+MUSIC_HANDS = ("left", "right", "both")
+DEFAULT_WEEKLY_GOAL_MINUTES = 90
+
+
+def _music_profile_from_row(row) -> MusicProfileResponse:
+    """Construye el perfil musical desde `users` con defaults (U-009.4)."""
+    raw_genres = row["genres"]
+    genres: list[str] = []
+    if isinstance(raw_genres, str) and raw_genres.strip():
+        try:
+            parsed = json.loads(raw_genres)
+        except (TypeError, ValueError):
+            parsed = []
+        if isinstance(parsed, list):
+            for item in parsed:
+                if isinstance(item, str) and item in GENRES_UI and item not in genres:
+                    genres.append(item)
+    raw_hand = row["default_hand"]
+    default_hand = raw_hand if raw_hand in MUSIC_HANDS else "both"
+    raw_goal = row["weekly_goal_minutes"]
+    weekly_goal = (
+        raw_goal
+        if isinstance(raw_goal, int) and 15 <= raw_goal <= 10080
+        else DEFAULT_WEEKLY_GOAL_MINUTES
+    )
+    return MusicProfileResponse(
+        level=row["level"],
+        genres=genres,
+        default_hand=default_hand,
+        weekly_goal_minutes=weekly_goal,
+    )
+
+
+@router.get("/me/music-profile", response_model=MusicProfileResponse)
+def get_music_profile(
+    authorization: str | None = Header(default=None),
+) -> MusicProfileResponse:
+    """Devuelve el perfil musical persistido de la cuenta autenticada."""
+    current = _current_user(authorization)
+    with open_db() as conn:
+        row = find_user_by_google_sub(conn, current.id)
+    if row is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "user_not_found", "message": "No existe la cuenta."},
+        )
+    return _music_profile_from_row(row)
+
+
+@router.patch("/me/music-profile", response_model=MusicProfileResponse)
+def update_music_profile(
+    payload: MusicProfileUpdateRequest,
+    authorization: str | None = Header(default=None),
+) -> MusicProfileResponse:
+    """Actualiza géneros, mano por defecto y objetivo semanal (U-009.4)."""
+    current = _current_user(authorization)
+    if (
+        payload.genres is None
+        and payload.default_hand is None
+        and payload.weekly_goal_minutes is None
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "music_profile_update_empty",
+                "message": "No hay cambios en el perfil musical.",
+            },
+        )
+    with open_db() as conn:
+        row = update_user_music_profile(
+            conn,
+            current.id,
+            genres=payload.genres,
+            default_hand=payload.default_hand,
+            weekly_goal_minutes=payload.weekly_goal_minutes,
+        )
+    if row is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "user_not_found", "message": "No existe la cuenta."},
+        )
+    return _music_profile_from_row(row)
 
 
 @router.post("/me/password", response_model=PasswordUpdateResponse)

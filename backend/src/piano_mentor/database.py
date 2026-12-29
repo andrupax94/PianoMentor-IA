@@ -230,6 +230,37 @@ def update_user_profile(
     return _user_row(conn, google_sub)
 
 
+def update_user_music_profile(
+    conn: sqlite3.Connection,
+    google_sub: str,
+    genres: list[str] | None = None,
+    default_hand: str | None = None,
+    weekly_goal_minutes: int | None = None,
+) -> sqlite3.Row | None:
+    """Guarda géneros, mano por defecto y objetivo semanal (U-009.4)."""
+    assignments: list[str] = []
+    values: list[object] = []
+    if genres is not None:
+        assignments.append("genres = ?")
+        values.append(json.dumps(genres, ensure_ascii=False))
+    if default_hand is not None:
+        assignments.append("default_hand = ?")
+        values.append(default_hand)
+    if weekly_goal_minutes is not None:
+        assignments.append("weekly_goal_minutes = ?")
+        values.append(weekly_goal_minutes)
+    if not assignments:
+        return _user_row(conn, google_sub)
+    assignments.append("updated_at = datetime('now')")
+    values.append(google_sub)
+    conn.execute(
+        f"UPDATE users SET {', '.join(assignments)} WHERE google_sub = ?",
+        values,
+    )
+    conn.commit()
+    return _user_row(conn, google_sub)
+
+
 def update_user_password(
     conn: sqlite3.Connection,
     google_sub: str,
