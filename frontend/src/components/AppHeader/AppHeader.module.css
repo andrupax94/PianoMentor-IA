@@ -1,5 +1,5 @@
-/* description: Estilos del encabezado principal. */
-/* context: B-006.4; simplicidad primero. */
+/* description: Estilos del encabezado principal en sus tres estados: normal arriba en escritorio, burbuja vertical sobre la cascada cuando la partitura está visible (>1200 px, html[data-immersive="1"]) y cabecera con hamburguesa + menú lateral fijo en tablet/móvil (≤1200 px). */
+/* context: B-006.4; B-037.2; 2026-12-29 responsive hamburguesa. El menú desplegado (NavDrawer.module.css) es fixed y no ocupa espacio de layout; el header queda por encima (z-index 950) para que la hamburguesa cierre el menú. */
 
 .bar {
   width: 100%;
@@ -11,206 +11,238 @@
   /* background-color: var(--bg2); */
 }
 
-/* Modo inmersivo / tablet (B-037.2): burbuja vertical de navegación, position
-   fixed, opacidad 0.8 sin hover y 1 al pasar el ratón (transición suave). La
-   activa `html[data-immersive="1"]`, que ScoreStrip escribe al desplegar la
-   franja o cuando el viewport entra en tablet (matchMedia). Disposición de la
-   referencia del usuario (2026-12-03): píldora navy estrecha y oscura, cada
-   ítem con el icono ENCIMA de la etiqueta, marca reducida a icono, mensajes
-   (MIDI, iniciar sesión) convertidos en tooltip con icono, y el avatar como
-   chip al pie — para que la burbuja abarque en vertical y no tape los
-   controles del reproductor. En PC normal el header no cambia: todo esto
-   vive detrás de data-immersive. */
-:global(html[data-immersive="1"]) .bar {
-  position: fixed;
-  top: calc(90px + var(--safe-top, 0px));
-  left: calc(12px + var(--safe-left, 0px));
-  width: auto;
-  max-width: 96px;
-  height: auto;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 8px;
-  border-radius: 20px;
-  background: #0a1424;
-  /* azul más oscuro que el panel, pedido en tablet */
-  opacity: 0.8;
-  z-index: 40;
-  transition: opacity 0.25s ease;
-}
-
-:global(html[data-immersive="1"]) .bar:hover {
-  opacity: 1;
-}
-
-/* Marca: solo el icono, sin el texto (la referencia no lleva logotipo largo). */
-:global(html[data-immersive="1"]) .bar>div>strong {
+/* Botón hamburguesa: solo existe en el estado 3 (≤1200 px). */
+.menuToggle {
   display: none;
-}
-
-/* Navegación apilada en vertical: flex column del contenedor y de cada ítem. */
-:global(html[data-immersive="1"]) .bar>nav {
-  flex-direction: column;
   align-items: center;
-  gap: 14px;
-  margin-left: 0;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin-left: -4px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text, #e8eefb);
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
-:global(html[data-immersive="1"]) .bar>nav>a,
-:global(html[data-immersive="1"]) .bar>nav>span {
+.menuToggle:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.menuToggle:focus-visible {
+  outline: 2px solid var(--gold, #f5a623);
+  outline-offset: 2px;
+}
+
+.burger {
+  width: 18px;
+  height: 14px;
+  display: inline-flex;
   flex-direction: column;
-  gap: 4px;
-  height: auto;
-  border-bottom: none;
+  justify-content: space-between;
 }
 
-/* Iconos un poco más grandes en la burbuja (petición del usuario). */
-:global(html[data-immersive="1"]) .bar>nav>a>span,
-:global(html[data-immersive="1"]) .bar>nav>span>span {
-  width: 26px;
-  height: 26px;
-  margin-left: 0;
-}
-
-:global(html[data-immersive="1"]) .bar>nav p {
-  margin: 0;
-  font-size: 10px;
-  text-align: center;
-}
-
-/* Activo: dorado y sin el subrayado horizontal (en vertical no pinta nada). */
-:global(html[data-immersive="1"]) .bar>nav>a[aria-current="page"] {
-  color: var(--gold);
-  border-bottom: none;
-}
-
-:global(html[data-immersive="1"]) .bar>nav>a[aria-current="page"] p {
-  color: var(--gold);
-}
-
-/* Estado MIDI: solo el punto de color (la clase «status»); el mensaje viaja
-   como tooltip (title en el propio <p>, puesto en MidiStatus). */
-:global(html[data-immersive="1"]) .bar>p[role="status"] {
-  gap: 0;
-}
-
-:global(html[data-immersive="1"]) .bar>p[role="status"]>span:last-child {
-  display: none;
-}
-
-/* Botones de sesión: solo icono (login/logout), el texto queda como tooltip
-   (title puesto en AuthUserMenu). Los iconos se activan aquí y solo aquí.
-   El botón va dentro del <span> de AuthUserMenu, así que el selector es
-   descendiente, no hijo directo. */
-:global(html[data-immersive="1"]) .bar button .material-symbols-outlined {
+.burger > span {
   display: block;
-  font-size: 22px;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: center;
+  transition:
+    transform 0.2s ease,
+    opacity 0.15s ease;
 }
 
-:global(html[data-immersive="1"]) .bar button>span:last-child {
-  display: none;
+.burger[data-open="true"] > span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
 }
 
-:global(html[data-immersive="1"]) .bar button {
-  padding: 6px 8px;
+.burger[data-open="true"] > span:nth-child(2) {
+  opacity: 0;
 }
 
-/* Los textos largos que queden cierran la burbuja en estrecho. */
-:global(html[data-immersive="1"]) .bar p {
-  overflow-wrap: anywhere;
-  line-height: 1.2;
-  text-align: center;
+.burger[data-open="true"] > span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
 }
 
 /* ---------------------------------------------------------------------------
-   Cabecera responsive (2026-12-11). El header es el mismo en todas las
-   páginas; sin estos tramos, marca + nav + MIDI + sesión suman ~1175 px y
-   desbordan desde 390 hasta ~1100 px en /documentacion, /library, /ajustes
-   y las legales. En la portada, el modo inmersivo vertical de ScoreStrip
-   sigue mandando porque sus selectores llevan `html[data-immersive="1"]`
-   y tienen más especificidad.
+   Estado 2 (escritorio >1200 px con la partitura visible): burbuja vertical de
+   navegación, position fixed, opacidad 0.8 sin hover y 1 al pasar el ratón
+   (transición suave). La activa `html[data-immersive="1"]`, que ScoreStrip
+   escribe al desplegar la franja. Se coloca sobre la cascada. Disposición de
+   la referencia del usuario (2026-12-03): píldora navy estrecha y oscura, cada
+   ítem con el icono ENCIMA de la etiqueta, marca reducida a icono, mensajes
+   (MIDI, iniciar sesión) convertidos en tooltip con icono, y el avatar como
+   chip al pie — para que la burbuja abarque en vertical y no tape los
+   controles del reproductor. El menú hamburguesa de tablet/móvil queda fuera
+   de este bloque a propósito: en ≤1200 px manda el estado 3.
    --------------------------------------------------------------------------- */
+@media (min-width: 1201px) {
+  :global(html[data-immersive="1"]) .bar {
+    position: fixed;
+    top: calc(90px + var(--safe-top, 0px));
+    left: calc(12px + var(--safe-left, 0px));
+    width: auto;
+    max-width: 96px;
+    height: auto;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 8px;
+    border-radius: 20px;
+    background: #0a1424;
+    /* azul más oscuro que el panel, pedido en tablet */
+    opacity: 0.8;
+    z-index: 40;
+    transition: opacity 0.25s ease;
+  }
 
-/* 1) Espaciado compacto: se recorta el aire antes que el contenido. */
+  :global(html[data-immersive="1"]) .bar:hover {
+    opacity: 1;
+  }
+
+  /* Marca: solo el icono, sin el texto (la referencia no lleva logotipo largo). */
+  :global(html[data-immersive="1"]) .bar>div>strong {
+    display: none;
+  }
+
+  /* Navegación apilada en vertical: flex column del contenedor y de cada ítem. */
+  :global(html[data-immersive="1"]) .bar>nav {
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-left: 0;
+  }
+
+  :global(html[data-immersive="1"]) .bar>nav>a,
+  :global(html[data-immersive="1"]) .bar>nav>span {
+    flex-direction: column;
+    gap: 4px;
+    height: auto;
+    border-bottom: none;
+  }
+
+  /* Iconos un poco más grandes en la burbuja (petición del usuario). */
+  :global(html[data-immersive="1"]) .bar>nav>a>span,
+  :global(html[data-immersive="1"]) .bar>nav>span>span {
+    width: 26px;
+    height: 26px;
+    margin-left: 0;
+  }
+
+  :global(html[data-immersive="1"]) .bar>nav p {
+    margin: 0;
+    font-size: 10px;
+    text-align: center;
+  }
+
+  /* Activo: dorado y sin el subrayado horizontal (en vertical no pinta nada). */
+  :global(html[data-immersive="1"]) .bar>nav>a[aria-current="page"] {
+    color: var(--gold);
+    border-bottom: none;
+  }
+
+  :global(html[data-immersive="1"]) .bar>nav>a[aria-current="page"] p {
+    color: var(--gold);
+  }
+
+  /* Estado MIDI: solo el punto de color (la clase «status»); el mensaje viaja
+     como tooltip (title en el propio <p>, puesto en MidiStatus). */
+  :global(html[data-immersive="1"]) .bar>p[role="status"] {
+    gap: 0;
+  }
+
+  :global(html[data-immersive="1"]) .bar>p[role="status"]>span:last-child {
+    display: none;
+  }
+
+  /* Botones de sesión: solo icono (login/logout), el texto queda como tooltip
+     (title puesto en AuthUserMenu). Los iconos se activan aquí y solo aquí.
+     El botón va dentro del <span> de AuthUserMenu, así que el selector es
+     descendiente, no hijo directo. */
+  :global(html[data-immersive="1"]) .bar button .material-symbols-outlined {
+    display: block;
+    font-size: 22px;
+  }
+
+  :global(html[data-immersive="1"]) .bar button>span:last-child {
+    display: none;
+  }
+
+  :global(html[data-immersive="1"]) .bar button {
+    padding: 6px 8px;
+  }
+
+  /* Los textos largos que queden cierran la burbuja en estrecho. */
+  :global(html[data-immersive="1"]) .bar p {
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+    text-align: center;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Estado 3 (tablet y móvil ≤1200 px): cabecera normal con hamburguesa a la
+   izquierda; la navegación horizontal desaparece y vive en el menú lateral
+   fijo (NavDrawer). El header queda por encima del velo para que la propia
+   hamburguesa cierre el menú.
+   --------------------------------------------------------------------------- */
 @media (max-width: 1200px) {
   .bar {
-    gap: 12px;
-    padding: 10px 12px;
+    position: relative;
+    z-index: 950;
+    gap: 10px;
+    height: 8vh;
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  .menuToggle {
+    display: inline-flex;
+  }
+
+  /* La barra horizontal se sustituye por el menú lateral. */
+  .bar>nav {
+    display: none;
+  }
+
+  /* Estado MIDI empuja el bloque de sesión a la derecha al no haber nav. */
+  .bar>p[role="status"] {
+    margin: 0 0 0 auto;
+  }
+
+  .bar.menuOpen {
+    background: rgba(10, 20, 36, 0.96);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
   }
 
   .bar>div>strong>span {
     font-size: 17px;
   }
-
-  .bar>nav {
-    margin-left: 16px;
-    gap: 14px;
-  }
 }
 
-/* 2) Navegación solo con iconos. La etiqueta sigue en el DOM (oculta a la
-   vista, no a lectores de pantalla), así que el nombre accesible del enlace
-   no cambia. «Contacto» se retira del nav: el pie conserva su botón y abre
-   el mismo formulario. */
-@media (max-width: 1080px) {
-  .bar>nav {
-    gap: 10px;
-  }
-
-  .bar>nav>a>p,
-  .bar>nav>span>p {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  /* Sin etiqueta, el icono puede crecer y el ítem se queda en el icono: fuera
-     padding y márgenes (los del icono ahora viven en MainNav.module.css). */
-  .bar>nav>a>span,
-  .bar>nav>span>span {
-    width: 22px;
-    height: 22px;
-    margin: 0;
-  }
-
-  .bar>nav>a,
-  .bar>nav>span {
-    height: 40px;
-    padding: 0;
-  }
-
-  /* El ítem de contacto es el último span del nav (Progreso también es span). */
-  .bar>nav>span:last-child {
-    display: none;
-  }
-}
-
-/* 3) Móvil: la marca queda en el icono, el estado MIDI en el punto y la
-   sesión en su icono. Todo el texto sigue disponible como nombre accesible
-   o tooltip, y el header cabe desde 320 px. */
+/* Móvil: marca solo con icono, estado MIDI en el punto y sesión en su icono;
+   los textos siguen disponibles como nombre accesible o tooltip. */
 @media (max-width: 700px) {
   .bar {
-    gap: 10px;
+    gap: 8px;
+    padding: 8px 10px;
   }
 
   .bar>div>strong {
     display: none;
   }
 
-  /* La marca sola ya deja sitio; el nav no necesita el empuje de escritorio. */
-  .bar>nav {
-    margin-left: 0;
-  }
-
   .bar>p[role="status"] {
-    margin: 0;
     gap: 0;
   }
 
@@ -218,28 +250,39 @@
     display: none;
   }
 
-  .bar button .material-symbols-outlined {
+  /* Solo los botones de AuthUserMenu (dentro de su <span>): el de la
+     hamburguesa tiene sus propias barras y no debe ocultarse. */
+  .bar>span button .material-symbols-outlined {
     display: block;
     font-size: 22px;
   }
 
-  .bar button>span:last-child {
+  .bar>span button>span:last-child {
     display: none;
   }
 
-  .bar button {
+  .bar>span button {
     padding: 6px 8px;
   }
 }
 
-/* 4) Pantallas muy estrechas (~320 px): último ajuste de aire. */
+/* Pantallas muy estrechas (~320 px): último ajuste de aire. */
 @media (max-width: 380px) {
   .bar {
-    gap: 8px;
-    padding: 10px 8px;
+    gap: 6px;
+    padding: 8px 8px;
   }
 
-  .bar>nav {
-    gap: 8px;
+  .menuToggle {
+    width: 34px;
+    height: 34px;
+    margin-left: -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menuToggle,
+  .burger > span {
+    transition: none;
   }
 }

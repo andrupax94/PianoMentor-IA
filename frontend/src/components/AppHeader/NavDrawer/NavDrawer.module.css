@@ -1,0 +1,313 @@
+/* description: Estilos del menú lateral responsivo: fondo oscurecido con blur y panel fijo deslizante desde la izquierda bajo el header (no ocupa espacio de layout), al estilo de las sidebars de documentación/ajustes (navy profundo, grupos con contador, item activo dorado con borde izquierdo y punto). */
+/* context: 2026-12-29; visible solo ≤1200 px. El header queda por encima (z-index 950) para que la hamburguesa siga siendo el botón de cierre; el panel empieza bajo el header (8vh con mínimo 44px + safe-top). */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(4, 9, 18, 0.62);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.24s ease,
+    visibility 0s linear 0.28s;
+}
+
+.backdrop.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.24s ease;
+}
+
+.drawer {
+  position: fixed;
+  top: calc(max(8vh, 44px) + var(--safe-top, 0px));
+  left: 0;
+  bottom: 0;
+  z-index: 910;
+  width: min(340px, 86vw);
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 16px calc(14px + var(--safe-bottom, 0px))
+    calc(16px + var(--safe-left, 0px));
+  background: #070e1c;
+  border-right: 1px solid rgba(77, 70, 53, 0.45);
+  box-shadow: 14px 0 44px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  transform: translateX(-102%);
+  visibility: hidden;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.28s;
+}
+
+.drawer.open {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drawer:focus {
+  outline: none;
+}
+
+/* Cabecera de contexto (mismo lenguaje que Documentación / Ajustes). */
+.context {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.3);
+}
+
+.contextIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(242, 202, 80, 0.3);
+  background: rgba(242, 202, 80, 0.1);
+  color: #f2ca50;
+  flex-shrink: 0;
+}
+
+.contextIcon :global(.material-symbols-outlined) {
+  font-size: 18px;
+}
+
+.contextText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.eyebrow {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(242, 202, 80, 0.9);
+}
+
+.brandName {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #dce2f6;
+}
+
+.nav {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.groupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(208, 197, 175, 0.8);
+}
+
+.groupCount {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #232a39;
+  color: #d0c5af;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #d0c5af;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.item:hover {
+  background: #19202e;
+  color: #dce2f6;
+}
+
+.item:focus-visible {
+  outline: 2px solid #f2ca50;
+  outline-offset: 2px;
+}
+
+.itemActive {
+  border-left-color: #f2ca50;
+  border-radius: 0 8px 8px 0;
+  background: rgba(242, 202, 80, 0.1);
+  color: #f2ca50;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(242, 202, 80, 0.05);
+}
+
+.itemActive:hover {
+  background: rgba(242, 202, 80, 0.14);
+  color: #f2ca50;
+}
+
+.itemDisabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.itemDisabled:hover {
+  background: transparent;
+  color: #d0c5af;
+}
+
+.itemIcon {
+  font-size: 18px;
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+.itemActive .itemIcon {
+  color: #f2ca50;
+}
+
+.itemLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activeDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f2ca50;
+  flex-shrink: 0;
+}
+
+.soon {
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(208, 197, 175, 0.25);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.5625rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(208, 197, 175, 0.75);
+  flex-shrink: 0;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(77, 70, 53, 0.3);
+  color: #d0c5af;
+  font-size: 0.6875rem;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.6875rem;
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+}
+
+.version {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.6875rem;
+  color: rgba(242, 202, 80, 0.8);
+}
+
+/* En escritorio el menú no existe: la barra muestra la navegación completa. */
+@media (min-width: 1201px) {
+  .backdrop,
+  .drawer {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .drawer {
+    padding-left: calc(12px + var(--safe-left, 0px));
+    padding-right: 12px;
+  }
+
+  .item {
+    padding: 9px 12px;
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .drawer {
+    transition: none;
+  }
+}
