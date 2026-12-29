@@ -7,8 +7,13 @@
     <application
         android:usesCleartextTraffic="true"
         tools:replace="android:usesCleartextTraffic">
+        <!-- Desactivado por defecto (manifestPlaceholders.debugVirtualMidiEnabled):
+             si estuviera activo, al abrir cualquier build debug el plugin lo
+             detectaría como teclado virtual y estaría sonando un Do central todo
+             el rato. Para verificarlo: gradlew assembleDebug -PvirtualMidi=true. -->
         <service
             android:name=".DebugVirtualMidiService"
+            android:enabled="${debugVirtualMidiEnabled}"
             android:exported="true"
             android:permission="android.permission.BIND_MIDI_DEVICE_SERVICE">
             <intent-filter>

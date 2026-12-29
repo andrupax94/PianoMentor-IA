@@ -15,6 +15,11 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0.0"
+        // M-001.6: el teclado MIDI virtual de debug solo se habilita al
+        // compilar con -PvirtualMidi=true (verificación sin teclado USB). Por
+        // defecto queda desactivado para que un build debug normal no reciba
+        // notas del dispositivo de prueba.
+        manifestPlaceholders = [debugVirtualMidiEnabled: project.hasProperty("virtualMidi") ? "true" : "false"]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
