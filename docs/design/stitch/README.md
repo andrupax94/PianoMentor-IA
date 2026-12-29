@@ -64,6 +64,18 @@ Symbols, tokens exactos) están en `ajustes/README.md`.
 Las capturas de esta exploración son referencia de composición; no se copió el
 HTML de Stitch ni se adoptaron sus fuentes.
 
+## Menú lateral responsive (`/` header hamburguesa) — exploración
+
+- **Proyecto:** `13602807418125952953` — *PianoMentor AI — Menú lateral*
+  (sistema de diseño propio `assets/80fd5d6c192a4115bdacdd46b92ff0f4`, navy + oro,
+  Manrope + JetBrains Mono; esta vez sí acorde a la identidad real).
+- **Galería y capturas:** `docs/design/stitch/menu-lateral/` (`index.html`,
+  `variantA-editorial.*`, `variantB-cristal.*`, `variantC-teclado.*`).
+- Tres direcciones para el menú desplegado en tablet/móvil (390×844): sidebar
+  editorial refinado, panel flotante cristal y teclado editorial. Son referencia
+  de composición; la adaptación final se hará con los componentes y tokens del
+  proyecto. Detalles en `menu-lateral/README.md`.
+
 ## Advertencia de identidad (importante)
 
 El sistema de diseño que Stitch asignó automáticamente a este proyecto
