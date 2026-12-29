@@ -1,5 +1,5 @@
-// description: Contexto del transporte único de la portada (B-032.2): TransportProvider crea el reproductor en el layout y PlaybackArea y PracticeBridge lo consumen con useTransport.
-// context: Un solo `usePlayback` por página; el provider no se remonta al navegar entre / y /{id}, así que la posición sobrevive y la sesión y el piano leen el mismo reloj. Fuera del provider es un error de composición, no un caso a tolerar.
+// description: Contexto del transporte único de la portada (B-032.2): TransportProvider crea el reproductor en el layout y PlaybackArea, PracticeBridge y el mini reproductor del menú lateral lo consumen con useTransport/useOptionalTransport.
+// context: Un solo `usePlayback` por página; el provider no se remonta al navegar entre / y /{id}, así que la posición sobrevive y la sesión y el piano leen el mismo reloj. Fuera del provider useTransport es un error de composición; useOptionalTransport (2026-12-29) devuelve null para componentes que también viven en páginas sin práctica (NavDrawer en docs/ajustes/library).
 
 import { createContext, useContext } from "react";
 
@@ -14,4 +14,12 @@ export function useTransport(): PlaybackHandle {
     throw new Error("useTransport debe usarse dentro de <TransportProvider>");
   }
   return transport;
+}
+
+/**
+ * Transporte vigente o null fuera de `<TransportProvider>`. Para componentes
+ * reutilizados en páginas con y sin práctica (el menú lateral del header).
+ */
+export function useOptionalTransport(): PlaybackHandle | null {
+  return useContext(TransportContext);
 }

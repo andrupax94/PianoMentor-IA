@@ -1,5 +1,5 @@
-// description: Indicador honesto del estado del teclado MIDI (B-035): sin soporte, denegado, sin teclado o conectado con el nombre del primer teclado; lo consume del almacén midi-store con useSyncExternalStore.
-// context: B-006.4 armazón; B-035 le da la verdad real: antes mentía con default true. La fuente la sincroniza TransportProvider (solicitud Web MIDI + hot-plug).
+// description: Indicador honesto del estado del teclado MIDI (B-035): sin soporte, denegado, sin teclado o conectado con el nombre del primer teclado; lo consume del almacén midi-store con useSyncExternalStore y la descripción pura describeMidiState.
+// context: B-006.4 armazón; B-035 le da la verdad real: antes mentía con default true. La fuente la sincroniza TransportProvider (solicitud Web MIDI + hot-plug). 2026-12-29: describeMidiState se comparte con el badge del menú lateral.
 
 "use client";
 
@@ -7,6 +7,7 @@ import { useSyncExternalStore } from "react";
 
 import {
   EMPTY_MIDI,
+  describeMidiState,
   getMidiState,
   subscribeMidi,
 } from "../../../lib/midi-store";
@@ -17,22 +18,7 @@ const SERVER_SNAPSHOT = () => EMPTY_MIDI;
 
 export function MidiStatus() {
   const state = useSyncExternalStore(subscribeMidi, getMidiState, SERVER_SNAPSHOT);
-
-  let label: string;
-  let connected: boolean;
-  if (!state.supported) {
-    label = "MIDI no soportado";
-    connected = false;
-  } else if (state.permission === "denied") {
-    label = "Permiso MIDI denegado";
-    connected = false;
-  } else if (state.inputCount === 0) {
-    label = "Sin teclado MIDI";
-    connected = false;
-  } else {
-    label = state.firstName ? `MIDI: ${state.firstName}` : "Teclado MIDI conectado";
-    connected = true;
-  }
+  const { label, connected } = describeMidiState(state);
 
   return (
     <p className={styles.status} role="status" title={label} aria-label={label}>

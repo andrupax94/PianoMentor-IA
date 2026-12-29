@@ -29,3 +29,14 @@ Galería para compararlas: abrir `index.html` en el navegador.
   (Manrope y JetBrains Mono ya son locales en el APK).
 - Stitch añade detalles inventados para la demo (nombre de teclado «Yamaha P-45», tarjeta de
   «Invitado», portada en «Ahora suena»); no implican datos ni funcionalidad reales.
+
+## Dirección elegida (2026-12-29)
+
+Se adaptó al `NavDrawer` real una mezcla: **diseño general de B** (tarjeta de usuario en el tope,
+filas en píldora con icono circular, activo en degradado dorado y estado MIDI como badge) pero con
+el **panel rectangular pegado a la izquierda** (sin margen ni esquinas redondeadas, como el drawer
+actual), más el **mini reproductor «Ahora suena» de C** con carátula, título y botón play/pausa
+conectado al mismo motor del transporte (en la portada; en docs/ajustes/library no hay motor y solo
+queda el badge MIDI). Todo con tokens de `globals.css` y la utilidad Tailwind
+`bg-surface-container-lowest` de las sidebars de docs/ajustes; el estado MIDI es real
+(`describeMidiState` sobre `midi-store`), no el «Yamaha P-45» de la demo.

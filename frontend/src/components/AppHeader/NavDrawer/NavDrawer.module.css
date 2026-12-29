@@ -1,13 +1,13 @@
-/* description: Estilos del menú lateral responsivo: fondo oscurecido con blur y panel fijo deslizante desde la izquierda bajo el header (no ocupa espacio de layout), al estilo de las sidebars de documentación/ajustes (navy profundo, grupos con contador, item activo dorado con borde izquierdo y punto). */
-/* context: 2026-12-29; visible solo ≤1200 px. El header queda por encima (z-index 950) para que la hamburguesa siga siendo el botón de cierre; el panel empieza bajo el header (8vh con mínimo 44px + safe-top). */
+/* description: Estilos del menú lateral responsivo (2026-12-29, iteración Stitch B + reproductor de C): panel fixed rectangular pegado a la izquierda bajo el header (sin margen ni esquinas redondeadas), fondo surface-container-lowest, tarjeta de usuario arriba, filas en píldora con icono circular y activo en --gradient2, mini reproductor «Ahora suena» y barra-badge de estado MIDI + versión. */
+/* context: 2026-12-29; visible solo ≤1200 px. Reutiliza tokens de globals.css (--text, --text-soft, --text-mute, --line, --line-strong, --panel, --bg2, --bg3, --gold-soft, --gradient2) y la utilidad Tailwind bg-surface-container-lowest (sidebar de docs/ajustes). El header queda por encima (z-index 950) para que la hamburguesa siga cerrando el menú. */
 
 .backdrop {
   position: fixed;
   inset: 0;
   z-index: 900;
   background: rgba(4, 9, 18, 0.62);
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -23,6 +23,8 @@
   transition: opacity 0.24s ease;
 }
 
+/* Panel rectangular pegado a la izquierda: sin márgenes ni radio; el fondo
+   viene de bg-surface-container-lowest (mismo navy #070e1c que docs/ajustes). */
 .drawer {
   position: fixed;
   top: calc(max(8vh, 44px) + var(--safe-top, 0px));
@@ -36,9 +38,10 @@
   gap: 18px;
   padding: 20px 16px calc(14px + var(--safe-bottom, 0px))
     calc(16px + var(--safe-left, 0px));
-  background: #070e1c;
-  border-right: 1px solid rgba(77, 70, 53, 0.45);
-  box-shadow: 14px 0 44px rgba(0, 0, 0, 0.5);
+  border-radius: 0;
+  border-right: 1px solid var(--line-strong, #243659);
+  border-top: 1px solid rgba(242, 202, 80, 0.28);
+  box-shadow: 10px 0 32px rgba(0, 0, 0, 0.42);
   overflow: hidden;
   transform: translateX(-102%);
   visibility: hidden;
@@ -57,52 +60,71 @@
   outline: none;
 }
 
-/* Cabecera de contexto (mismo lenguaje que Documentación / Ajustes). */
-.context {
+/* Tarjeta de usuario en el tope (diseño B): avatar circular + nombre + estado. */
+.userCard {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding-bottom: 16px;
-  border-bottom: 1px solid rgba(77, 70, 53, 0.3);
+  border-bottom: 1px solid var(--line, #1a2a47);
 }
 
-.contextIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  border: 1px solid rgba(242, 202, 80, 0.3);
-  background: rgba(242, 202, 80, 0.1);
-  color: #f2ca50;
+.userAvatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
   flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: var(--panel, #0f1a2e);
 }
 
-.contextIcon :global(.material-symbols-outlined) {
+/* UserAvatar mide 36px por defecto: en la tarjeta ocupa el círculo completo. */
+.userAvatar > span {
+  width: 100%;
+  height: 100%;
   font-size: 18px;
 }
 
-.contextText {
+.guestAvatar {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gradient2);
+  color: var(--bg3, #0a1220);
+}
+
+.guestAvatar :global(.material-symbols-outlined) {
+  font-size: 24px;
+}
+
+.userText {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   line-height: 1.25;
 }
 
-.eyebrow {
-  font-size: 0.7rem;
+.userName {
+  font-size: 1.0625rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(242, 202, 80, 0.9);
+  color: var(--text, #e8eefb);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.brandName {
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: #dce2f6;
+.userSubtitle {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--text-soft, #aeb9d0);
 }
 
+/* Navegación agrupada (diseño B): cabeceras en mono con contador y filas en
+   píldora; el activo es un degradado dorado sólido (--gradient2) con texto navy. */
 .nav {
   flex: 1;
   min-height: 0;
@@ -117,34 +139,37 @@
 .group {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .groupHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 12px;
+  padding: 0 10px;
 }
 
 .groupTitle {
   margin: 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(208, 197, 175, 0.8);
+  color: var(--text-soft, #aeb9d0);
 }
 
 .groupCount {
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: #232a39;
-  color: #d0c5af;
-  font-family: "JetBrains Mono", monospace;
+  min-width: 24px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--bg2, #172338);
+  color: var(--text-soft, #aeb9d0);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.625rem;
   font-weight: 500;
   line-height: 1.2;
+  text-align: center;
 }
 
 .list {
@@ -158,17 +183,17 @@
 
 .item {
   width: 100%;
+  min-height: 48px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: 14px;
+  padding: 6px 12px 6px 6px;
   border: 0;
-  border-left: 3px solid transparent;
-  border-radius: 8px;
+  border-radius: 999px;
   background: transparent;
-  color: #d0c5af;
+  color: var(--text, #e8eefb);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.25rem;
   text-align: left;
@@ -176,52 +201,48 @@
   cursor: pointer;
   transition:
     background-color 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease;
+    color 0.15s ease;
 }
 
 .item:hover {
-  background: #19202e;
-  color: #dce2f6;
+  background: var(--panel, #0f1a2e);
 }
 
 .item:focus-visible {
-  outline: 2px solid #f2ca50;
+  outline: 2px solid var(--gold-soft, #f5c04a);
   outline-offset: 2px;
 }
 
 .itemActive {
-  border-left-color: #f2ca50;
-  border-radius: 0 8px 8px 0;
-  background: rgba(242, 202, 80, 0.1);
-  color: #f2ca50;
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgba(242, 202, 80, 0.05);
+  background: var(--gradient2);
+  color: var(--bg3, #0a1220);
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(242, 202, 80, 0.18);
 }
 
 .itemActive:hover {
-  background: rgba(242, 202, 80, 0.14);
-  color: #f2ca50;
+  background: var(--gradient2);
+  filter: brightness(1.04);
 }
 
-.itemDisabled {
-  cursor: default;
-  opacity: 0.55;
+.itemIconWrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--panel, #0f1a2e);
+  color: var(--text-soft, #aeb9d0);
 }
 
-.itemDisabled:hover {
-  background: transparent;
-  color: #d0c5af;
+.itemActive .itemIconWrap {
+  background: rgba(10, 18, 32, 0.14);
+  color: var(--bg3, #0a1220);
 }
 
 .itemIcon {
-  font-size: 18px;
-  flex-shrink: 0;
-  color: currentColor;
-}
-
-.itemActive .itemIcon {
-  color: #f2ca50;
+  font-size: 19px;
 }
 
 .itemLabel {
@@ -232,57 +253,201 @@
   white-space: nowrap;
 }
 
-.activeDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #f2ca50;
-  flex-shrink: 0;
+.itemDisabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.itemDisabled:hover {
+  background: transparent;
+}
+
+.itemDisabled .itemIconWrap {
+  background: var(--panel, #0f1a2e);
 }
 
 .soon {
-  padding: 1px 6px;
+  margin-left: auto;
+  padding: 3px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(208, 197, 175, 0.25);
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.5625rem;
+  border: 1px solid var(--line-strong, #243659);
+  background: var(--panel, #0f1a2e);
+  color: var(--text-mute, #7f8ca6);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.625rem;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(208, 197, 175, 0.75);
   flex-shrink: 0;
 }
 
+/* Pie: mini reproductor (C) + barra-badge con estado MIDI y versión (B). */
 .footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line, #1a2a47);
+}
+
+.nowPlaying {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--panel, #0f1a2e);
+  border: 1px solid rgba(77, 70, 53, 0.35);
+}
+
+.cover {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--bg2, #172338);
+  color: var(--text-soft, #aeb9d0);
+}
+
+.cover :global(.material-symbols-outlined) {
+  font-size: 22px;
+}
+
+.coverImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.nowPlayingText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nowPlayingEyebrow {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-soft, #f5c04a);
+}
+
+.nowPlayingTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text, #e8eefb);
+}
+
+.playButton {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(242, 202, 80, 0.45);
+  background: rgba(242, 202, 80, 0.08);
+  color: var(--gold-soft, #f5c04a);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease,
+    filter 0.15s ease;
+}
+
+.playButton :global(.material-symbols-outlined) {
+  font-size: 24px;
+}
+
+.playButton:hover:not(:disabled) {
+  background: var(--gradient2);
+  border-color: transparent;
+  color: var(--bg3, #0a1220);
+}
+
+.playButton[data-playing="true"] {
+  background: var(--gradient2);
+  border-color: transparent;
+  color: var(--bg3, #0a1220);
+}
+
+.playButton:focus-visible {
+  outline: 2px solid var(--gold-soft, #f5c04a);
+  outline-offset: 2px;
+}
+
+.playButton:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.statusBar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(77, 70, 53, 0.3);
-  color: #d0c5af;
-  font-size: 0.6875rem;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 999px;
+  background: var(--panel, #0f1a2e);
+  border: 1px solid var(--line-strong, #243659);
 }
 
-.status {
-  display: flex;
+.midiBadge {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.6875rem;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text, #e8eefb);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
-.statusDot {
+.midiLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.midiDotOn,
+.midiDotOff {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.midiDotOn {
   background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.45);
+}
+
+.midiDotOff {
+  background: #5a6572;
 }
 
 .version {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.6875rem;
-  color: rgba(242, 202, 80, 0.8);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 202, 80, 0.35);
+  background: rgba(242, 202, 80, 0.08);
+  color: var(--gold-soft, #f5c04a);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
 }
 
 /* En escritorio el menú no existe: la barra muestra la navegación completa. */
@@ -293,6 +458,41 @@
   }
 }
 
+/* Móvil en horizontal / pantallas bajas: compactar para que quepan más grupos
+   y el pie siga visible; la navegación conserva su scroll interno. */
+@media (max-height: 520px) {
+  .drawer {
+    gap: 10px;
+    padding-top: 12px;
+  }
+
+  .userCard {
+    padding-bottom: 10px;
+  }
+
+  .nav {
+    gap: 14px;
+  }
+
+  .item {
+    min-height: 42px;
+  }
+
+  .itemIconWrap {
+    width: 32px;
+    height: 32px;
+  }
+
+  .footer {
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  .nowPlaying {
+    padding: 8px;
+  }
+}
+
 @media (max-width: 380px) {
   .drawer {
     padding-left: calc(12px + var(--safe-left, 0px));
@@ -300,14 +500,16 @@
   }
 
   .item {
-    padding: 9px 12px;
     gap: 10px;
+    padding: 6px 10px 6px 6px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .backdrop,
-  .drawer {
+  .drawer,
+  .item,
+  .playButton {
     transition: none;
   }
 }

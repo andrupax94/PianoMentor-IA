@@ -15,8 +15,10 @@ import styles from "./layout.module.css";
 export default function HomeLayout({ children }: { children: ReactNode }) {
   return (
     <div className="shell">
-      <AppHeader />
+      {/* AppHeader dentro del provider para que el mini reproductor del menú
+          lateral (2026-12-29) pueda leer y gobernar el mismo transporte. */}
       <TransportProvider>
+        <AppHeader />
         <div className={styles.layout}>
           <PlaybackArea />
           {/* MentorColumn: panel del mentor en escritorio, burbuja (AgentDock)

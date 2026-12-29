@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   EMPTY_MIDI,
+  describeMidiState,
   getMidiInputs,
   getMidiState,
   midiStateFromAccess,
@@ -132,5 +133,42 @@ describe("midi-store", () => {
     syncMidiFromAccess(access, true);
     expect(getMidiState().firstName).toBe("Yamaha");
     expect(getMidiState().inputCount).toBe(1);
+  });
+});
+
+describe("describeMidiState", () => {
+  it("sin soporte, denegado, sin teclado y conectado con nombre", () => {
+    expect(describeMidiState(EMPTY_MIDI)).toEqual({
+      label: "MIDI no soportado",
+      connected: false,
+    });
+    const denied = midiStateFromAccess(null, true, "denied");
+    expect(describeMidiState(denied)).toEqual({
+      label: "Permiso MIDI denegado",
+      connected: false,
+    });
+    const empty = midiStateFromAccess(fakeAccess([]), true, "granted");
+    expect(describeMidiState(empty)).toEqual({
+      label: "Sin teclado MIDI",
+      connected: false,
+    });
+    const withName = midiStateFromAccess(
+      fakeAccess([{ name: "Roland FP-30", onmidimessage: null }]),
+      true,
+      "granted",
+    );
+    expect(describeMidiState(withName)).toEqual({
+      label: "MIDI: Roland FP-30",
+      connected: true,
+    });
+    const noName = midiStateFromAccess(
+      fakeAccess([{ name: null, onmidimessage: null }]),
+      true,
+      "granted",
+    );
+    expect(describeMidiState(noName)).toEqual({
+      label: "Teclado MIDI conectado",
+      connected: true,
+    });
   });
 });

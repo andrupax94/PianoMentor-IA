@@ -127,6 +127,24 @@ export function resetMidi(): void {
 export const resetMidiState = resetMidi;
 export const resetMidiStatus = resetMidi;
 
+/** Texto honesto y estado de conexión que pintan MidiStatus (header) y el badge del menú lateral. */
+export interface MidiStatusDescription {
+  label: string;
+  connected: boolean;
+}
+
+export function describeMidiState(state: MidiState): MidiStatusDescription {
+  if (!state.supported) return { label: "MIDI no soportado", connected: false };
+  if (state.permission === "denied") {
+    return { label: "Permiso MIDI denegado", connected: false };
+  }
+  if (state.inputCount === 0) return { label: "Sin teclado MIDI", connected: false };
+  return {
+    label: state.firstName ? `MIDI: ${state.firstName}` : "Teclado MIDI conectado",
+    connected: true,
+  };
+}
+
 export function getMidiInputs(access: MidiAccessLike | null | undefined): MidiInputLike[] {
   if (!access) return [];
   const inputs: MidiInputLike[] = [];

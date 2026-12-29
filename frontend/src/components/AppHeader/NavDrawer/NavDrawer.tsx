@@ -1,20 +1,62 @@
-// description: Menú lateral responsivo (tablet/móvil) del header: panel fijo que entra/sale por la izquierda por encima del contenido, con fondo oscurecido, grupos e iconos al estilo de las sidebars de documentación/ajustes, cierre con hamburguesa, clic fuera, Escape o al navegar.
-// context: 2026-12-29; solo se ve ≤1200 px (AppHeader oculta MainNav y muestra la hamburguesa). Usa los items compartidos de MainNav/nav-items.ts y el subconjunto local de Material Symbols.
+// description: Menú lateral responsivo (tablet/móvil) del header: panel rectangular fijo pegado a la izquierda bajo el header, con fondo oscurecido; tarjeta de usuario arriba, navegación agrupada al estilo de las sidebars de documentación/ajustes (filas en píldora con icono circular y activo dorado), mini reproductor «Ahora suena» con play/pausa conectado al motor, y estado MIDI como badge.
+// context: 2026-12-29 (segunda iteración, basada en Stitch B + reproductor de C): solo se ve ≤1200 px (AppHeader oculta MainNav y muestra la hamburguesa). El mini reproductor usa useOptionalTransport: en la portada (AppHeader dentro de TransportProvider) lee y gobierna el mismo motor; en docs/ajustes/library no hay motor y solo queda el badge MIDI.
 
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
+import { inform, pausedText, playingText } from "../../../lib/chat-feed";
+import {
+  EMPTY_MIDI,
+  describeMidiState,
+  getMidiState,
+  subscribeMidi,
+} from "../../../lib/midi-store";
+import { nowPlayingInfo } from "../../../lib/now-playing";
+import { getPianoPiece, subscribePianoPiece } from "../../../lib/piece-store";
+import { getSessionSnapshot, subscribeSession } from "../../../lib/session-store";
+import { useOptionalTransport } from "../../../lib/transport-context";
 import { NAV_GROUPS, visibleNavItems } from "../MainNav/nav-items";
-import { useMainNavSignedIn } from "../MainNav/useMainNavSignedIn";
+import { useMainNavSession } from "../MainNav/useMainNavSignedIn";
+import { UserAvatar } from "../UserAvatar/UserAvatar";
 import styles from "./NavDrawer.module.css";
 import type { NavDrawerProps } from "./NavDrawer.types";
 
+const emptyMidiSnapshot = () => EMPTY_MIDI;
+
 export function NavDrawer({ open, onClose, active = "learn" }: NavDrawerProps) {
-  const signedIn = useMainNavSignedIn();
+  const { signedIn, user } = useMainNavSession();
   const drawerRef = useRef<HTMLElement | null>(null);
   const items = visibleNavItems(signedIn);
+
+  // Mini reproductor: mismo motor y misma pieza que la barra de la portada.
+  const transport = useOptionalTransport();
+  const piece = useSyncExternalStore(subscribePianoPiece, getPianoPiece, getPianoPiece);
+  const session = useSyncExternalStore(subscribeSession, getSessionSnapshot, getSessionSnapshot);
+  const midi = useSyncExternalStore(subscribeMidi, getMidiState, emptyMidiSnapshot);
+  const nowPlaying = nowPlayingInfo(piece, session.sessionId !== null);
+  const midiStatus = describeMidiState(midi);
+
+  const isPlaying =
+    transport !== null && (transport.status === "playing" || transport.status === "preroll");
+  const canPlay = transport !== null && transport.duration_s > 0;
+
+  const togglePlayback = () => {
+    if (!transport || !canPlay) return;
+    if (isPlaying) {
+      transport.pause();
+      inform(pausedText(), 3);
+      return;
+    }
+    void transport.play().catch(() => undefined);
+    inform(playingText(nowPlaying.title), 3);
+  };
+
+  const displayName = user?.name?.trim() || user?.email?.trim() || "";
+  const userTitle = signedIn ? displayName || "Pianista" : "Invitado";
+  const userSubtitle = signedIn ? "Sesión activa" : "Sesión de práctica";
+  const initial = (displayName[0] ?? "A").toUpperCase();
 
   // Al abrir: enfoca el panel (sin anillo en el primer enlace), atrapa el Tab
   // dentro y devuelve el foco al botón hamburguesa al cerrar. Escape cierra.
@@ -82,7 +124,7 @@ export function NavDrawer({ open, onClose, active = "learn" }: NavDrawerProps) {
       <aside
         id="main-nav-drawer"
         ref={drawerRef}
-        className={`${styles.drawer} ${open ? styles.open : ""}`}
+        className={`bg-surface-container-lowest ${styles.drawer} ${open ? styles.open : ""}`}
         role="dialog"
         aria-modal="true"
         aria-label="Menú de navegación"
@@ -90,13 +132,23 @@ export function NavDrawer({ open, onClose, active = "learn" }: NavDrawerProps) {
         inert={!open ? true : undefined}
         tabIndex={-1}
       >
-        <div className={styles.context}>
-          <div className={styles.contextIcon} aria-hidden="true">
-            <span className="material-symbols-outlined">piano</span>
+        <div className={styles.userCard}>
+          <div className={styles.userAvatar}>
+            {signedIn ? (
+              <UserAvatar
+                initial={initial}
+                color={user?.color ?? undefined}
+                src={user?.picture ?? undefined}
+              />
+            ) : (
+              <span className={styles.guestAvatar} aria-hidden="true">
+                <span className="material-symbols-outlined">person</span>
+              </span>
+            )}
           </div>
-          <div className={styles.contextText}>
-            <span className={styles.eyebrow}>Menú</span>
-            <span className={styles.brandName}>PianoMentor AI</span>
+          <div className={styles.userText}>
+            <span className={styles.userName}>{userTitle}</span>
+            <span className={styles.userSubtitle}>{userSubtitle}</span>
           </div>
         </div>
 
@@ -113,6 +165,13 @@ export function NavDrawer({ open, onClose, active = "learn" }: NavDrawerProps) {
                 <ul className={styles.list}>
                   {entries.map((item) => {
                     const activeItem = item.id === active;
+                    const icon = (
+                      <span className={styles.itemIconWrap} aria-hidden="true">
+                        <span className={`material-symbols-outlined ${styles.itemIcon}`}>
+                          {item.drawerIcon}
+                        </span>
+                      </span>
+                    );
                     if (item.href === null) {
                       return (
                         <li key={item.id}>
@@ -120,12 +179,7 @@ export function NavDrawer({ open, onClose, active = "learn" }: NavDrawerProps) {
                             className={`${styles.item} ${styles.itemDisabled}`}
                             aria-disabled="true"
                           >
-                            <span
-                              className={`material-symbols-outlined ${styles.itemIcon}`}
-                              aria-hidden="true"
-                            >
-                              {item.drawerIcon}
-                            </span>
+                            {icon}
                             <span className={styles.itemLabel}>{item.label}</span>
                             <span className={styles.soon}>Pronto</span>
                           </span>
@@ -140,14 +194,8 @@ export function NavDrawer({ open, onClose, active = "learn" }: NavDrawerProps) {
                           aria-current={activeItem ? "page" : undefined}
                           onClick={onClose}
                         >
-                          <span
-                            className={`material-symbols-outlined ${styles.itemIcon}`}
-                            aria-hidden="true"
-                          >
-                            {item.drawerIcon}
-                          </span>
+                          {icon}
                           <span className={styles.itemLabel}>{item.label}</span>
-                          {activeItem && <span className={styles.activeDot} aria-hidden="true" />}
                         </Link>
                       </li>
                     );
@@ -170,11 +218,8 @@ export function NavDrawer({ open, onClose, active = "learn" }: NavDrawerProps) {
                   data-contact-trigger="true"
                   onClick={handleContact}
                 >
-                  <span
-                    className={`material-symbols-outlined ${styles.itemIcon}`}
-                    aria-hidden="true"
-                  >
-                    mail
+                  <span className={styles.itemIconWrap} aria-hidden="true">
+                    <span className={`material-symbols-outlined ${styles.itemIcon}`}>mail</span>
                   </span>
                   <span className={styles.itemLabel}>Contacto</span>
                 </button>
@@ -184,11 +229,47 @@ export function NavDrawer({ open, onClose, active = "learn" }: NavDrawerProps) {
         </nav>
 
         <div className={styles.footer}>
-          <span className={styles.status}>
-            <span className={styles.statusDot} aria-hidden="true" />
-            PianoMentor AI
-          </span>
-          <span className={styles.version}>v1.0</span>
+          {transport !== null && (
+            <div className={styles.nowPlaying}>
+              <span className={styles.cover} aria-hidden="true">
+                {nowPlaying.cover ? (
+                  <img className={styles.coverImg} src={nowPlaying.cover} alt="" />
+                ) : (
+                  <span className="material-symbols-outlined">music_note</span>
+                )}
+              </span>
+              <span className={styles.nowPlayingText}>
+                <span className={styles.nowPlayingEyebrow}>Ahora suena</span>
+                <strong className={styles.nowPlayingTitle} title={nowPlaying.title}>
+                  {nowPlaying.title}
+                </strong>
+              </span>
+              <button
+                type="button"
+                className={styles.playButton}
+                data-playing={isPlaying ? "true" : undefined}
+                onClick={togglePlayback}
+                disabled={!canPlay}
+                aria-label={isPlaying ? "Pausar" : "Reproducir"}
+                title={isPlaying ? "Pausar" : "Reproducir"}
+              >
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  {isPlaying ? "pause_circle" : "play_circle"}
+                </span>
+              </button>
+            </div>
+          )}
+
+          <div className={styles.statusBar}>
+            <span className={styles.midiBadge} role="status" title={midiStatus.label}>
+              <span
+                className={midiStatus.connected ? styles.midiDotOn : styles.midiDotOff}
+                aria-hidden="true"
+              />
+              <span className={styles.midiLabel}>{midiStatus.label}</span>
+            </span>
+            <span className={styles.version}>v1.0</span>
+          </div>
         </div>
       </aside>
     </>

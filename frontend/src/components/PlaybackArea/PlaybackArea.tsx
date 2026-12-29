@@ -23,6 +23,7 @@ import { subscribeAgentCommand } from "../../lib/agent-commands";
 import type { AgentHand } from "../../lib/hand-color";
 import type { PianoPiece } from "../../lib/piece-store";
 import { START_LEAD_S } from "../../lib/practice-gate";
+import { nowPlayingInfo } from "../../lib/now-playing";
 import { audibleNotes, dimmedHand, evaluatedHand } from "../../lib/practice-mode";
 import { getWaitModeSnapshot, subscribeWaitMode } from "../../lib/wait-mode-store";
 import { getSessionSnapshot, subscribeSession } from "../../lib/session-store";
@@ -34,27 +35,8 @@ import { ScoreStrip } from "../ScoreStrip/ScoreStrip";
 import styles from "./PlaybackArea.module.css";
 import type { PlaybackAreaProps } from "./PlaybackArea.types";
 
-/** Título de la barra mientras no hay pieza elegida: el de la demo, para que
- *  lo que se anuncia y lo que suena no puedan desentonar. */
-const DEMO_SONG_TITLE = "Bach – Minuet in G major";
-
-/** Autor de la demo (p01, Minuet de Bach): el subtítulo de la barra. */
-const DEMO_SONG_COMPOSER = "Johann Sebastian Bach";
-
-/** Portada de la demo: la misma de su ficha en el catálogo (p01). */
-const DEMO_COVER = "/assets/covers/bach.jpg";
-
-/**
- * Portada que acompaña al título en la barra: la de la pieza elegida en la
- * Library, la de la demo mientras no haya ninguna, o null cuando la pieza no
- * tiene (subidas): entonces SongInfo pinta su glifo de reserva.
- * Pura, sin DOM, para poder testearla como shouldShowDock.
- */
-export function coverForPiece(piece: PianoPiece | null): string | null {
-  if (piece === null) return DEMO_COVER;
-  if (piece.kind === "upload") return null;
-  return piece.cover;
-}
+/** Reexport histórico para PlaybackArea.test.ts: la decisión vive en lib/now-playing.ts. */
+export { coverForPiece } from "../../lib/now-playing";
 
 /** Índice de compás acotado al final real de la rejilla (B-032.6). */
 function clampMeasure(index: number, max: number): number {
@@ -558,27 +540,13 @@ export function PlaybackArea({ octaves = ["C1", "C2", "C3"] }: PlaybackAreaProps
     };
   }, [load, play, seek, stop, setGateOptions, practiceMode, studentHand, waitMode.enabled]);
 
-  // La barra anuncia la demo, el nombre del archivo subido o el título elegido
-  // en la Library: el título siempre es la pieza que suena, nunca un marcador.
-  const songTitle =
-    piece === null
-      ? inSession
-        ? "Cargando pieza…"
-        : DEMO_SONG_TITLE
-      : piece.kind === "upload"
-        ? piece.filename
-        : piece.title;
-  // Y la portada sigue la misma historia (null → SongInfo dibuja su glifo).
-  const songCover = coverForPiece(piece);
-  // El subtítulo de la barra es el AUTOR de la pieza: el de la ficha elegida
-  // (Library, chat o sesión), nada en las subidas y el de la demo en la
-  // portada sin pieza. Nada de "Piano Arrangement" inventado.
-  const songComposer =
-    piece === null
-      ? DEMO_SONG_COMPOSER
-      : piece.kind === "catalog"
-        ? piece.composer ?? null
-        : null;
+  // La barra (y el mini reproductor del menú lateral) anuncian la demo, el
+  // nombre del archivo subido o el título elegido en la Library: siempre la
+  // pieza que suena, nunca un marcador.
+  const { title: songTitle, cover: songCover, composer: songComposer } = nowPlayingInfo(
+    piece,
+    inSession,
+  );
 
   return (
     <div className={styles.area}>
