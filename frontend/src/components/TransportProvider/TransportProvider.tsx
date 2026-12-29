@@ -20,7 +20,8 @@ import { TransportContext } from "../../lib/transport-context";
 import { useComputerKeyboard } from "../../lib/useComputerKeyboard";
 import { usePlayback } from "../../lib/usePlayback";
 import { connectWebMidi, requestWebMidi, type MidiAccessLike } from "../../lib/web-midi";
-import { syncMidiFromAccess, updateMidi } from "../../lib/midi-store";
+import { syncMidiFromAccess, updateMidi, type MidiPermission } from "../../lib/midi-store";
+import { isNativeMidiSupported, requestNativeMidi } from "../../lib/native-midi";
 
 export function TransportProvider({ children }: { children: ReactNode }) {
   const player = usePlayback();
@@ -111,16 +112,21 @@ export function TransportProvider({ children }: { children: ReactNode }) {
     return () => setKeepAwake(false);
   }, [keepAwake]);
 
-  // Web MIDI (B-032.2 + B-035): si el navegador lo soporta, los teclados
-  // conectados entran por el mismo puerto. El estado visible (soporte, permiso,
-  // teclados conectados) se publica en midi-store para que MidiStatus sea honesto.
+  // MIDI (B-032.2 + B-035 + M-001.6): en web se usa Web MIDI; en Android el
+  // plugin nativo NativeMidi (android.media.midi) expone el mismo contrato
+  // MidiAccessLike, así que los teclados entran por el mismo puerto. El estado
+  // visible (soporte, permiso, teclados) se publica en midi-store para que
+  // MidiStatus sea honesto.
   useEffect(() => {
     let disconnect: (() => void) | null = null;
+    let disposeNative: (() => void) | null = null;
     let cancelled = false;
 
-    const supported =
+    const nativeSupported = isNativeMidiSupported();
+    const webSupported =
       typeof navigator !== "undefined" &&
       typeof (navigator as { requestMIDIAccess?: unknown }).requestMIDIAccess === "function";
+    const supported = nativeSupported || webSupported;
 
     // Estado inicial mientras se pide el acceso.
     updateMidi({ supported, permission: "unknown", inputCount: 0, firstName: null });
@@ -132,49 +138,82 @@ export function TransportProvider({ children }: { children: ReactNode }) {
       };
     }
 
-    void requestWebMidi()
-      .then((access) => {
-        if (cancelled) return;
-        if (!access) {
-          updateMidi({ supported: true, permission: "denied", inputCount: 0, firstName: null });
-          return;
+    // Publica los teclados conectados (y los que se enchufen en caliente).
+    // El acceso nativo puede informar de permiso denegado por el sistema.
+    const publishInputs = (access: MidiAccessLike) => {
+      const permission = (access as { permission?: MidiPermission }).permission;
+      if (permission === "denied") {
+        updateMidi({ supported: true, permission: "denied", inputCount: 0, firstName: null });
+      } else {
+        syncMidiFromAccess(access, true);
+      }
+    };
+
+    const attach = (access: MidiAccessLike) => {
+      publishInputs(access);
+      disconnect = connectWebMidi(access, (note) => {
+        if (note.type === "note_on") {
+          emitNoteOn({
+            pitch: note.pitch,
+            velocity: note.velocity,
+            t_ms: note.t_ms,
+            source: "midi",
+          });
+        } else {
+          emitNoteOff({
+            pitch: note.pitch,
+            velocity: 0,
+            t_ms: note.t_ms,
+            source: "midi",
+          });
         }
-        // Publica los teclados conectados (y los que se enchufen en caliente).
-        const publishInputs = (a: MidiAccessLike) => {
-          syncMidiFromAccess(a, true);
-        };
-        publishInputs(access);
+      });
 
-        disconnect = connectWebMidi(access, (note) => {
-          if (note.type === "note_on") {
-            emitNoteOn({
-              pitch: note.pitch,
-              velocity: note.velocity,
-              t_ms: note.t_ms,
-              source: "midi",
-            });
-          } else {
-            emitNoteOff({
-              pitch: note.pitch,
-              velocity: 0,
-              t_ms: note.t_ms,
-              source: "midi",
-            });
+      // Encadena el bind de connectWebMidi con la publicación del estado.
+      const previousStateChange = access.onstatechange;
+      access.onstatechange = () => {
+        if (typeof previousStateChange === "function") previousStateChange();
+        if (!cancelled) publishInputs(access);
+      };
+    };
+
+    const onAccessUnavailable = () => {
+      if (cancelled) return;
+      updateMidi({ supported: true, permission: "denied", inputCount: 0, firstName: null });
+    };
+
+    if (nativeSupported) {
+      void requestNativeMidi()
+        .then((access) => {
+          if (cancelled) {
+            access?.dispose();
+            return;
           }
-        });
-
-        // Encadena el bind de connectWebMidi con la publicación del estado.
-        const previousStateChange = access.onstatechange;
-        access.onstatechange = () => {
-          if (typeof previousStateChange === "function") previousStateChange();
-          if (!cancelled) publishInputs(access);
-        };
-      })
-      .catch(() => undefined);
+          if (!access) {
+            onAccessUnavailable();
+            return;
+          }
+          disposeNative = () => access.dispose();
+          attach(access);
+        })
+        .catch(() => undefined);
+    } else {
+      void requestWebMidi()
+        .then((access) => {
+          if (cancelled) return;
+          if (!access) {
+            onAccessUnavailable();
+            return;
+          }
+          attach(access);
+        })
+        .catch(() => undefined);
+    }
 
     return () => {
       cancelled = true;
       disconnect?.();
+      disposeNative?.();
     };
   }, []);
 

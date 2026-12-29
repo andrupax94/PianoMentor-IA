@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo debug (M-001.6): teclado MIDI virtual para verificar NativeMidi sin hardware USB. -->
+<devices>
+    <device name="Teclado MIDI de prueba" manufacturer="PianoMentor" product="Virtual">
+        <input-port name="Host a teclado" />
+        <output-port name="Teclado al host" />
+    </device>
+</devices>

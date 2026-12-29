@@ -47,6 +47,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GoogleAuthPlugin.class);
         registerPlugin(KeepAwakePlugin.class);
         registerPlugin(FileSaverPlugin.class);
+        registerPlugin(NativeMidiPlugin.class);
         super.onCreate(savedInstanceState);
 
         WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(

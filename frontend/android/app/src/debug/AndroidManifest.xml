@@ -1,9 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- M-001.5: solo los builds debug permiten cleartext (backend local por adb reverse).
-     El manifest main lo prohíbe y release no carga este overlay. -->
+     El manifest main lo prohíbe y release no carga este overlay.
+     M-001.6: teclado MIDI virtual de prueba, solo debug; release no lo incluye. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <application
         android:usesCleartextTraffic="true"
-        tools:replace="android:usesCleartextTraffic" />
+        tools:replace="android:usesCleartextTraffic">
+        <service
+            android:name=".DebugVirtualMidiService"
+            android:exported="true"
+            android:permission="android.permission.BIND_MIDI_DEVICE_SERVICE">
+            <intent-filter>
+                <action android:name="android.media.midi.MidiDeviceService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.media.midi.MidiDeviceService"
+                android:resource="@xml/debug_midi_device" />
+        </service>
+    </application>
 </manifest>
