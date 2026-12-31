@@ -125,6 +125,49 @@ html {
     background: var(--bg);
 }
 
+/* U-009.6: ganchos globales de apariencia desde los atributos data-* de <html>.
+   La densidad de la cascada, la posición de la burbuja, los sonidos y el
+   idioma inglés se consumirán en sus componentes en la siguiente pasada. */
+html[data-text-size="large"] {
+    font-size: 112.5%;
+}
+
+html[data-high-contrast="true"] {
+    --text: #ffffff;
+    --text-soft: #e2e8f5;
+    --text-mute: #b9c4da;
+    --line: #3a527c;
+    --line-strong: #5d7dab;
+    --error: #ffb4ab;
+    --accent: #b8d6fa;
+    --gold: #ffc24a;
+}
+
+html[data-high-contrast="true"] :focus-visible {
+    outline: 3px solid #ffd75e;
+    outline-offset: 2px;
+}
+
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
 body {
     margin: 0;
     background: var(--bg3);
