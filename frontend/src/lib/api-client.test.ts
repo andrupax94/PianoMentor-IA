@@ -11,6 +11,7 @@ import {
   getLlmChaos,
   getMusicProfile,
   getPieceNotes,
+  getPracticePreferences,
   getSessionState,
   previewPiece,
   registerUser,
@@ -19,6 +20,7 @@ import {
   sendAgentMessage,
   setLlmChaos,
   updateMusicProfile,
+  updatePracticePreferences,
   updateProfile,
   updateSessionPracticeMode,
   uploadPiece,
@@ -794,6 +796,81 @@ describe("perfil musical (U-009.4)", () => {
     vi.stubGlobal("fetch", fetchWithoutSession({}));
 
     await expect(updateMusicProfile({ default_hand: "both" })).rejects.toMatchObject({
+      code: "auth_missing_header",
+      status: 401,
+    });
+  });
+});
+
+describe("preferencias de práctica (U-009.5)", () => {
+  const PRACTICE = {
+    default_mode: "left" as const,
+    wait_mode: false,
+    initial_speed: 60,
+    metronome_enabled: true,
+    metronome_volume: 40,
+    metronome_accent: true,
+    piano_volume: 55,
+    hand_colors: true,
+    note_names: false,
+  };
+
+  function fetchWithSession(body: unknown) {
+    return vi.fn().mockImplementation((url: string | URL | Request) => {
+      const isSession = String(url).includes("/api/auth/session");
+      return Promise.resolve(
+        new Response(
+          JSON.stringify(
+            isSession ? { user: { id: "u1" }, accessToken: "token-de-sesion" } : body,
+          ),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+    });
+  }
+
+  it("getPracticePreferences lee GET /api/v1/me/practice-preferences con Bearer", async () => {
+    const fetchMock = fetchWithSession(PRACTICE);
+    vi.stubGlobal("fetch", fetchMock);
+
+    const preferences = await getPracticePreferences();
+
+    expect(preferences).toEqual(PRACTICE);
+    const call = fetchMock.mock.calls.find(([url]) =>
+      String(url).includes("/api/v1/me/practice-preferences"),
+    ) as [string, RequestInit];
+    expect((call[1].headers as Record<string, string>).Authorization).toBe(
+      "Bearer token-de-sesion",
+    );
+  });
+
+  it("updatePracticePreferences manda PATCH con los campos cambiados", async () => {
+    const fetchMock = fetchWithSession(PRACTICE);
+    vi.stubGlobal("fetch", fetchMock);
+
+    const preferences = await updatePracticePreferences({
+      default_mode: "left",
+      initial_speed: 60,
+    });
+
+    expect(preferences).toEqual(PRACTICE);
+    const call = fetchMock.mock.calls.find(([url]) =>
+      String(url).includes("/api/v1/me/practice-preferences"),
+    ) as [string, RequestInit];
+    expect(call[1].method).toBe("PATCH");
+    expect((call[1].headers as Record<string, string>).Authorization).toBe(
+      "Bearer token-de-sesion",
+    );
+    expect(JSON.parse(call[1].body as string)).toEqual({
+      default_mode: "left",
+      initial_speed: 60,
+    });
+  });
+
+  it("sin sesión updatePracticePreferences falla con auth_missing_header", async () => {
+    vi.stubGlobal("fetch", fetchWithoutSession({}));
+
+    await expect(updatePracticePreferences({ wait_mode: false })).rejects.toMatchObject({
       code: "auth_missing_header",
       status: 401,
     });

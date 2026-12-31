@@ -24,6 +24,8 @@ export interface SettingsSelectProps {
 export interface SettingsSwitchProps {
   /** Estado que muestra el interruptor. */
   checked: boolean;
+  /** Si se omite, el interruptor queda inerte como en el esqueleto. */
+  onChange?: (checked: boolean) => void;
 }
 
 export interface SettingsChipsProps {
@@ -47,4 +49,6 @@ export interface SettingsSliderProps {
   min?: number;
   max?: number;
   unit?: string;
+  /** Si se omite, el slider queda inerte como en el esqueleto. */
+  onChange?: (value: number) => void;
 }

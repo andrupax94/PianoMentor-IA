@@ -23,6 +23,22 @@ export interface MusicProfile {
   weekly_goal_minutes: number;
 }
 
+/** Modo con el que se abre una pieza nueva (U-009.5). */
+export type PracticeDefaultMode = "observe" | "left" | "right" | "both_hands";
+
+/** Preferencias de práctica persistidas de la cuenta (U-009.5). */
+export interface PracticePreferences {
+  default_mode: PracticeDefaultMode;
+  wait_mode: boolean;
+  initial_speed: number;
+  metronome_enabled: boolean;
+  metronome_volume: number;
+  metronome_accent: boolean;
+  piano_volume: number;
+  hand_colors: boolean;
+  note_names: boolean;
+}
+
 export interface PieceMetadata {
   tracks: number | null;
   duration_seconds: number | null;
@@ -234,6 +250,7 @@ const ERROR_CODES = [  "invalid_extension",
   "auth_email_exists",
   "auth_email_unverified",
   "music_profile_update_empty",
+  "practice_preferences_update_empty",
   "invalid_chat_payload",
   "unknown_tool",
   "tool_failed",
@@ -445,6 +462,30 @@ export async function updateMusicProfile(changes: {
     throw new ApiError("auth_missing_header", "No hay una sesión activa.", 401);
   }
   return request<MusicProfile>("/api/v1/me/music-profile", {
+    method: "PATCH",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify(changes),
+  });
+}
+
+/** Lee las preferencias de práctica de la cuenta (U-009.5). */
+export async function getPracticePreferences(): Promise<PracticePreferences> {
+  const headers = await sessionHeaders();
+  if (!headers?.Authorization) {
+    throw new ApiError("auth_missing_header", "No hay una sesión activa.", 401);
+  }
+  return request<PracticePreferences>("/api/v1/me/practice-preferences", { headers });
+}
+
+/** Guarda los cambios de práctica; los campos omitidos no se tocan (U-009.5). */
+export async function updatePracticePreferences(
+  changes: Partial<PracticePreferences>,
+): Promise<PracticePreferences> {
+  const headers = await sessionHeaders();
+  if (!headers?.Authorization) {
+    throw new ApiError("auth_missing_header", "No hay una sesión activa.", 401);
+  }
+  return request<PracticePreferences>("/api/v1/me/practice-preferences", {
     method: "PATCH",
     headers: { ...headers, "Content-Type": "application/json" },
     body: JSON.stringify(changes),

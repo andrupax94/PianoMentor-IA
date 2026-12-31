@@ -645,3 +645,107 @@ def test_music_profile_rechaza_sin_sesion() -> None:
     response = client.get("/api/v1/me/music-profile")
     assert response.status_code == 401
     assert response.json()["detail"]["code"] == "auth_missing_header"
+
+
+# ------------------------- preferencias de práctica (U-009.5) -------------------------
+
+
+def test_get_practice_preferences_devuelve_defaults() -> None:
+    token = _login_manual("practica-default@ejemplo.com")
+
+    response = client.get("/api/v1/me/practice-preferences", headers=_auth(token))
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "default_mode": "both_hands",
+        "wait_mode": True,
+        "initial_speed": 80,
+        "metronome_enabled": True,
+        "metronome_volume": 70,
+        "metronome_accent": True,
+        "piano_volume": 70,
+        "hand_colors": True,
+        "note_names": False,
+    }
+
+
+def test_patch_practice_preferences_persiste_y_conserva_el_resto() -> None:
+    token = _login_manual("practica-guarda@ejemplo.com")
+
+    response = client.patch(
+        "/api/v1/me/practice-preferences",
+        headers=_auth(token),
+        json={
+            "default_mode": "left",
+            "wait_mode": False,
+            "initial_speed": 60,
+            "piano_volume": 35,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["default_mode"] == "left"
+    assert response.json()["wait_mode"] is False
+    assert response.json()["initial_speed"] == 60
+    assert response.json()["piano_volume"] == 35
+    assert response.json()["metronome_enabled"] is True
+
+    partial = client.patch(
+        "/api/v1/me/practice-preferences",
+        headers=_auth(token),
+        json={"note_names": True},
+    )
+    assert partial.status_code == 200
+    assert partial.json()["note_names"] is True
+    assert partial.json()["default_mode"] == "left"
+    assert partial.json()["initial_speed"] == 60
+
+    reread = client.get("/api/v1/me/practice-preferences", headers=_auth(token))
+    assert reread.status_code == 200
+    assert reread.json()["default_mode"] == "left"
+    assert reread.json()["wait_mode"] is False
+    assert reread.json()["initial_speed"] == 60
+    assert reread.json()["piano_volume"] == 35
+    assert reread.json()["note_names"] is True
+
+
+def test_patch_practice_preferences_valida_modo_y_rangos() -> None:
+    token = _login_manual("practica-valida@ejemplo.com")
+
+    bad_mode = client.patch(
+        "/api/v1/me/practice-preferences",
+        headers=_auth(token),
+        json={"default_mode": "boca"},
+    )
+    assert bad_mode.status_code == 422
+
+    bad_speed = client.patch(
+        "/api/v1/me/practice-preferences",
+        headers=_auth(token),
+        json={"initial_speed": 20},
+    )
+    assert bad_speed.status_code == 422
+
+    bad_volume = client.patch(
+        "/api/v1/me/practice-preferences",
+        headers=_auth(token),
+        json={"piano_volume": 150},
+    )
+    assert bad_volume.status_code == 422
+
+
+def test_patch_practice_preferences_rechaza_cuerpo_vacio() -> None:
+    token = _login_manual("practica-vacio@ejemplo.com")
+
+    response = client.patch(
+        "/api/v1/me/practice-preferences", headers=_auth(token), json={}
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "practice_preferences_update_empty"
+
+
+def test_practice_preferences_rechaza_sin_sesion() -> None:
+    response = client.get("/api/v1/me/practice-preferences")
+    assert response.status_code == 401
+    assert response.json()["detail"]["code"] == "auth_missing_header"

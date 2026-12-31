@@ -674,6 +674,34 @@ class MusicProfileUpdateRequest(BaseModel):
         return cleaned
 
 
+class PracticePreferencesResponse(BaseModel):
+    """Preferencias de práctica visibles en /ajustes/practica (U-009.5)."""
+
+    default_mode: Literal["observe", "left", "right", "both_hands"] = "both_hands"
+    wait_mode: bool = True
+    initial_speed: int = 80
+    metronome_enabled: bool = True
+    metronome_volume: int = 70
+    metronome_accent: bool = True
+    piano_volume: int = 70
+    hand_colors: bool = True
+    note_names: bool = False
+
+
+class PracticePreferencesUpdateRequest(BaseModel):
+    """Cambios de práctica; los campos omitidos conservan su valor."""
+
+    default_mode: Literal["observe", "left", "right", "both_hands"] | None = None
+    wait_mode: bool | None = None
+    initial_speed: int | None = Field(default=None, ge=50, le=100)
+    metronome_enabled: bool | None = None
+    metronome_volume: int | None = Field(default=None, ge=0, le=100)
+    metronome_accent: bool | None = None
+    piano_volume: int | None = Field(default=None, ge=0, le=100)
+    hand_colors: bool | None = None
+    note_names: bool | None = None
+
+
 class PasswordUpdateRequest(BaseModel):
     """Crear o cambiar la contraseña de la cuenta autenticada (U-009.4)."""
 

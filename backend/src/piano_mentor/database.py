@@ -261,6 +261,36 @@ def update_user_music_profile(
     return _user_row(conn, google_sub)
 
 
+def update_user_practice_preferences(
+    conn: sqlite3.Connection,
+    google_sub: str,
+    changes: Mapping[str, object],
+) -> sqlite3.Row | None:
+    """Mezcla los cambios de práctica en users.preferences (JSON, U-009.5)."""
+    row = _user_row(conn, google_sub)
+    if row is None:
+        return None
+    stored: dict[str, object] = {}
+    raw = row["preferences"]
+    if isinstance(raw, str) and raw.strip():
+        try:
+            parsed = json.loads(raw)
+        except (TypeError, ValueError):
+            parsed = {}
+        if isinstance(parsed, dict):
+            stored = parsed
+    practice = stored.get("practice")
+    merged_practice = dict(practice) if isinstance(practice, dict) else {}
+    merged_practice.update(changes)
+    stored["practice"] = merged_practice
+    conn.execute(
+        "UPDATE users SET preferences = ?, updated_at = datetime('now') WHERE google_sub = ?",
+        (json.dumps(stored, ensure_ascii=False), google_sub),
+    )
+    conn.commit()
+    return _user_row(conn, google_sub)
+
+
 def update_user_password(
     conn: sqlite3.Connection,
     google_sub: str,

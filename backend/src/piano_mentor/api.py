@@ -61,6 +61,7 @@ from .database import (
     set_piece_symbols,
     update_pending_registration,
     update_user_music_profile,
+    update_user_practice_preferences,
     upsert_user,
 )
 from .evaluation import DEFAULT_TOLERANCE_MS, EvaluationService, resolve_measure_window
@@ -105,6 +106,8 @@ from .schemas import (
     MusicProfileUpdateRequest,
     PasswordUpdateRequest,
     PasswordUpdateResponse,
+    PracticePreferencesResponse,
+    PracticePreferencesUpdateRequest,
     ProfileUpdateRequest,
     ProfileUpdateResponse,
     ChatMessageRequest,
@@ -861,6 +864,100 @@ def update_music_profile(
             detail={"code": "user_not_found", "message": "No existe la cuenta."},
         )
     return _music_profile_from_row(row)
+
+
+PRACTICE_OPENING_MODES = ("observe", "left", "right", "both_hands")
+DEFAULT_PRACTICE_INITIAL_SPEED = 80
+DEFAULT_PRACTICE_VOLUME = 70
+
+
+def _practice_preferences_from_row(row) -> PracticePreferencesResponse:
+    """Construye las preferencias de práctica desde users.preferences (U-009.5)."""
+    raw = row["preferences"]
+    stored: dict[str, object] = {}
+    if isinstance(raw, str) and raw.strip():
+        try:
+            parsed = json.loads(raw)
+        except (TypeError, ValueError):
+            parsed = {}
+        if isinstance(parsed, dict):
+            stored = parsed
+    practice = stored.get("practice")
+    data = practice if isinstance(practice, dict) else {}
+
+    def _bool(key: str, default: bool) -> bool:
+        value = data.get(key)
+        return value if isinstance(value, bool) else default
+
+    def _int_in(key: str, minimum: int, maximum: int, default: int) -> int:
+        value = data.get(key)
+        if (
+            isinstance(value, int)
+            and not isinstance(value, bool)
+            and minimum <= value <= maximum
+        ):
+            return value
+        return default
+
+    raw_mode = data.get("default_mode")
+    default_mode = raw_mode if raw_mode in PRACTICE_OPENING_MODES else "both_hands"
+    return PracticePreferencesResponse(
+        default_mode=default_mode,
+        wait_mode=_bool("wait_mode", True),
+        initial_speed=_int_in(
+            "initial_speed", 50, 100, DEFAULT_PRACTICE_INITIAL_SPEED
+        ),
+        metronome_enabled=_bool("metronome_enabled", True),
+        metronome_volume=_int_in(
+            "metronome_volume", 0, 100, DEFAULT_PRACTICE_VOLUME
+        ),
+        metronome_accent=_bool("metronome_accent", True),
+        piano_volume=_int_in("piano_volume", 0, 100, DEFAULT_PRACTICE_VOLUME),
+        hand_colors=_bool("hand_colors", True),
+        note_names=_bool("note_names", False),
+    )
+
+
+@router.get("/me/practice-preferences", response_model=PracticePreferencesResponse)
+def get_practice_preferences(
+    authorization: str | None = Header(default=None),
+) -> PracticePreferencesResponse:
+    """Devuelve las preferencias de práctica de la cuenta autenticada."""
+    current = _current_user(authorization)
+    with open_db() as conn:
+        row = find_user_by_google_sub(conn, current.id)
+    if row is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "user_not_found", "message": "No existe la cuenta."},
+        )
+    return _practice_preferences_from_row(row)
+
+
+@router.patch("/me/practice-preferences", response_model=PracticePreferencesResponse)
+def update_practice_preferences(
+    payload: PracticePreferencesUpdateRequest,
+    authorization: str | None = Header(default=None),
+) -> PracticePreferencesResponse:
+    """Actualiza las preferencias de práctica enviadas (U-009.5)."""
+    current = _current_user(authorization)
+    changes = payload.model_dump(exclude_none=True)
+    if not changes:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "practice_preferences_update_empty",
+                "message": "No hay cambios en las preferencias de práctica.",
+            },
+        )
+    with open_db() as conn:
+        row = update_user_practice_preferences(conn, current.id, changes)
+    if row is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "user_not_found", "message": "No existe la cuenta."},
+        )
+    return _practice_preferences_from_row(row)
 
 
 @router.post("/me/password", response_model=PasswordUpdateResponse)

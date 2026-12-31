@@ -62,9 +62,9 @@ export function SettingsSelect({ value, options, onChange }: SettingsSelectProps
   );
 }
 
-export function SettingsSwitch({ checked }: SettingsSwitchProps) {
-  return (
-    <span className="flex items-center gap-2">
+export function SettingsSwitch({ checked, onChange }: SettingsSwitchProps) {
+  const visual = (
+    <>
       <span
         aria-hidden="true"
         className={`inline-flex h-6 w-11 items-center rounded-full p-1 transition-colors ${
@@ -80,7 +80,21 @@ export function SettingsSwitch({ checked }: SettingsSwitchProps) {
       <span className={`text-xs font-semibold ${checked ? "text-primary" : "text-on-surface-variant"}`}>
         {checked ? "Activado" : "Desactivado"}
       </span>
-    </span>
+    </>
+  );
+  if (!onChange) {
+    return <span className="flex items-center gap-2">{visual}</span>;
+  }
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="flex items-center gap-2"
+    >
+      {visual}
+    </button>
   );
 }
 
@@ -138,17 +152,35 @@ export function SettingsButton({
   );
 }
 
-export function SettingsSlider({ value, min = 0, max = 100, unit = "%" }: SettingsSliderProps) {
+export function SettingsSlider({
+  value,
+  min = 0,
+  max = 100,
+  unit = "%",
+  onChange,
+}: SettingsSliderProps) {
+  const sliderClass = "h-1 w-40 accent-primary disabled:opacity-70";
   return (
     <span className="flex items-center gap-3">
-      <input
-        type="range"
-        min={min}
-        max={max}
-        defaultValue={value}
-        disabled
-        className="h-1 w-40 accent-primary disabled:opacity-70"
-      />
+      {onChange ? (
+        <input
+          type="range"
+          min={min}
+          max={max}
+          value={value}
+          onChange={(event) => onChange(Number(event.target.value))}
+          className={sliderClass}
+        />
+      ) : (
+        <input
+          type="range"
+          min={min}
+          max={max}
+          defaultValue={value}
+          disabled
+          className={sliderClass}
+        />
+      )}
       <span className="font-mono text-xs text-on-surface-variant">
         {value}
         {unit}
