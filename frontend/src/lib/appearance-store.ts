@@ -19,6 +19,12 @@ export interface AppearancePreferences {
 
 export const APPEARANCE_STORAGE_KEY = "piano-mentor:appearance";
 
+/** Clave de la esquina persistida de la burbuja del chat flotante (AgentDock). */
+export const MENTOR_BUBBLE_STORAGE_KEY = "pm-bubble-corner-chat";
+
+/** Evento de ventana que pide a las burbujas volver a su esquina inicial. */
+export const MENTOR_BUBBLE_RESET_EVENT = "pm-bubble-reset";
+
 export const DEFAULT_APPEARANCE: AppearancePreferences = {
   reduce_motion: false,
   text_size: "normal",
@@ -215,6 +221,28 @@ export function saveAppearance(
   applyAppearanceToDocument(next);
   emitAppearance();
   return next;
+}
+
+/**
+ * Borra la esquina persistida de la burbuja del mentor y avisa a las burbujas
+ * montadas para que vuelvan a la esquina por defecto (abajo a la derecha).
+ */
+export function resetMentorBubblePosition(): void {
+  const storage = browserStorage();
+  if (storage) {
+    try {
+      storage.removeItem(MENTOR_BUBBLE_STORAGE_KEY);
+    } catch {
+      // Almacenamiento bloqueado: la burbuja se reancla en memoria.
+    }
+  }
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+    try {
+      window.dispatchEvent(new Event(MENTOR_BUBBLE_RESET_EVENT));
+    } catch {
+      // Sin Event (entornos mínimos): no hay nada que emitir.
+    }
+  }
 }
 
 /** Vuelve a los defaults y borra la clave local. */

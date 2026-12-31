@@ -38,6 +38,21 @@
   border-right: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+/* U-009.6: densidad compacta de la cascada. Solo cambia el carril visual y el
+   grosor del bloque; el mapeo tiempo→altura y la columna de la tecla no se
+   tocan, así que las notas siguen alineadas con el teclado. */
+.grid[data-density="compact"] .lines {
+  background-image: repeating-linear-gradient(to bottom,
+      rgba(255, 255, 255, 0.045) 0,
+      rgba(255, 255, 255, 0.045) 1px,
+      transparent 1px,
+      transparent 28px);
+}
+
+.grid[data-density="compact"] .note {
+  border-radius: 2px;
+}
+
 /* --- Cuenta atrás 3-2-1 del arranque seekado (B-037.4) ---
    Cubre toda la cascada, centrada, sin capturar punteros. Cada número aparece
    pequeño, crece y se desvanece mientras se hace grande: el clásico 3, 2, 1

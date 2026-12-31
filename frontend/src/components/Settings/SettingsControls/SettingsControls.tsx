@@ -1,6 +1,7 @@
 // description: Controles base de los ajustes (input, select, switch, chips, botón y slider) en estado inerte.
 // context: U-009.2; dan forma al esqueleto sin lógica de guardado. La funcionalidad llega en U-009.3 y siguientes.
 
+import { playUiClick } from "../../../lib/ui-sounds";
 import type {
   SettingsButtonProps,
   SettingsChipsProps,
@@ -50,7 +51,10 @@ export function SettingsSelect({ value, options, onChange }: SettingsSelectProps
   return (
     <select
       value={value}
-      onChange={(event) => onChange(event.target.value)}
+      onChange={(event) => {
+        playUiClick();
+        onChange(event.target.value);
+      }}
       className={`${INPUT_BASE} w-full sm:w-56`}
     >
       {options.map((option) => (
@@ -90,7 +94,10 @@ export function SettingsSwitch({ checked, onChange }: SettingsSwitchProps) {
       type="button"
       role="switch"
       aria-checked={checked}
-      onClick={() => onChange(!checked)}
+      onClick={() => {
+        playUiClick();
+        onChange(!checked);
+      }}
       className="flex items-center gap-2"
     >
       {visual}
@@ -109,7 +116,10 @@ export function SettingsChips({ options, selected, onToggle }: SettingsChipsProp
             type="button"
             aria-pressed={active}
             disabled={!onToggle}
-            onClick={() => onToggle?.(option)}
+            onClick={() => {
+              playUiClick();
+              onToggle?.(option);
+            }}
             className={`rounded-full border px-3 py-1 text-xs font-semibold disabled:cursor-default ${
               active
                 ? "border-primary/40 bg-primary/15 text-primary"
@@ -144,7 +154,10 @@ export function SettingsButton({
     <button
       type={type}
       disabled={isDisabled}
-      onClick={onClick}
+      onClick={() => {
+        playUiClick();
+        onClick?.();
+      }}
       className={`rounded-lg border px-3 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-70 ${BUTTON_STYLES[variant]}`}
     >
       {children}

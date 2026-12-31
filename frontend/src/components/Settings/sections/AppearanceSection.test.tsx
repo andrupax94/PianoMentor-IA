@@ -22,6 +22,7 @@ describe("AppearanceSection", () => {
     );
     expect(html).toContain('<option value="Español" selected="">Español</option>');
 
+    expect(html).toContain("Restablecer");
     expect(html.match(/<button[^>]*role="switch"[^>]*aria-checked="false"/g)?.length).toBe(3);
     expect(html).not.toMatch(/<button[^>]*role="switch"[^>]*\sdisabled(?=[\s>=])/);
     // Solo el select de idioma queda inerte; texto, densidad y burbuja son editables.

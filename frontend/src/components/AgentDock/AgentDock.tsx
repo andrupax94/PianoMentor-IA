@@ -5,9 +5,17 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
+import {
+  MENTOR_BUBBLE_RESET_EVENT,
+  MENTOR_BUBBLE_STORAGE_KEY,
+  getAppearanceServerSnapshot,
+  getAppearanceSnapshot,
+  subscribeAppearance,
+} from "../../lib/appearance-store";
 import { isSessionLocation } from "../../lib/app-routes";
+import { playUiClick } from "../../lib/ui-sounds";
 import { useAppLocation } from "../../lib/use-app-routes";
 import { MentorChat } from "../MentorPanel/MentorChat/MentorChat";
 import styles from "./AgentDock.module.css";
@@ -55,10 +63,22 @@ export function AgentDock({ forceShow = false }: AgentDockProps) {
   /** Última ruta vista; si llega otra distinta, el usuario navegó de página. */
   const [lastPath, setLastPath] = useState<string | null>(null);
 
+  const bubblePosition = useSyncExternalStore(
+    subscribeAppearance,
+    getAppearanceSnapshot,
+    getAppearanceServerSnapshot,
+  ).bubble_position;
   const drag = useCornerBubbleDrag({
     open,
-    storageKey: "pm-bubble-corner-chat",
+    storageKey: MENTOR_BUBBLE_STORAGE_KEY,
     margin: 8,
+    preferredCorner:
+      bubblePosition === "bottom-left"
+        ? "bl"
+        : bubblePosition === "bottom-right"
+          ? "br"
+          : undefined,
+    resetEventName: MENTOR_BUBBLE_RESET_EVENT,
   });
 
   // El dock vive en el layout y no se desmonta al navegar, así que el cambio de
@@ -78,6 +98,7 @@ export function AgentDock({ forceShow = false }: AgentDockProps) {
     }
   }, []);
 
+  if (bubblePosition === "hidden") return null;
   if (!shouldShowDock(pathname, forceShow, location.search)) return null;
 
   return (
@@ -97,6 +118,7 @@ export function AgentDock({ forceShow = false }: AgentDockProps) {
         aria-controls="chat-flotante"
         onClick={() => {
           if (drag.consumeClickIfJustDragged()) return;
+          playUiClick();
           setOpen(true);
         }}
         hidden={open}

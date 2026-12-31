@@ -21,6 +21,10 @@ export interface CornerBubbleDragOptions {
   closedThresholdMs?: number;
   /** Umbral de long-press abierta (ms). @default 500 */
   openThresholdMs?: number;
+  /** Esquina que impone la preferencia de apariencia cuando cambia (U-009.6). */
+  preferredCorner?: Corner;
+  /** Evento de ventana que devuelve la burbuja a su esquina inicial (U-009.6). */
+  resetEventName?: string;
 }
 
 export interface CornerBubbleDragResult {
@@ -84,6 +88,8 @@ export function useCornerBubbleDrag(
     marginY: marginYOption,
     closedThresholdMs = 100,
     openThresholdMs = 500,
+    preferredCorner,
+    resetEventName,
   } = options;
   const marginX = marginXOption ?? margin;
   const marginY = marginYOption ?? margin;
@@ -91,12 +97,16 @@ export function useCornerBubbleDrag(
   const scopedKey = userId ? `${storageKey}:${userId}` : storageKey;
 
   const [corner, setCorner] = useState<Corner>(() => {
-    if (typeof window === "undefined") return "br";
-    const stored = window.localStorage.getItem(scopedKey);
-    if (stored === "tl" || stored === "tr" || stored === "bl" || stored === "br") {
-      return stored;
+    if (typeof window === "undefined") return preferredCorner ?? "br";
+    try {
+      const stored = window.localStorage.getItem(scopedKey);
+      if (stored === "tl" || stored === "tr" || stored === "bl" || stored === "br") {
+        return stored;
+      }
+    } catch {
+      // Almacenamiento bloqueado: se usa la esquina por defecto.
     }
-    return "br";
+    return preferredCorner ?? "br";
   });
 
   const [dragging, setDragging] = useState(false);
@@ -132,8 +142,29 @@ export function useCornerBubbleDrag(
   // Persistir la esquina por usuario.
   useEffect(() => {
     if (typeof window === "undefined") return;
-    window.localStorage.setItem(scopedKey, corner);
+    try {
+      window.localStorage.setItem(scopedKey, corner);
+    } catch {
+      // Sin almacenamiento: la esquina dura lo que la sesión.
+    }
   }, [corner, scopedKey]);
+
+  // U-009.6: la preferencia de apariencia manda cuando cambia (no al montar),
+  // para que arrastrar la burbuja siga funcionando entre cargas.
+  const lastPreferredRef = useRef<Corner | undefined>(preferredCorner);
+  useEffect(() => {
+    if (lastPreferredRef.current === preferredCorner) return;
+    lastPreferredRef.current = preferredCorner;
+    if (preferredCorner) setCorner(preferredCorner);
+  }, [preferredCorner]);
+
+  // U-009.6: restablecer la posición devuelve la burbuja a la esquina inicial.
+  useEffect(() => {
+    if (!resetEventName || typeof window === "undefined") return;
+    const onReset = () => setCorner("br");
+    window.addEventListener(resetEventName, onReset);
+    return () => window.removeEventListener(resetEventName, onReset);
+  }, [resetEventName]);
 
   // Posición: inicial, al cambiar esquina/estado, al redimensionar la ventana
   // y al crecer/encoger el propio panel (ResizeObserver), p. ej. al abrir la

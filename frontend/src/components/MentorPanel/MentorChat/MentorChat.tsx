@@ -15,6 +15,7 @@ import {
   typingStep,
 } from "../../../lib/agent-chat";
 import { hintMessage } from "../../../lib/agent-hint";
+import { playUiNotice } from "../../../lib/ui-sounds";
 import { INTERVALO_ESPERA_MS, fraseDeEspera } from "../../../lib/chat-espera";
 import {
   executeClientAction,
@@ -617,6 +618,7 @@ export function MentorChat({
     }
     setReply(outcome.reply);
     setError(outcome.error);
+    if (!outcome.error) playUiNotice();
     setBusy(false);
   }, [busy, input, router]);
 

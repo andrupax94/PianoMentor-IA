@@ -10,6 +10,7 @@ import {
   getAppearanceServerSnapshot,
   getAppearanceSnapshot,
   hydrateAppearance,
+  resetMentorBubblePosition,
   saveAppearance,
   subscribeAppearance,
   type AppearanceBubblePosition,
@@ -17,10 +18,15 @@ import {
   type AppearancePreferences,
   type AppearanceTextSize,
 } from "../../../lib/appearance-store";
+import { playUiNotice } from "../../../lib/ui-sounds";
 import { SettingsApplyBar } from "../SettingsApplyBar/SettingsApplyBar";
 import { SettingsCard } from "../SettingsCard/SettingsCard";
 import { SettingsRow } from "../SettingsRow/SettingsRow";
-import { SettingsSelect, SettingsSwitch } from "../SettingsControls/SettingsControls";
+import {
+  SettingsButton,
+  SettingsSelect,
+  SettingsSwitch,
+} from "../SettingsControls/SettingsControls";
 
 const TEXT_SIZE_OPTIONS: readonly { value: AppearanceTextSize; label: string }[] = [
   { value: "normal", label: "Normal" },
@@ -68,6 +74,7 @@ export function AppearanceSection() {
       setDraft(next);
       setSaveError(null);
       setSaveSuccess("Apariencia guardada.");
+      playUiNotice();
     } catch (error) {
       setSaveSuccess(null);
       setSaveError(
@@ -76,6 +83,16 @@ export function AppearanceSection() {
           : "No se pudo guardar la apariencia.",
       );
     }
+  };
+
+  /** Restablece la burbuja a su esquina inicial y persiste el cambio al momento. */
+  const handleResetBubble = () => {
+    resetMentorBubblePosition();
+    const next = saveAppearance({ bubble_position: "bottom-right" });
+    setDraft((current) => ({ ...current, bubble_position: next.bubble_position }));
+    setSaveError(null);
+    setSaveSuccess("Burbuja restablecida.");
+    playUiNotice();
   };
 
   const dirtyFields = APPEARANCE_KEYS.filter((key) => draft[key] !== saved[key]);
@@ -148,17 +165,22 @@ export function AppearanceSection() {
           label="Burbuja del mentor"
           hint="Posición en la que se ancla el chat flotante."
           control={
-            <SettingsSelect
-              value={
-                BUBBLE_OPTIONS.find((option) => option.value === draft.bubble_position)
-                  ?.label ?? "Esquina inferior derecha"
-              }
-              options={BUBBLE_OPTIONS.map((option) => option.label)}
-              onChange={(label) => {
-                const option = BUBBLE_OPTIONS.find((item) => item.label === label);
-                if (option) updateDraft({ bubble_position: option.value });
-              }}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <SettingsSelect
+                value={
+                  BUBBLE_OPTIONS.find((option) => option.value === draft.bubble_position)
+                    ?.label ?? "Esquina inferior derecha"
+                }
+                options={BUBBLE_OPTIONS.map((option) => option.label)}
+                onChange={(label) => {
+                  const option = BUBBLE_OPTIONS.find((item) => item.label === label);
+                  if (option) updateDraft({ bubble_position: option.value });
+                }}
+              />
+              <SettingsButton variant="secondary" onClick={handleResetBubble}>
+                Restablecer
+              </SettingsButton>
+            </div>
           }
         />
         <SettingsRow

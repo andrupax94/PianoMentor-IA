@@ -8,6 +8,12 @@
 
 import { useEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties } from "react";
 
+import {
+  getAppearanceServerSnapshot,
+  getAppearanceSnapshot,
+  subscribeAppearance,
+  type AppearanceCascadeDensity,
+} from "../../../lib/appearance-store";
 import { fallingNotes, type FallingNote } from "../../../lib/falling-notes";
 import { handColor, handOpacity, type AgentHand } from "../../../lib/hand-color";
 import { createKeyGeometry, type KeyGeometry } from "../../../lib/key-geometry";
@@ -30,6 +36,11 @@ const MIN_COLUMNS = 1;
 /** Altura mínima del bloque, para que una nota muy corta siga viéndose. */
 const MIN_BLOCK_PX = 2;
 
+/** Ancho relativo del bloque respecto a su tecla según la densidad (U-009.6). */
+export function cascadeNoteWidthScale(density: AppearanceCascadeDensity): number {
+  return density === "compact" ? 0.74 : 1;
+}
+
 /** Opacidad del bloque según velocity: más fuerte, más marcada la nota. */
 function noteOpacity(velocity: number): number {
   const clamped = Math.min(Math.max(velocity, 0), 127);
@@ -48,9 +59,10 @@ function placeNote(
   layerHeight: number,
   agentHand: AgentHand | null,
   dimmedHand: "left" | "right" | null,
+  density: AppearanceCascadeDensity,
 ): void {
   const center = geometry.centerFraction(note.pitch);
-  const width = geometry.widthFraction(note.pitch);
+  const width = geometry.widthFraction(note.pitch) * cascadeNoteWidthScale(density);
   const blockHeight = Math.max(MIN_BLOCK_PX, (note.duration_s / horizon_s) * layerHeight);
   block.style.left = `${(center - width / 2) * 100}%`;
   block.style.width = `${width * 100}%`;
@@ -90,6 +102,11 @@ export function NoteFallGrid({
   restPreview = false,
 }: NoteFallGridProps) {
   const { fromKey, toKey } = useVisibleRange();
+  const density = useSyncExternalStore(
+    subscribeAppearance,
+    getAppearanceSnapshot,
+    getAppearanceServerSnapshot,
+  ).cascade_density;
   const columns = Math.max(MIN_COLUMNS, countWhiteKeys(fromKey, toKey));
   const geometry = useMemo(() => createKeyGeometry(fromKey, toKey), [fromKey, toKey]);
   const lines = useMemo(() => Array.from({ length: columns }, (_, index) => index), [columns]);
@@ -219,6 +236,7 @@ export function NoteFallGrid({
           heightRef.current,
           agentHandRef.current,
           dimmedHandRef.current,
+          density,
         );
       }
       // Fuera de la ventana: se recicla el bloque.
@@ -234,10 +252,10 @@ export function NoteFallGrid({
     frame = window.requestAnimationFrame(step);
     // Solo se cancela el bucle; al desmontar los bloques se van con su contenedor.
     return () => window.cancelAnimationFrame(frame);
-  }, [status, scrubbing, restPreview]);
+  }, [status, scrubbing, restPreview, density]);
 
   return (
-    <div className={styles.grid} aria-label="Notas cayendo">
+    <div className={styles.grid} data-density={density} aria-label="Notas cayendo">
       {/* El inset iguala las líneas al área de teclas: SvgKeyboard deja 8 u de margen. */}
       <div
         className={styles.lines}

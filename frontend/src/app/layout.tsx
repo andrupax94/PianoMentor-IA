@@ -4,6 +4,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { AgentDock } from "../components/AgentDock/AgentDock";
+import { AppearanceSync } from "../components/AppearanceSync";
 import { ChatSpotlight } from "../components/ChatSpotlight/ChatSpotlight";
 import { NativeShellBridge } from "../components/NativeShellBridge";
 import { APPEARANCE_BOOT_SCRIPT } from "../lib/appearance-store";
@@ -51,6 +52,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT_SCRIPT }}
         />
         {children}
+        {/* U-009.6: alinea el store de apariencia con localStorage tras hidratar. */}
+        <AppearanceSync />
         {/* Botón atrás nativo (no-op en web). */}
         <NativeShellBridge />
         {/* El chat del mentor en la página principal; flotante en el resto. */}

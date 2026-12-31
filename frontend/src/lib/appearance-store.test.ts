@@ -7,6 +7,8 @@ import {
   APPEARANCE_BOOT_SCRIPT,
   APPEARANCE_STORAGE_KEY,
   DEFAULT_APPEARANCE,
+  MENTOR_BUBBLE_RESET_EVENT,
+  MENTOR_BUBBLE_STORAGE_KEY,
   appearanceAttributes,
   applyAppearanceToDocument,
   getAppearanceSnapshot,
@@ -14,6 +16,7 @@ import {
   normalizeAppearance,
   parseAppearanceStorage,
   resetAppearance,
+  resetMentorBubblePosition,
   saveAppearance,
   type AppearancePreferences,
 } from "./appearance-store";
@@ -193,5 +196,20 @@ describe("store de apariencia", () => {
     expect(getAppearanceSnapshot()).toEqual(DEFAULT_APPEARANCE);
     expect(storage.getItem(APPEARANCE_STORAGE_KEY)).toBeNull();
     expect(doc.attributes["data-ui-sounds"]).toBe("false");
+  });
+
+  it("restablece la burbuja: borra su esquina guardada y emite el evento", () => {
+    const storage = fakeStorage({
+      [MENTOR_BUBBLE_STORAGE_KEY]: "tl",
+    });
+    const dispatchEvent = vi.fn();
+    vi.stubGlobal("window", { localStorage: storage, dispatchEvent });
+
+    resetMentorBubblePosition();
+
+    expect(storage.getItem(MENTOR_BUBBLE_STORAGE_KEY)).toBeNull();
+    expect(dispatchEvent).toHaveBeenCalledTimes(1);
+    expect(dispatchEvent.mock.calls[0][0]).toBeInstanceOf(Event);
+    expect((dispatchEvent.mock.calls[0][0] as Event).type).toBe(MENTOR_BUBBLE_RESET_EVENT);
   });
 });
