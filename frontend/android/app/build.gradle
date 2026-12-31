@@ -7,14 +7,40 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// M-001.8: versionado centralizado (regla documentada en docs/issues/M-001/M-001.8.md).
+def versionProps = new Properties()
+def versionPropsFile = rootProject.file("version.properties")
+if (versionPropsFile.exists()) {
+    versionPropsFile.withReader("UTF-8") { reader -> versionProps.load(reader) }
+}
+def appVersionCode = (versionProps.getProperty("versionCode") ?: "1").toInteger()
+def appVersionName = versionProps.getProperty("versionName") ?: "1.0.0"
+
+// M-001.8: firma de release. Prioridad: variables de entorno (CI) y luego
+// frontend/android/keystore.properties (git-ignorado). El keystore vive fuera
+// del repositorio (E:/Proyectos/PianoMentor-secrets). Sin firma, assembleRelease
+// y bundleRelease fallan a propósito para no producir artefactos sin firmar.
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file("keystore.properties")
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withReader("UTF-8") { reader -> keystoreProps.load(reader) }
+}
+def releaseStoreFilePath = System.getenv("PM_KEYSTORE_FILE") ?: keystoreProps.getProperty("storeFile")
+def releaseStorePassword = System.getenv("PM_KEYSTORE_PASSWORD") ?: keystoreProps.getProperty("storePassword")
+def releaseKeyAlias = System.getenv("PM_KEY_ALIAS") ?: keystoreProps.getProperty("keyAlias")
+def releaseKeyPassword = System.getenv("PM_KEY_PASSWORD") ?: keystoreProps.getProperty("keyPassword")
+def releaseStoreFile = releaseStoreFilePath ? file(releaseStoreFilePath) : null
+def hasReleaseSigning = releaseStoreFile != null && releaseStoreFile.exists() &&
+    releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+
 android {
     namespace = "com.androsdev.pianomentoria.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.androsdev.pianomentoria.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0.0"
+        versionCode appVersionCode
+        versionName appVersionName
         // M-001.6: el teclado MIDI virtual de debug solo se habilita al
         // compilar con -PvirtualMidi=true (verificación sin teclado USB). Por
         // defecto queda desactivado para que un build debug normal no reciba
@@ -27,11 +53,39 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile releaseStoreFile
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
         }
+    }
+}
+
+// M-001.8: no permitir un APK/AAB de release sin firmar por descuido.
+gradle.taskGraph.whenReady { graph ->
+    def releaseArtifactTasks = graph.allTasks.findAll {
+        it.project == project && (it.name == "assembleRelease" || it.name == "bundleRelease")
+    }
+    if (!releaseArtifactTasks.isEmpty() && !hasReleaseSigning) {
+        throw new GradleException(
+            "Falta la firma de release (M-001.8): crea frontend/android/keystore.properties " +
+            "(git-ignorado) con storeFile/storePassword/keyAlias/keyPassword o define " +
+            "PM_KEYSTORE_FILE, PM_KEYSTORE_PASSWORD, PM_KEY_ALIAS y PM_KEY_PASSWORD. " +
+            "El keystore de release está en E:/Proyectos/PianoMentor-secrets (fuera del repo)."
+        )
     }
 }
 

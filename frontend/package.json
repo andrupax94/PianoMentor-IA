@@ -12,8 +12,12 @@
     "samples": "node scripts/fetch-piano-samples.mjs",
     "generate:keyboard": "svgr --typescript --ref --out-dir src/components/PianoStage/Keyboard/SvgKeyboard public/assets/piano_virtual_88_pressed.svg",
     "mobile:assets": "node scripts/build-mobile-assets.mjs",
+    "store:assets": "node scripts/build-store-assets.mjs",
     "android:sync": "cap sync android",
-    "android:apk:debug": "cd android && gradlew.bat assembleDebug"
+    "android:apk:debug": "cd android && gradlew.bat assembleDebug",
+    "android:apk:release": "node scripts/build-android-release.mjs --apk",
+    "android:aab:release": "node scripts/build-android-release.mjs --aab",
+    "android:release": "node scripts/build-android-release.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",
