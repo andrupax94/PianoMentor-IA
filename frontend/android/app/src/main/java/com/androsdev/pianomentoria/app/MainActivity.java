@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -35,6 +36,13 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // M-001.7: BridgeActivity.onCreate llama a super.onCreate antes de su
+        // setTheme(AppTheme.NoActionBar), así que AppCompat crea la ActionBar
+        // nativa con el tema de lanzamiento y tapa la cabecera web (se come los
+        // toques de la hamburguesa y de Iniciar sesión). Fijamos el tema sin
+        // ActionBar y pedimos FEATURE_NO_TITLE ANTES de super.onCreate.
+        setTheme(R.style.AppTheme_NoActionBar);
+        supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         // M-001.5: edge-to-edge con barras transparentes e iconos claros desde
         // antes de crear el contenido (el tema de la app es oscuro).
         EdgeToEdge.enable(

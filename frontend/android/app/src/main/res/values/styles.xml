@@ -16,7 +16,15 @@
     </style>
 
 
+    <!-- M-001.7: BridgeActivity llama a super.onCreate antes de setTheme, así que
+         el ActionBar nativo se crea con este tema de lanzamiento. Theme.SplashScreen
+         hereda de un tema con ActionBar: sin windowActionBar=false / windowNoTitle
+         la ActionBar nativa tapa la cabecera web (título "PianoMentor AI" y logo)
+         y se come los toques de la hamburguesa y del botón de sesión. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>
