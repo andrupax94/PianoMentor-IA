@@ -23,6 +23,39 @@ export interface MusicProfile {
   weekly_goal_minutes: number;
 }
 
+/** Rol de la cuenta (U-009.3): solo admin puede entrar en el bloque de administración. */
+export type UserRole = "user" | "admin";
+
+/** Preferencias híbridas devueltas por GET /me (U-009.3). */
+export interface MePreferences {
+  practice: PracticePreferences;
+  music_profile: MusicProfile;
+}
+
+/** Perfil y preferencias de la cuenta autenticada (U-009.3). */
+export interface MeProfile {
+  id: string;
+  email: string | null;
+  name: string | null;
+  picture: string | null;
+  bubble_color: string | null;
+  level: string | null;
+  genres: string[];
+  role: UserRole;
+  email_verified: boolean;
+  preferences: MePreferences;
+}
+
+/** Cambios parciales de PUT /me/preferences (U-009.3). */
+export interface PreferencesUpdate {
+  practice?: Partial<PracticePreferences>;
+  music_profile?: {
+    genres?: string[];
+    default_hand?: MusicDefaultHand;
+    weekly_goal_minutes?: number;
+  };
+}
+
 /** Modo con el que se abre una pieza nueva (U-009.5). */
 export type PracticeDefaultMode = "observe" | "left" | "right" | "both_hands";
 
@@ -243,14 +276,17 @@ const ERROR_CODES = [  "invalid_extension",
   "auth_not_configured",
   "auth_invalid_token",
   "auth_invalid_credentials",
+  "auth_forbidden",
   "auth_invalid_email",
   "auth_weak_password",
   "auth_invalid_level",
   "auth_invalid_genre",
   "auth_email_exists",
   "auth_email_unverified",
+  "profile_update_empty",
   "music_profile_update_empty",
   "practice_preferences_update_empty",
+  "preferences_update_empty",
   "invalid_chat_payload",
   "unknown_tool",
   "tool_failed",
@@ -398,6 +434,12 @@ export interface AuthUser {
   has_password?: boolean;
   /** true si la cuenta está vinculada con Google (U-009.4). */
   google_linked?: boolean;
+  /** Rol de la cuenta (U-009.3). */
+  role?: UserRole;
+  /** Nivel de piano de solo lectura (U-009.3). */
+  level?: string | null;
+  /** Estado de verificación del correo (U-009.3). */
+  email_verified?: boolean;
 }
 
 /** Respuesta de POST /api/v1/auth/login, alineada con AuthLoginResponse de Pydantic. */
@@ -440,6 +482,46 @@ export async function updateProfile(changes: {
 /** Compatibilidad para el flujo anterior que solo actualizaba nombre. */
 export async function updateProfileName(name: string): Promise<ProfileUpdateResponse> {
   return updateProfile({ name });
+}
+
+/** Lee el perfil y las preferencias de la cuenta (U-009.3). */
+export async function getMe(): Promise<MeProfile> {
+  const headers = await sessionHeaders();
+  if (!headers?.Authorization) {
+    throw new ApiError("auth_missing_header", "No hay una sesión activa.", 401);
+  }
+  return request<MeProfile>("/api/v1/me", { headers });
+}
+
+/** Actualiza nombre y/o color y devuelve el perfil completo (U-009.3). */
+export async function updateMe(changes: {
+  name?: string;
+  bubble_color?: string;
+}): Promise<MeProfile> {
+  const headers = await sessionHeaders();
+  if (!headers?.Authorization) {
+    throw new ApiError("auth_missing_header", "No hay una sesión activa.", 401);
+  }
+  return request<MeProfile>("/api/v1/me", {
+    method: "PATCH",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify(changes),
+  });
+}
+
+/** Guarda práctica y/o perfil musical y devuelve las preferencias mezcladas (U-009.3). */
+export async function updatePreferences(
+  changes: PreferencesUpdate,
+): Promise<MePreferences> {
+  const headers = await sessionHeaders();
+  if (!headers?.Authorization) {
+    throw new ApiError("auth_missing_header", "No hay una sesión activa.", 401);
+  }
+  return request<MePreferences>("/api/v1/me/preferences", {
+    method: "PUT",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify(changes),
+  });
 }
 
 /** Lee el perfil musical de la cuenta (U-009.4). */

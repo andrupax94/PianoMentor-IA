@@ -103,6 +103,8 @@ describe("fetchSignedIn", () => {
         color: "#42be2c",
         hasPassword: false,
         googleLinked: false,
+        role: "user",
+        level: null,
       },
       accessToken: "token",
     });

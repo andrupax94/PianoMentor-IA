@@ -607,6 +607,9 @@ class AuthUser(BaseModel):
     # U-009.4: estado de seguridad para la tarjeta «Cuenta» de /ajustes.
     has_password: bool = False
     google_linked: bool = False
+    # U-009.3: rol y nivel (solo lectura) para el guard admin y el perfil.
+    role: Literal["user", "admin"] = "user"
+    level: str | None = None
 
 
 class ProfileUpdateRequest(BaseModel):
@@ -700,6 +703,43 @@ class PracticePreferencesUpdateRequest(BaseModel):
     piano_volume: int | None = Field(default=None, ge=0, le=100)
     hand_colors: bool | None = None
     note_names: bool | None = None
+
+
+class MePreferencesResponse(BaseModel):
+    """Preferencias híbridas devueltas por /me (U-009.3).
+
+    La práctica y el perfil musical viven en backend; la apariencia se mezcla
+    en cliente con localStorage.
+    """
+
+    practice: PracticePreferencesResponse = Field(default_factory=PracticePreferencesResponse)
+    music_profile: MusicProfileResponse = Field(default_factory=MusicProfileResponse)
+
+
+class MeResponse(BaseModel):
+    """Perfil y preferencias de la cuenta autenticada (U-009.3)."""
+
+    id: str
+    email: str | None = None
+    name: str | None = None
+    picture: str | None = None
+    bubble_color: str | None = None
+    level: str | None = None
+    genres: list[str] = Field(default_factory=list)
+    role: Literal["user", "admin"] = "user"
+    email_verified: bool = False
+    preferences: MePreferencesResponse = Field(default_factory=MePreferencesResponse)
+
+
+class UserPreferencesUpdateRequest(BaseModel):
+    """Cuerpo de PUT /me/preferences (U-009.3).
+
+    Cada bloque es opcional y reutiliza la validación de las secciones ya
+    existentes; las claves desconocidas se ignoran (extra ignore de Pydantic).
+    """
+
+    practice: PracticePreferencesUpdateRequest | None = None
+    music_profile: MusicProfileUpdateRequest | None = None
 
 
 class PasswordUpdateRequest(BaseModel):

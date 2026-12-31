@@ -33,6 +33,8 @@ export interface StoredSession {
     color: string | null;
     hasPassword?: boolean;
     googleLinked?: boolean;
+    role?: "user" | "admin";
+    level?: string | null;
   };
   accessToken: string;
   /** Milisegundos epoch del claim `exp` del JWT, o null si no se pudo leer. */
@@ -92,6 +94,8 @@ function toSessionInfo(user: AuthUser, accessToken: string): AuthSessionInfo {
       color: user.bubble_color,
       hasPassword: user.has_password ?? false,
       googleLinked: user.google_linked ?? false,
+      role: user.role === "admin" ? "admin" : "user",
+      level: user.level ?? null,
     },
     accessToken,
   });
@@ -106,6 +110,8 @@ function toStoredUser(user: AuthUser): StoredSession["user"] {
     color: user.bubble_color,
     hasPassword: user.has_password ?? false,
     googleLinked: user.google_linked ?? false,
+    role: user.role === "admin" ? "admin" : "user",
+    level: user.level ?? null,
   };
 }
 
@@ -245,6 +251,8 @@ export function createAndroidAuthProvider(deps: AndroidAuthDeps): AuthProvider {
           ...parsed.user,
           hasPassword: parsed.user.hasPassword === true,
           googleLinked: parsed.user.googleLinked === true,
+          role: parsed.user.role === "admin" ? "admin" : "user",
+          level: typeof parsed.user.level === "string" ? parsed.user.level : null,
         },
         accessToken: parsed.accessToken,
       };

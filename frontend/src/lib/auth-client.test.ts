@@ -20,6 +20,8 @@ const USER = {
   color: "#42be2c",
   hasPassword: true,
   googleLinked: false,
+  role: "user" as const,
+  level: null,
 };
 
 function makeProvider(overrides: Partial<AuthProvider> = {}): AuthProvider {

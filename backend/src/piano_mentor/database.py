@@ -203,6 +203,29 @@ def find_user_by_email(conn: sqlite3.Connection, email: str) -> sqlite3.Row | No
     ).fetchone()
 
 
+def ensure_configured_admin_role(
+    conn: sqlite3.Connection,
+    google_sub: str,
+    email: object,
+) -> None:
+    """Promueve a admin la cuenta cuyo correo coincide con ADMIN_EMAIL (U-009.3).
+
+    Es idempotente y solo actúa si `settings.admin_email` está definido; la
+    migración 0022 ya promueve la cuenta admin histórica.
+    """
+    configured = settings.admin_email.strip().lower()
+    if not configured or not email:
+        return
+    if str(email).strip().lower() != configured:
+        return
+    conn.execute(
+        "UPDATE users SET role = 'admin', updated_at = datetime('now') "
+        "WHERE google_sub = ? AND role <> 'admin'",
+        (google_sub,),
+    )
+    conn.commit()
+
+
 def update_user_profile(
     conn: sqlite3.Connection,
     google_sub: str,

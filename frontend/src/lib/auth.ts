@@ -34,6 +34,9 @@ declare module "next-auth" {
     /** Estado de seguridad de la cuenta (U-009.4). */
     hasPassword?: boolean;
     googleLinked?: boolean;
+    /** Rol y nivel confirmados por el backend (U-009.3). */
+    role?: "user" | "admin";
+    level?: string | null;
   }
 
   interface JWT {
@@ -48,6 +51,9 @@ declare module "next-auth" {
     /** Estado de seguridad de la cuenta (U-009.4). */
     hasPassword?: boolean;
     googleLinked?: boolean;
+    /** Rol y nivel confirmados por el backend (U-009.3). */
+    role?: "user" | "admin";
+    level?: string | null;
   }
 }
 
@@ -84,6 +90,8 @@ const providers: Provider[] = [
           bubbleColor: data.user.bubble_color,
           hasPassword: data.user.has_password ?? false,
           googleLinked: data.user.google_linked ?? false,
+          role: data.user.role === "admin" ? "admin" : "user",
+          level: data.user.level ?? null,
         };
       } catch {
         // Credenciales erróneas, correo desconocido o cuenta de Google
@@ -114,6 +122,8 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           token.color = registered.bubble_color ?? null;
           token.hasPassword = registered.has_password === true;
           token.googleLinked = registered.google_linked === true;
+          token.role = registered.role === "admin" ? "admin" : "user";
+          token.level = registered.level ?? null;
         }
       }
       // Vía contraseña: authorize ya validó y el backend devolvió el token.
@@ -123,6 +133,8 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         token.color = user.bubbleColor ?? null;
         token.hasPassword = user.hasPassword === true;
         token.googleLinked = user.googleLinked === true;
+        token.role = user.role === "admin" ? "admin" : "user";
+        token.level = user.level ?? null;
         if (user.id) token.sub = user.id;
       }
       return token;
@@ -142,10 +154,14 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           token.color = profile.bubble_color ?? null;
           token.hasPassword = profile.has_password === true;
           token.googleLinked = profile.google_linked === true;
+          token.role = profile.role === "admin" ? "admin" : "user";
+          token.level = profile.level ?? null;
           session.user.name = profile.name ?? session.user.name;
           session.user.color = profile.bubble_color ?? null;
           session.user.hasPassword = profile.has_password === true;
           session.user.googleLinked = profile.google_linked === true;
+          session.user.role = profile.role === "admin" ? "admin" : "user";
+          session.user.level = profile.level ?? null;
           return session;
         }
       }
@@ -154,6 +170,8 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       session.user.color = typeof token.color === "string" ? token.color : null;
       session.user.hasPassword = typeof token.hasPassword === "boolean" ? token.hasPassword : false;
       session.user.googleLinked = typeof token.googleLinked === "boolean" ? token.googleLinked : false;
+      session.user.role = token.role === "admin" ? "admin" : "user";
+      session.user.level = typeof token.level === "string" ? token.level : null;
       return session;
     },
   },

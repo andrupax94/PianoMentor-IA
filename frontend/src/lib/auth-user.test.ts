@@ -32,8 +32,34 @@ describe("toAuthUserInfo", () => {
       color: "#2cbe5a",
       hasPassword: true,
       googleLinked: true,
+      role: "user",
+      level: null,
     });
     expect(accessToken).toBe("id_token_de_google");
+  });
+
+  it("propaga rol admin y nivel cuando el backend los confirma", () => {
+    const { user } = toAuthUserInfo({
+      user: {
+        id: "manual:admin@ejemplo.com",
+        email: "admin@ejemplo.com",
+        role: "admin",
+        level: "advanced",
+      },
+      accessToken: "token",
+    });
+
+    expect(user?.role).toBe("admin");
+    expect(user?.level).toBe("advanced");
+  });
+
+  it("cualquier rol desconocido cae a user", () => {
+    const { user } = toAuthUserInfo({
+      user: { id: "u1", role: "superadmin", level: null },
+      accessToken: "token",
+    });
+
+    expect(user?.role).toBe("user");
   });
 
   it("mantiene el color a null cuando la sesión aún no lo trae", () => {

@@ -35,12 +35,14 @@ def _load_corpus(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     load_catalog(CATALOG_FILE)
 
 
-def _token_for(email: str, sub: str) -> str:
+def _token_for(email: str, sub: str, role: str = "user") -> str:
     with open_db() as conn:
         upsert_user(
             conn,
             {"google_sub": sub, "email": email, "name": "Cuenta de prueba", "picture": None},
         )
+        conn.execute("UPDATE users SET role = ? WHERE google_sub = ?", (role, sub))
+        conn.commit()
     return create_pm_token(sub)
 
 
@@ -107,9 +109,9 @@ class TestPieceSymbolsAdmin:
         rival = _auth(_token_for(OTHER_EMAIL, "sub-otro"))
         forbidden = client.put("/api/v1/pieces/p45/symbols", json=payload, headers=rival)
         assert forbidden.status_code == 403
-        assert forbidden.json()["detail"]["code"] == "admin_required"
+        assert forbidden.json()["detail"]["code"] == "auth_forbidden"
 
-        admin = _auth(_token_for(ADMIN_EMAIL, "sub-admin"))
+        admin = _auth(_token_for(ADMIN_EMAIL, "sub-admin", role="admin"))
         changed = client.put("/api/v1/pieces/p45/symbols", json=payload, headers=admin)
         assert changed.status_code == 200
         assert changed.json() == {"piece_id": "p45", "hidden_symbols": ["rests", "accid"]}
@@ -123,7 +125,7 @@ class TestPieceSymbolsAdmin:
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
         _load_corpus(monkeypatch, tmp_path)
-        admin = _auth(_token_for(ADMIN_EMAIL, "sub-admin"))
+        admin = _auth(_token_for(ADMIN_EMAIL, "sub-admin", role="admin"))
 
         bad = client.put(
             "/api/v1/pieces/p45/symbols",

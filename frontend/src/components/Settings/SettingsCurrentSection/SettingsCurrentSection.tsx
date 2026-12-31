@@ -4,6 +4,7 @@
 import type { ReactElement } from "react";
 
 import { findSettingsSection } from "../settings-sections";
+import { SettingsAdminGate } from "../SettingsAdminGate/SettingsAdminGate";
 import { SettingsSection } from "../SettingsSection/SettingsSection";
 import { AccountSection } from "../sections/AccountSection";
 import { AdminAgentSection } from "../sections/AdminAgentSection";
@@ -44,7 +45,14 @@ export function SettingsCurrentSection({ slug }: SettingsCurrentSectionProps) {
   const section = findSettingsSection(slug);
   if (!section) return null;
   const Content = SETTINGS_SECTION_CONTENT[section.slug];
+  const content = Content ? <Content /> : null;
   return (
-    <SettingsSection section={section}>{Content ? <Content /> : null}</SettingsSection>
+    <SettingsSection section={section}>
+      {section.group === "admin" ? (
+        <SettingsAdminGate>{content}</SettingsAdminGate>
+      ) : (
+        content
+      )}
+    </SettingsSection>
   );
 }

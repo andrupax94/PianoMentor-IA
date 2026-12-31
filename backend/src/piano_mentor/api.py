@@ -17,6 +17,7 @@ from pathlib import Path
 from fastapi import (
     APIRouter,
     BackgroundTasks,
+    Depends,
     File,
     Header,
     HTTPException,
@@ -45,6 +46,7 @@ from .database import (
     count_agent_actions,
     create_auth_token,
     create_pending_registration,
+    ensure_configured_admin_role,
     find_existing_piece,
     find_piece_by_id,
     find_pieces,
@@ -102,6 +104,8 @@ from .schemas import (
     AuthResetPasswordResponse,
     AuthSessionResponse,
     AuthUser,
+    MePreferencesResponse,
+    MeResponse,
     MusicProfileResponse,
     MusicProfileUpdateRequest,
     PasswordUpdateRequest,
@@ -110,6 +114,7 @@ from .schemas import (
     PracticePreferencesUpdateRequest,
     ProfileUpdateRequest,
     ProfileUpdateResponse,
+    UserPreferencesUpdateRequest,
     ChatMessageRequest,
     ChatMessageResponse,
     ChordSummary,
@@ -681,6 +686,15 @@ def _id_token_from_header(authorization: str | None) -> str:
     return parts[1].strip()
 
 
+def _row_role(row) -> str:
+    """Rol válido de una fila de `users`; cualquier valor raro cae a user (U-009.3)."""
+    try:
+        raw = row["role"]
+    except (IndexError, KeyError):
+        raw = None
+    return raw if raw in ("user", "admin") else "user"
+
+
 def _auth_user_from_row(row) -> AuthUser:
     """Construye el AuthUser de la respuesta desde la fila de `users` (U-005)."""
     sub = str(row["google_sub"])
@@ -692,6 +706,8 @@ def _auth_user_from_row(row) -> AuthUser:
         bubble_color=row["bubble_color"],
         has_password=bool(row["password_hash"]),
         google_linked=not sub.startswith("manual:"),
+        role=_row_role(row),
+        level=row["level"],
     )
 
 
@@ -731,6 +747,8 @@ def _current_user(authorization: str | None):
                     "picture": claims.get("picture"),
                 },
             )
+            ensure_configured_admin_role(conn, str(row["google_sub"]), row["email"])
+            row = find_user_by_google_sub(conn, str(row["google_sub"])) or row
         return _auth_user_from_row(row)
 
     sub = str(claims.get("sub") or "")
@@ -741,12 +759,33 @@ def _current_user(authorization: str | None):
         )
     with open_db() as conn:
         row = find_user_by_google_sub(conn, sub)
+        if row is not None:
+            ensure_configured_admin_role(conn, sub, row["email"])
+            row = find_user_by_google_sub(conn, sub) or row
     if row is None:
         raise HTTPException(
             status_code=401,
             detail={"code": "auth_invalid_token", "message": "El usuario del token ya no existe"},
         )
     return _auth_user_from_row(row)
+
+
+def require_admin(authorization: str | None = Header(default=None)) -> AuthUser:
+    """Dependencia reutilizable para endpoints de administración (U-009.3).
+
+    Resuelve el usuario del Bearer (propaga su 401 si falta o es inválido) y
+    exige `role == "admin"`; el resto recibe 403 con código `auth_forbidden`.
+    """
+    user = _current_user(authorization)
+    if user.role != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": "auth_forbidden",
+                "message": "Se requieren permisos de administrador",
+            },
+        )
+    return user
 
 
 @router.post("/auth/session", response_model=AuthSessionResponse)
@@ -760,6 +799,32 @@ def auth_session(authorization: str | None = Header(default=None)) -> AuthSessio
     return AuthSessionResponse(user=_current_user(authorization))
 
 
+def _apply_profile_update(
+    current: AuthUser,
+    payload: ProfileUpdateRequest,
+):
+    """Valida y aplica nombre/color del perfil; devuelve la fila actualizada."""
+    name = payload.name.strip() if payload.name is not None else None
+    bubble_color = payload.bubble_color
+
+    if name is None and bubble_color is None:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "profile_update_empty", "message": "No hay cambios de perfil."},
+        )
+
+    from .database import update_user_profile
+
+    with open_db() as conn:
+        row = update_user_profile(conn, current.id, name=name, bubble_color=bubble_color)
+    if row is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "user_not_found", "message": "No existe la cuenta."},
+        )
+    return row
+
+
 @router.patch("/me/profile", response_model=ProfileUpdateResponse)
 def update_profile(
     payload: ProfileUpdateRequest,
@@ -767,18 +832,7 @@ def update_profile(
 ) -> ProfileUpdateResponse:
     """Actualiza el nombre visible de la cuenta autenticada."""
     current = _current_user(authorization)
-    name = payload.name.strip() if payload.name is not None else None
-    bubble_color = payload.bubble_color
-
-    if name is None and bubble_color is None:
-        raise HTTPException(status_code=422, detail={"code": "profile_update_empty", "message": "No hay cambios de perfil."})
-
-    from .database import update_user_profile
-
-    with open_db() as conn:
-        row = update_user_profile(conn, current.id, name=name, bubble_color=bubble_color)
-    if row is None:
-        raise HTTPException(status_code=404, detail={"code": "user_not_found", "message": "No existe la cuenta."})
+    row = _apply_profile_update(current, payload)
     return ProfileUpdateResponse(user=_auth_user_from_row(row))
 
 
@@ -960,6 +1014,110 @@ def update_practice_preferences(
     return _practice_preferences_from_row(row)
 
 
+def _me_preferences_from_row(row) -> MePreferencesResponse:
+    """Preferencias híbridas (práctica + perfil musical) desde `users` (U-009.3)."""
+    return MePreferencesResponse(
+        practice=_practice_preferences_from_row(row),
+        music_profile=_music_profile_from_row(row),
+    )
+
+
+def _me_from_row(row) -> MeResponse:
+    """Perfil y preferencias completos para GET/PATCH /me (U-009.3)."""
+    music = _music_profile_from_row(row)
+    return MeResponse(
+        id=str(row["google_sub"]),
+        email=row["email"],
+        name=row["name"],
+        picture=row["picture"],
+        bubble_color=row["bubble_color"],
+        level=row["level"],
+        genres=music.genres,
+        role=_row_role(row),
+        email_verified=bool(row["email_verified"]),
+        preferences=_me_preferences_from_row(row),
+    )
+
+
+def _me_row_or_404(google_sub: str):
+    with open_db() as conn:
+        row = find_user_by_google_sub(conn, google_sub)
+    if row is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "user_not_found", "message": "No existe la cuenta."},
+        )
+    return row
+
+
+@router.get("/me", response_model=MeResponse)
+def get_me(authorization: str | None = Header(default=None)) -> MeResponse:
+    """Devuelve perfil y preferencias de la cuenta con defaults (U-009.3)."""
+    current = _current_user(authorization)
+    return _me_from_row(_me_row_or_404(current.id))
+
+
+@router.patch("/me", response_model=MeResponse)
+def update_me(
+    payload: ProfileUpdateRequest,
+    authorization: str | None = Header(default=None),
+) -> MeResponse:
+    """Actualiza nombre y/o color de la cuenta y devuelve el perfil completo (U-009.3)."""
+    current = _current_user(authorization)
+    row = _apply_profile_update(current, payload)
+    return _me_from_row(row)
+
+
+@router.put("/me/preferences", response_model=MePreferencesResponse)
+def update_my_preferences(
+    payload: UserPreferencesUpdateRequest,
+    authorization: str | None = Header(default=None),
+) -> MePreferencesResponse:
+    """Guarda práctica y/o perfil musical con validación y defaults (U-009.3).
+
+    Ignora claves desconocidas (Pydantic extra ignore) y responde con el
+    estado completo mezclado; los campos omitidos conservan su valor.
+    """
+    current = _current_user(authorization)
+    practice_changes = (
+        payload.practice.model_dump(exclude_none=True)
+        if payload.practice is not None
+        else {}
+    )
+    music = payload.music_profile
+    music_changes = music.model_dump(exclude_none=True) if music is not None else {}
+    if not practice_changes and not music_changes:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "preferences_update_empty",
+                "message": "No hay cambios en las preferencias.",
+            },
+        )
+
+    with open_db() as conn:
+        row = find_user_by_google_sub(conn, current.id)
+        if row is None:
+            raise HTTPException(
+                status_code=404,
+                detail={"code": "user_not_found", "message": "No existe la cuenta."},
+            )
+        if practice_changes:
+            row = update_user_practice_preferences(conn, current.id, practice_changes) or row
+        if music_changes:
+            row = (
+                update_user_music_profile(
+                    conn,
+                    current.id,
+                    genres=music_changes.get("genres"),
+                    default_hand=music_changes.get("default_hand"),
+                    weekly_goal_minutes=music_changes.get("weekly_goal_minutes"),
+                )
+                or row
+            )
+    return _me_preferences_from_row(row)
+
+
 @router.post("/me/password", response_model=PasswordUpdateResponse)
 def update_password(
     payload: PasswordUpdateRequest,
@@ -1049,6 +1207,9 @@ def auth_login(payload: AuthLoginRequest) -> AuthLoginResponse:
 
     with open_db() as conn:
         row = find_user_by_email(conn, email)
+        if row is not None:
+            ensure_configured_admin_role(conn, str(row["google_sub"]), row["email"])
+            row = find_user_by_email(conn, email)
 
     if row is None or (
         not use_autologin and not verify_user_password(password, row["password_hash"])
@@ -1429,9 +1590,11 @@ def _piece_is_restricted(row) -> bool:
 
 
 def _may_see_restricted(user) -> bool:
-    """True si el usuario resuelto del header pertenece a `ADMIN_PIECE_EMAILS`."""
+    """True si el usuario es admin de rol o pertenece a `ADMIN_PIECE_EMAILS`."""
     if user is None:
         return False
+    if getattr(user, "role", "user") == "admin":
+        return True
     email = getattr(user, "email", None)
     if email is None and isinstance(user, dict):
         email = user.get("email")
@@ -1909,23 +2072,15 @@ def put_piece_symbols(
     piece_id: str,
     payload: PieceSymbolsUpdate,
     authorization: str | None = Header(default=None),
+    _admin: AuthUser = Depends(require_admin),
 ) -> PieceSymbolsResponse:
     """Cambia la simbología de una pieza: SOLO administrador (menú futuro).
 
     Guarda la configuración en la fila de la pieza (pieces.symbols). El menú
     de modificación de administración todavía no existe; este endpoint deja el
-    contrato listo y autorizado en el servidor.
+    contrato listo y autorizado en el servidor (rol admin de U-009.3).
     """
     ensure_catalog_loaded()
-    user = _current_user(authorization)
-    if not _may_see_restricted(user):
-        raise HTTPException(
-            status_code=403,
-            detail={
-                "code": "admin_required",
-                "message": "Solo el administrador puede modificar la simbología de las partituras",
-            },
-        )
     row = find_piece_by_id(piece_id)
     if row is None or not _can_serve_piece(row, authorization):
         raise _piece_not_found(piece_id)

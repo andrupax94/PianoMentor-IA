@@ -9,6 +9,7 @@ import {
   createSession,
   evaluateSession,
   getLlmChaos,
+  getMe,
   getMusicProfile,
   getPieceNotes,
   getPracticePreferences,
@@ -19,8 +20,10 @@ import {
   runAgentStep,
   sendAgentMessage,
   setLlmChaos,
+  updateMe,
   updateMusicProfile,
   updatePracticePreferences,
+  updatePreferences,
   updateProfile,
   updateSessionPracticeMode,
   uploadPiece,
@@ -873,6 +876,133 @@ describe("preferencias de práctica (U-009.5)", () => {
     await expect(updatePracticePreferences({ wait_mode: false })).rejects.toMatchObject({
       code: "auth_missing_header",
       status: 401,
+    });
+  });
+});
+
+describe("preferencias híbridas (U-009.3)", () => {
+  const PRACTICE = {
+    default_mode: "left" as const,
+    wait_mode: false,
+    initial_speed: 60,
+    metronome_enabled: true,
+    metronome_volume: 40,
+    metronome_accent: true,
+    piano_volume: 55,
+    hand_colors: true,
+    note_names: false,
+  };
+  const MUSIC = {
+    level: "intermediate",
+    genres: ["Jazz"],
+    default_hand: "left" as const,
+    weekly_goal_minutes: 120,
+  };
+  const ME = {
+    id: "u1",
+    email: "u1@ejemplo.com",
+    name: "Uno",
+    picture: null,
+    bubble_color: "#f5a623",
+    level: "intermediate",
+    genres: ["Jazz"],
+    role: "admin" as const,
+    email_verified: true,
+    preferences: { practice: PRACTICE, music_profile: MUSIC },
+  };
+
+  function fetchWithSession(body: unknown) {
+    return vi.fn().mockImplementation((url: string | URL | Request) => {
+      const isSession = String(url).includes("/api/auth/session");
+      return Promise.resolve(
+        new Response(
+          JSON.stringify(
+            isSession ? { user: { id: "u1" }, accessToken: "token-de-sesion" } : body,
+          ),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+    });
+  }
+
+  it("getMe lee GET /api/v1/me con Bearer", async () => {
+    const fetchMock = fetchWithSession(ME);
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getMe()).resolves.toEqual(ME);
+    const call = fetchMock.mock.calls.find(([url]) =>
+      String(url).endsWith("/api/v1/me"),
+    ) as [string, RequestInit];
+    expect((call[1].headers as Record<string, string>).Authorization).toBe(
+      "Bearer token-de-sesion",
+    );
+  });
+
+  it("updateMe manda PATCH /api/v1/me con los cambios", async () => {
+    const fetchMock = fetchWithSession(ME);
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(updateMe({ name: "Uno", bubble_color: "#a4d1fd" })).resolves.toEqual(ME);
+    const call = fetchMock.mock.calls.find(([url]) =>
+      String(url).endsWith("/api/v1/me"),
+    ) as [string, RequestInit];
+    expect(call[1].method).toBe("PATCH");
+    expect(JSON.parse(call[1].body as string)).toEqual({
+      name: "Uno",
+      bubble_color: "#a4d1fd",
+    });
+  });
+
+  it("updatePreferences manda PUT /api/v1/me/preferences y devuelve las preferencias", async () => {
+    const response = { practice: PRACTICE, music_profile: MUSIC };
+    const fetchMock = fetchWithSession(response);
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      updatePreferences({
+        practice: { wait_mode: false, initial_speed: 60 },
+        music_profile: { default_hand: "left", weekly_goal_minutes: 120 },
+      }),
+    ).resolves.toEqual(response);
+    const call = fetchMock.mock.calls.find(([url]) =>
+      String(url).includes("/api/v1/me/preferences"),
+    ) as [string, RequestInit];
+    expect(call[1].method).toBe("PUT");
+    expect(JSON.parse(call[1].body as string)).toEqual({
+      practice: { wait_mode: false, initial_speed: 60 },
+      music_profile: { default_hand: "left", weekly_goal_minutes: 120 },
+    });
+  });
+
+  it("sin sesión getMe y updatePreferences fallan con auth_missing_header", async () => {
+    vi.stubGlobal("fetch", fetchWithoutSession({}));
+    await expect(getMe()).rejects.toMatchObject({ code: "auth_missing_header", status: 401 });
+    await expect(updatePreferences({ practice: { wait_mode: false } })).rejects.toMatchObject({
+      code: "auth_missing_header",
+      status: 401,
+    });
+  });
+
+  it("un 403 auth_forbidden se traduce a ApiError estable", async () => {
+    const fetchMock = vi.fn().mockImplementation((url: string | URL | Request) => {
+      const isSession = String(url).includes("/api/auth/session");
+      return Promise.resolve(
+        new Response(
+          JSON.stringify(
+            isSession
+              ? { user: { id: "u1" }, accessToken: "token" }
+              : { detail: { code: "auth_forbidden", message: "Solo admin" } },
+          ),
+          { status: isSession ? 200 : 403, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getMe()).rejects.toMatchObject({
+      code: "auth_forbidden",
+      status: 403,
+      message: "Solo admin",
     });
   });
 });

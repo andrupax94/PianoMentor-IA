@@ -110,6 +110,8 @@ describe("proveedor Android", () => {
       color: USER.bubble_color,
       hasPassword: true,
       googleLinked: false,
+      role: "user",
+      level: null,
     });
 
     const session = await provider.readSession();
@@ -122,6 +124,8 @@ describe("proveedor Android", () => {
         color: USER.bubble_color,
         hasPassword: true,
         googleLinked: false,
+        role: "user",
+        level: null,
       },
       accessToken: fakeJwt(1_000_000),
     });

@@ -49,6 +49,8 @@ describe("proveedor web (NextAuth)", () => {
         color: "#111111",
         hasPassword: false,
         googleLinked: false,
+        role: "user",
+        level: null,
       },
       accessToken: "id-token",
     });

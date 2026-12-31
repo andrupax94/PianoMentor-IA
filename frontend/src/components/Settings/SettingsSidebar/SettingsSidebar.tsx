@@ -5,6 +5,7 @@
 
 import Link from "next/link";
 
+import { useAdminAccess } from "../../../lib/use-admin-access";
 import { useAppLocation } from "../../../lib/use-app-routes";
 import {
   SETTINGS_GROUPS,
@@ -45,10 +46,17 @@ function NavItem({ section, active }: { section: SettingsSectionDef; active: boo
   );
 }
 
-function NavItems({ activeSlug }: { activeSlug?: string }) {
+function NavItems({
+  activeSlug,
+  showAdmin,
+}: {
+  activeSlug?: string;
+  showAdmin: boolean;
+}) {
   return (
     <>
       {SETTINGS_GROUPS.map((group) => {
+        if (group.id === "admin" && !showAdmin) return null;
         const entries = sectionsOf(group.id);
         return (
           <div key={group.id}>
@@ -81,6 +89,7 @@ export function SettingsSidebar({ activeSlug }: SettingsSidebarProps) {
   const location = useAppLocation();
   const active = activeSlug ?? resolveActiveSlugFromLocation(location);
   const current = findSettingsSection(active);
+  const showAdmin = useAdminAccess() === "allowed";
 
   return (
     <aside className="w-full shrink-0 border-b border-outline-variant/30 bg-surface-container-lowest p-4 md:sticky md:top-[76px] md:h-[calc(100vh-76px)] md:w-72 md:overflow-y-auto md:border-b-0 md:border-r md:p-6 lg:w-80">
@@ -121,12 +130,12 @@ export function SettingsSidebar({ activeSlug }: SettingsSidebarProps) {
           </span>
         </summary>
         <nav className="mt-5 space-y-7" aria-label="Secciones de ajustes">
-          <NavItems activeSlug={active} />
+          <NavItems activeSlug={active} showAdmin={showAdmin} />
         </nav>
       </details>
 
       <nav className="hidden space-y-7 md:block" aria-label="Secciones de ajustes">
-        <NavItems activeSlug={active} />
+        <NavItems activeSlug={active} showAdmin={showAdmin} />
       </nav>
 
       <div className="mt-8 hidden items-center justify-between border-t border-outline-variant/30 pt-4 text-xs text-on-surface-variant md:flex">
