@@ -2,6 +2,7 @@
 /* context: B-006.4; simplicidad primero. */
 
 .stage {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -11,4 +12,39 @@
   /* Crece para abarcar todo el espacio disponible bajo el transporte. */
   flex: 1;
   min-height: 0;
+}
+
+/* 2026-12-31: barra de progreso de la canción en el top:0 de la cascada
+   (estilo YouTube): 3 px, dorada, sin capturar punteros. En escritorio se
+   oculta porque ya existe ProgressBar en el PlayerBar. */
+.progressTrack {
+  display: none;
+}
+
+@media (max-width: 1200px) {
+  .progressTrack {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: block;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+  }
+
+  .progressFill {
+    display: block;
+    height: 100%;
+    border-radius: 0 2px 2px 0;
+    background: var(--gradient2);
+    transition: width 0.15s linear;
+  }
+}
+
+@media (max-width: 1200px) and (prefers-reduced-motion: reduce) {
+  .progressFill {
+    transition: none;
+  }
 }

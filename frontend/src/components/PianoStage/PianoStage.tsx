@@ -18,15 +18,31 @@ export function PianoStage({
   agentHand = null,
   dimmedHand = null,
   restPreview = false,
+  progress = 0,
+  overlay = null,
 }: PianoStageProps) {
   // El schedule solo se reconstruye al cambiar de pieza o de factor (no en cada tick).
   const schedule = useMemo(
     () => buildSchedule(player.notes, player.tempoFactor),
     [player.notes, player.tempoFactor],
   );
+  const progressClamped = Math.min(Math.max(progress, 0), 100);
 
   return (
     <section className={styles.stage} aria-label="Piano">
+      {/* 2026-12-31: barra de progreso fina (3 px) en el top:0 de la cascada al
+          estilo YouTube; sustituye a ProgressBar del PlayerBar en ≤1200 px. */}
+      <div
+        className={styles.progressTrack}
+        role="progressbar"
+        aria-label="Progreso de reproducción"
+        aria-valuenow={Math.round(progressClamped)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <span className={styles.progressFill} style={{ width: `${progressClamped}%` }} />
+      </div>
+      {overlay}
       <NoteFallGrid
         octaves={octaves}
         schedule={schedule}

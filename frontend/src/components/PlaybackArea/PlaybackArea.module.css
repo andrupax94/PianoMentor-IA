@@ -10,3 +10,12 @@
   flex: 1;
   min-height: 0;
 }
+
+/* 2026-12-31: envuelve ScoreStrip para anclar ScoreTools (tempo + modo espera)
+   arriba a la derecha de la partitura sin editar la vertical partitura. */
+.scoreWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}

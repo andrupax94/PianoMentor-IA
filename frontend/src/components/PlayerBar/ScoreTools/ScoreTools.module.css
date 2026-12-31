@@ -1,0 +1,137 @@
+/* description: Estilos de los controles de partitura de tablet/móvil (≤1200 px): píldoras blancas translúcidas como «Símbolos» (tempo editable + botón de modo espera con estado dorado), colocadas a la izquierda de los botones de la franja; ocultos en escritorio. */
+/* context: 2026-12-31; se posicionan respecto a .scoreWrap de PlaybackArea, no dentro de ScoreStrip. right: 129px deja 6 px de aire con el botón «Símbolos» (ocultar 34 + 8 + Símbolos 71 + 6 de separación + 10 de margen derecho = 129). */
+
+.tools {
+  display: none;
+}
+
+@media (max-width: 1200px) {
+  .tools {
+    position: absolute;
+    top: 8px;
+    right: 129px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.tempoPill,
+.pill {
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  border: 1px solid rgba(12, 24, 41, 0.25);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.85);
+  color: rgba(12, 24, 41, 0.8);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0.85;
+  transition: opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.pill {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pill:hover,
+.tempoPill:hover,
+.tempoPill:focus-within {
+  opacity: 1;
+  border-color: var(--gold);
+}
+
+.pill:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.waitOn {
+  background: rgba(245, 166, 35, 0.85);
+  border-color: rgba(12, 24, 41, 0.35);
+  color: #0c1829;
+  opacity: 1;
+}
+
+.waitDot {
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(12, 24, 41, 0.35);
+}
+
+.waitOn .waitDot {
+  background: #0c1829;
+}
+
+.tempoIcon {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  background-color: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.tempoLabel {
+  font-weight: 600;
+}
+
+.tempoInput {
+  width: 34px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: right;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.tempoInput::-webkit-outer-spin-button,
+.tempoInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.tempoInput:focus {
+  outline: none;
+}
+
+.tempoValue {
+  font-weight: 700;
+}
+
+@media (max-width: 520px) {
+  .tools {
+    gap: 4px;
+  }
+
+  .tempoPill,
+  .pill {
+    padding: 0 7px;
+    gap: 4px;
+  }
+
+  .tempoLabel {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tempoPill,
+  .pill {
+    transition: none;
+  }
+}

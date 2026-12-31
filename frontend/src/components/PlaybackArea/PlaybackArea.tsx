@@ -26,10 +26,13 @@ import { START_LEAD_S } from "../../lib/practice-gate";
 import { nowPlayingInfo } from "../../lib/now-playing";
 import { audibleNotes, dimmedHand, evaluatedHand } from "../../lib/practice-mode";
 import { getWaitModeSnapshot, subscribeWaitMode } from "../../lib/wait-mode-store";
+import { getScoreStripSnapshot, subscribeScoreStrip } from "../../lib/score-strip-store";
 import { getSessionSnapshot, subscribeSession } from "../../lib/session-store";
 import { useTransport } from "../../lib/transport-context";
 import { usePracticeModeChange } from "../PracticeModeBridge";
 import { PlayerBar } from "../PlayerBar/PlayerBar";
+import { CompactPlayer } from "../PlayerBar/CompactPlayer/CompactPlayer";
+import { ScoreTools } from "../PlayerBar/ScoreTools/ScoreTools";
 import { PianoStage } from "../PianoStage/PianoStage";
 import { ScoreStrip } from "../ScoreStrip/ScoreStrip";
 import styles from "./PlaybackArea.module.css";
@@ -68,6 +71,13 @@ export function PlaybackArea({ octaves = ["C1", "C2", "C3"] }: PlaybackAreaProps
   // B-033.2: el switch «Modo espera» del PlayerBar puede congelar-apagar la
   // espera del transporte en los gates de práctica (default: activado).
   const waitMode = useSyncExternalStore(subscribeWaitMode, getWaitModeSnapshot, getWaitModeSnapshot);
+  // 2026-12-31: los controles de tempo/modo espera de la partitura (solo ≤1200 px)
+  // solo se pintan si la franja está desplegada; en escritorio los oculta el CSS.
+  const scoreExpanded = useSyncExternalStore(
+    subscribeScoreStrip,
+    getScoreStripSnapshot,
+    getScoreStripSnapshot,
+  ).expanded;
   // B-032.4: el selector publica el cambio; el puente lo manda al backend.
   const changePracticeMode = usePracticeModeChange();
   /** true si la partitura ya está cargada (para poder cambiar solo el audio). */
@@ -548,6 +558,13 @@ export function PlaybackArea({ octaves = ["C1", "C2", "C3"] }: PlaybackAreaProps
     inSession,
   );
 
+  // 2026-12-31: progreso 0–100 para la barra de 3 px del top de la cascada en
+  // tablet/móvil (en escritorio la pinta ProgressBar dentro de PlayerBar).
+  const progress =
+    player.duration_s > 0
+      ? Math.min(Math.max((player.position_s / player.duration_s) * 100, 0), 100)
+      : 0;
+
   return (
     <div className={styles.area}>
       <PlayerBar
@@ -591,11 +608,21 @@ export function PlaybackArea({ octaves = ["C1", "C2", "C3"] }: PlaybackAreaProps
         agentHand={agentHand}
         dimmedHand={dimmed}
         restPreview={!inSession}
+        progress={progress}
+        overlay={
+          <CompactPlayer player={player} songTitle={songTitle} songCover={songCover} />
+        }
       />
       {/* B-037.2: la franja de partitura grabada, desplegada por defecto
           (2026-12-27). Es
-          una vista de estudio del mismo reloj: no toca la cascada ni la práctica. */}
-      <ScoreStrip player={player} />
+          una vista de estudio del mismo reloj: no toca la cascada ni la práctica.
+          2026-12-31: en tablet/móvil los controles de tempo y modo espera se
+          superponen arriba a la derecha de la partitura (ScoreTools), junto a
+          los botones de ScoreStrip; el wrapper da el contexto posicionado. */}
+      <div className={styles.scoreWrap}>
+        <ScoreStrip player={player} />
+        {scoreExpanded && <ScoreTools player={player} />}
+      </div>
     </div>
   );
 }

@@ -10,6 +10,16 @@
   justify-content: space-between;
 }
 
+/* 2026-12-31: en tablet/móvil (≤1200 px) la barra completa desaparece para
+   regalar altura a la cascada y a la partitura; mandan CompactPlayer (arriba a
+   la izquierda de la cascada), la barra de progreso de 3 px de PianoStage y
+   ScoreTools (tempo + modo espera) junto a «Símbolos» en la partitura. */
+@media (max-width: 1200px) {
+  .bar {
+    display: none;
+  }
+}
+
 .bar>span {
   height: 36px;
   width: 4px;
