@@ -781,7 +781,7 @@ El script nunca modifica `architecture_base.md` ni `files.csv`; solo lee y escri
 
 ---
 
-> Anexo generado automáticamente el 2026-12-31 18:31 UTC por `docs/architecture/generate_architecture.py`. No editar a mano.
+> Anexo generado automáticamente el 2026-12-31 18:36 UTC por `docs/architecture/generate_architecture.py`. No editar a mano.
 
 ## Anexo A — Filetree real del repositorio
 
@@ -1323,6 +1323,7 @@ piano-mentor-ai/
 ├── docs/issues/U-009/U-009.8.md
 ├── docs/issues/U-009/U-009.9.md
 ├── docs/issues/U-009/U-009.md
+├── docs/REVISION.md
 ├── docs/TROUBLESHOOTING.md
 ├── docs/VideoDemo/
 ├── docs/VideoDemo/Proyecto sin título2.osp
@@ -2146,7 +2147,7 @@ piano-mentor-ai/
 | `README.md` | Producto PianoMentor AI: visión, alcance del MVP, principios y mapa de documentos. | Leer antes de cualquier cambio de arquitectura o comportamiento. |
 | `PLAN.md` | Cronograma y aceptación del MVP en 5 semanas: backlog, entregables semanales y Definition of Done. | Fuente de verdad de qué hacer y en qué orden; no describe estructura técnica. |
 | `ARCHITECTURE.md` | Arquitectura generada: base manual + Anexo A (filetree real) + Anexo B (tabla de este CSV). | NO editar a mano; editar docs/architecture/architecture_base.md o docs/architecture/files.csv y regenerar. |
-| `AGENTS.md` | Instrucciones persistentes del entorno: terminal PowerShell 7.6, UTF-8 sin BOM, worktrees en E:\Proyectos\PianoMentor-worktrees\<vertical> y ramas por vertical, launch.json por worktree y agregado en main, puertos de desarrollo y cuenta admin de cada worktree, y reglas del proyecto. | Leer antes de crear o sobrescribir archivos desde herramientas o de levantar la app en un worktree. |
+| `AGENTS.md` | Instrucciones persistentes del entorno: terminal PowerShell 7.6, UTF-8 sin BOM, worktrees en E:\Proyectos\PianoMentor-worktrees\<vertical> y ramas por vertical, launch.json por worktree y agregado en main, puertos de desarrollo y cuenta admin de cada worktree, reglas del proyecto y regla de revisión manual/visto bueno con docs/REVISION.md. | Leer antes de crear o sobrescribir archivos desde herramientas o de levantar la app en un worktree. |
 | `GLOSSARY.md` | Definiciones de términos musicales, técnicos y pedagógicos del proyecto. | Resolver vocabulario (nota, compás, timing, acción) antes de diseñar. |
 | `.dockerignore` | Exclusiones del contexto de build Docker (raíz del repo). | Obligatorio desde que el backend se construye desde la raíz: evita subir .env, frontend/node_modules y artefactos al builder; el corpus data/midi sí entra en la imagen. |
 | `docker-compose.yml` | Orquestación local: servicios backend (FastAPI) y frontend (Next.js) con volúmenes de datos. | Arranque reproducible del MVP; base del despliegue local. El backend se construye con contexto en la raíz y dockerfile backend/Dockerfile, igual que en Render. Desde U-005 el frontend recibe también GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y AUTH_SECRET interpolados del .env raíz. |
@@ -2339,6 +2340,7 @@ piano-mentor-ai/
 | `data/uploads/.gitkeep` | Mantiene la carpeta de uploads locales en git. | MIDI subidos durante el desarrollo (privados). |
 | `data/sessions/.gitkeep` | Mantiene la carpeta de sesiones locales en git. | Datos temporales o exportaciones de sesión. |
 | `shared/schemas/action.schema.json` | Contrato JSON de acciones permitidas del agente. | Valida wait/give_hint/slow_down/demonstrate/accompany/return_control. |
+| `docs/REVISION.md` | Regla general de revisión manual y visto bueno: checklist transversal para todo el proyecto, con explicación de cada bloque y plantilla de checklist específica por issue. | Se aplica junto a la sección «Revisión para el visto bueno» de la issue antes de marcarla Done o integrarla; cambios aquí van también a main. |
 | `docs/GETTING_STARTED.md` | Guía reproducible de instalación, arranque y validación local. | Primer arranque del proyecto. |
 | `docs/TROUBLESHOOTING.md` | Bitácora viva de problemas, diagnóstico y soluciones. | Consultar ante fallos conocidos. |
 | `docs/DEMO_AGENT.md` | Guion de demo del chat del agente (B-012.8 bloque D): preparación, turno a turno con la client_action del backend y el efecto en el navegador, transcripciones reales con Groq y con el MockProvider, tabla de fallover y checklist de verificación manual. | Fuente de verdad de la demo del agente: qué escribir en el chat, qué debe pasar y qué mirar si algo falla. Las transcripciones son literales de ejecuciones reales, así que cualquier cambio de comportamiento del chat debe reflejarse aquí. |

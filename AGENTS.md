@@ -31,6 +31,13 @@ cmd /c "gh issue view 4 --json body --jq .body > %TEMP%\salida.json"
 - Usar `ARCHITECTURE.md` como fuente de verdad para estructura, capas y contratos técnicos.
 - Mantener el motor musical determinista separado de FastAPI, Next.js y el LLM.
 
+## Revisión manual y visto bueno (2026-12-31)
+
+- La lista general de revisión manual vive en `docs/REVISION.md` y aplica a **todo el proyecto**, no solo a una vertical o rama.
+- Cada issue que toque UI o comportamiento visible debe añadir en su `docs/issues/<ID>/<ID>.md` una sección `## Revisión para el visto bueno` con pasos concretos (qué abrir, qué pulsar y qué se espera), y la revisión final combina esa lista específica con la general de `docs/REVISION.md`.
+- No marcar una issue como Done ni integrar en `main` si quedan casillas manuales sin revisar, salvo que el usuario lo indique expresamente. Al revisar, anota fecha, commit y salvedades en la propia issue.
+- Si cambian `docs/REVISION.md` o esta regla en una rama, la fusión en `main` debe llevar también esos cambios para que queden como regla general del proyecto.
+
 ## Casing de assets: el despliegue es case-sensitive (2026-12-11)
 
 El desarrollo corre en **Windows (case-insensitive)** y el despliegue en el portátil
